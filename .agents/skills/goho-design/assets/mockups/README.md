@@ -103,7 +103,7 @@ October 24, 2026: unedited captures from the built Goho Dev APK on the Pixel 9 A
 
 The October 24 manual checks covered generated and photo covers, both themes, photo viewing, cancellation, failure and successful retry. In that historical behavior, while deletion was pending, Back, Close, frost taps, swipe-down, Cancel and repeated Delete taps could not dismiss or duplicate the action. Success removed only the selected book and its linked scan and cover; deleting the last book showed Bram. Captured motion frames confirmed that the cover fades in place without a return flight, and Add returns after the footer leaves. Android build, lint and Kotlin formatting passed; an independent Claude Opus 5.5 source review approved the implementation. No automated Android tests or harnesses were added or run.
 
-Native source mirrors: `BookOverlay.kt`, `BookOverlayFooter.kt`, `BookOverview.kt`, `SectionScreen.kt`, `ActionButton.kt`, `TrashIcon.kt` and `Spacing.kt` in `assets/compose/`. The [overlay spec](../../references/screens.md#9-book-overlay-lifted-book) remains the behavior reference.
+Native source mirrors: `BookOverlay.kt`, `BookOverlayFooter.kt`, `BookOverview.kt`, `SectionScreen.kt`, `ActionButton.kt` and `Spacing.kt` in `assets/compose/`. The [overlay spec](../../references/screens.md#9-book-overlay-lifted-book) remains the behavior reference.
 
 ## Optimistic deletion (native implementation)
 
@@ -204,7 +204,7 @@ The menu now springs from 0.92 scale and rises 8dp with 45ms between entries, ne
 
 Scan receipt calls the existing document scanner. At the time of these captures, Scan book deliberately only closed the menu; it now opens the scanner and book upload (see [screens.md section 4](../../references/screens.md#4-scan-preview)). Manual checks covered menu dismissal, the book no-op, scanner handoff, both themes, large text, reduced motion and loading placement. The emulator’s Google scanner returned a Play services error after handoff, so a complete capture/upload was not verified. Build, lint, Kotlin formatting and repository checks passed; no automated Android tests or harnesses were added or run.
 
-Native source references: `assets/compose/AddButton.kt`, `AddMenu.kt`, `ReceiptOverview.kt`, `Spacing.kt` and `Motion.kt`. Menu icon vectors are in `assets/icons/navigation/`.
+Native source references: `assets/compose/AddButton.kt`, `AddMenu.kt`, `ReceiptOverview.kt`, `Spacing.kt` and `Motion.kt`. Menu icons come from `packages/icons`.
 
 ## Item category tags (October 21, 2026, approved design)
 
@@ -264,7 +264,7 @@ These unedited native Goho Dev screenshots come from the Pixel 9 API 36 emulator
 - `receipt-tags-large-text-dark.png`, `receipt-tags-long-large-text-dark.png`: 320×640dp, 2× font scale, animations disabled (840×1680px). Labels wrap, icons remain present and rows scroll. The amount and tag stay right-aligned in the stacked layout. Processing-tag pixels were unchanged across two captures with animations disabled.
 - `receipt-tags-loading-light.png`: Existing list rows and their tag elements under the shared skeleton scope, with real server reads temporarily delayed. Scan remains at the fixed bottom/end inset.
 
-These captures use the labelled `Tag`: a display-only primitive requiring a Painter, label and one of nine `TagColor` values. The current API also provides an icon-only overload with a required content description. Category and receipt-upload wrappers supply their existing labels and icon/colour mappings. See `references/components.md`, `references/tokens.md`, the mirrored Compose sources and `assets/icons/tags/README.md` for the API, measurements, palette and Lucide attribution. Scan preview's existing upload status copy also uses the component; that capture/upload interaction was not exercised in this screenshot session.
+These captures use the labelled `Tag`: a display-only primitive requiring a Painter, label and one of nine `TagColor` values. The current API also provides an icon-only overload with a required content description. Category and receipt-upload wrappers supply their existing labels and icon/colour mappings. See `references/components.md`, `references/tokens.md`, the mirrored Compose sources and `assets/icons/tags/README.md` for the API, measurements, palette and icon mapping. These captures predate the November 28, 2026 move to Central Icons. Scan preview's existing upload status copy also uses the component; that capture/upload interaction was not exercised in this screenshot session.
 
 Manual checks covered both palettes, all category colours, long/unknown and blank categories, tag-area navigation, failed-row options, narrow/large-text layout, static reduced-motion tags and initial skeleton loading. Android build, lint and Kotlin formatting passed. Older captures remain references for their named interactions or artwork; this section is the current upload-tag reference, and its category tags are historical.
 

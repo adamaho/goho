@@ -407,11 +407,15 @@ private fun RecipeHero(
                 )
             else if (onAddPhoto != null)
                 IconButton(stringResource(R.string.recipe_photo_add), onAddPhoto) {
-                    PlusIcon(Modifier.size(GohoSpacing.detailBackIcon))
+                    Icon(
+                        painterResource(R.drawable.ic_plus),
+                        contentDescription = null,
+                        modifier = Modifier.size(GohoSpacing.detailBackIcon),
+                    )
                 }
             else if (showIcon)
                 Icon(
-                    painterResource(R.drawable.ic_tag_meals),
+                    painterResource(R.drawable.ic_meals),
                     contentDescription = null,
                     tint = c.accent,
                     modifier = Modifier.size(GohoSpacing.recipeHeroIcon),

@@ -13,7 +13,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -193,9 +192,12 @@ private fun DismissButton(label: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.pressFeedback { progress }) {
-            CompositionLocalProvider(LocalContentColor provides GohoTheme.colors.textTertiary) {
-                CloseIcon(GohoSpacing.buttonIcon)
-            }
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = null,
+                tint = GohoTheme.colors.textTertiary,
+                modifier = Modifier.size(GohoSpacing.buttonIcon),
+            )
         }
     }
 }
@@ -217,8 +219,8 @@ private class FeedbackCopy(
 @Composable
 private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
     val c = GohoTheme.colors
-    val warning = painterResource(R.drawable.ic_tag_failed)
-    val offline = painterResource(R.drawable.ic_wifi_off)
+    val warning = painterResource(R.drawable.ic_warning)
+    val offline = painterResource(R.drawable.ic_offline)
     fun icon(painter: Painter) =
         @Composable { modifier: Modifier, tint: Color ->
             Icon(painter, contentDescription = null, tint = tint, modifier = modifier)
@@ -235,13 +237,15 @@ private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
                             DeletionKind.ReceiptUpload -> R.string.feedback_scan_delete_failed
                             DeletionKind.Recipe -> R.string.feedback_recipe_delete_failed
                             DeletionKind.RecipeUpload -> R.string.feedback_import_delete_failed
-                        }
+                        },
                     ),
                 detail = stringResource(R.string.feedback_delete_failed_detail),
                 action = null,
                 container = c.dangerContainer,
                 tint = c.onDangerContainer,
-                icon = { modifier, tint -> TrashIcon(modifier, tint) },
+                icon = { modifier, tint ->
+                    Icon(painterResource(R.drawable.ic_trash), null, modifier, tint = tint)
+                },
             )
         is FeedbackMessage.AuthorConflict ->
             FeedbackCopy(
@@ -276,7 +280,7 @@ private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
                                 R.string.feedback_recipe_photo_offline_detail
                             RecipePhotoProblem.Failed ->
                                 R.string.feedback_recipe_photo_failed_detail
-                        }
+                        },
                     ),
                 action = null,
                 container = c.attentionContainer,
@@ -296,7 +300,7 @@ private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
                                 R.string.feedback_recipe_copy_offline_detail
                             RecipeActionProblem.Failed ->
                                 R.string.feedback_recipe_copy_failed_detail
-                        }
+                        },
                     ),
                 action = null,
                 container = c.attentionContainer,
@@ -316,7 +320,7 @@ private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
                                 R.string.feedback_recipe_share_offline_detail
                             RecipeActionProblem.Failed ->
                                 R.string.feedback_recipe_share_failed_detail
-                        }
+                        },
                     ),
                 action = null,
                 container = c.attentionContainer,
@@ -339,7 +343,7 @@ private fun failedCopy(
         title = stringResource(title),
         detail =
             stringResource(
-                if (offline) R.string.feedback_offline_detail else R.string.feedback_hiccup_detail
+                if (offline) R.string.feedback_offline_detail else R.string.feedback_hiccup_detail,
             ),
         action = stringResource(R.string.feedback_try_again),
         container = c.attentionContainer,

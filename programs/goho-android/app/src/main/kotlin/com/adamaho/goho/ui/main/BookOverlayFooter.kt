@@ -8,12 +8,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -72,7 +74,13 @@ internal fun BookOverlayFooter(
                 variant = 2,
                 color = ButtonColor.Grey,
                 contentColor = c.onDangerContainer,
-                icon = { TrashIcon(Modifier.size(GohoSpacing.buttonIcon)) },
+                icon = {
+                    Icon(
+                        painterResource(R.drawable.ic_trash),
+                        contentDescription = null,
+                        modifier = Modifier.size(GohoSpacing.buttonIcon),
+                    )
+                },
             )
         else {
             val deleting = deletion == BookDeletion.Deleting

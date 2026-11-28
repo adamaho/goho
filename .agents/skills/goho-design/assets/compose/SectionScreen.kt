@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -26,6 +27,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
@@ -36,9 +38,9 @@ import java.text.NumberFormat
 
 /** Top-level sections in menu order. */
 enum class Section(@StringRes val title: Int, @DrawableRes val icon: Int) {
-    Receipts(R.string.receipts_title, R.drawable.ic_add_receipt),
-    Books(R.string.books_title, R.drawable.ic_add_book),
-    Recipes(R.string.recipes_title, R.drawable.ic_tag_meals),
+    Receipts(R.string.receipts_title, R.drawable.ic_receipt),
+    Books(R.string.books_title, R.drawable.ic_book),
+    Recipes(R.string.recipes_title, R.drawable.ic_meals),
 }
 
 /**
@@ -126,7 +128,7 @@ fun SectionScreen(
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .focusProperties { onEnter = { if (menuOpen) cancelFocusChange() } }
                 .focusGroup()
-                .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier)
+                .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
             // The title row and the search header share a horizontal axis; only the incoming one
             // is interactive.
@@ -144,7 +146,7 @@ fun SectionScreen(
                         Modifier.leaving(leaving)
                             .fillMaxWidth()
                             .padding(horizontal = GohoSpacing.screenMargin)
-                            .padding(top = GohoSpacing.headerTop)
+                            .padding(top = GohoSpacing.headerTop),
                     ) {
                         SectionTitle(
                             title = stringResource(section.title),
@@ -169,7 +171,11 @@ fun SectionScreen(
                                     Modifier.align(Alignment.CenterEnd)
                                         .focusRequester(searchButtonFocus),
                             ) {
-                                SearchIcon(GohoSpacing.searchIcon)
+                                Icon(
+                                    painterResource(R.drawable.ic_search),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GohoSpacing.searchIcon),
+                                )
                             }
                         SectionMenu(
                             open = titleMenuOpen,
@@ -216,9 +222,9 @@ fun SectionScreen(
             open = addMenuOpen,
             actions =
                 listOf(
-                    AddMenuAction(R.string.recipe_add, R.drawable.ic_tag_meals, onAddRecipe),
-                    AddMenuAction(R.string.scan_book, R.drawable.ic_add_book, onScanBook),
-                    AddMenuAction(R.string.scan_receipt, R.drawable.ic_add_receipt, onScanReceipt),
+                    AddMenuAction(R.string.recipe_add, R.drawable.ic_meals, onAddRecipe),
+                    AddMenuAction(R.string.scan_book, R.drawable.ic_book, onScanBook),
+                    AddMenuAction(R.string.scan_receipt, R.drawable.ic_receipt, onScanReceipt),
                 ),
             onDismiss = ::closeAddMenu,
         )
@@ -246,7 +252,7 @@ fun SectionScreen(
                     .focusProperties { canFocus = !titleMenuOpen && !addInactive }
                     .then(
                         if (titleMenuOpen || addInactive) Modifier.clearAndSetSemantics {}
-                        else Modifier
+                        else Modifier,
                     ),
         )
         SectionMenuScrim(open = titleMenuOpen, onDismiss = { titleMenuOpen = false })
@@ -271,5 +277,5 @@ internal fun Modifier.leaving(leaving: Boolean): Modifier = focusProperties {
                         }
                     }
                 }
-        else Modifier
+        else Modifier,
     )

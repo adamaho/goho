@@ -24,7 +24,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -208,7 +210,9 @@ internal fun OptionsSheet(
                     OptionsMenuItem(
                         deleteLabel,
                         c.onDangerContainer,
-                        { modifier, color -> TrashIcon(modifier, color) },
+                        { modifier, color ->
+                            Icon(painterResource(R.drawable.ic_trash), null, modifier, tint = color)
+                        },
                         enabled,
                     ) {
                         pane = OptionsPane.Delete
