@@ -127,7 +127,7 @@ internal fun ScanPreviewContent(
             Modifier.fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .height(height)
-                .padding(top = GohoSpacing.headerTop, bottom = GohoSpacing.fabBottom)
+                .padding(top = GohoSpacing.headerTop, bottom = GohoSpacing.fabBottom),
         ) {
             Box(
                 Modifier.fillMaxWidth()
@@ -160,8 +160,8 @@ internal fun ScanPreviewContent(
                     label = stringResource(statusText),
                     icon =
                         painterResource(
-                            if (uploadStatus == UploadStatus.Failed) R.drawable.ic_tag_failed
-                            else R.drawable.ic_tag_processing
+                            if (uploadStatus == UploadStatus.Failed) R.drawable.ic_warning
+                            else R.drawable.ic_processing,
                         ),
                     color =
                         if (uploadStatus == UploadStatus.Failed) TagColor.Orange
@@ -182,7 +182,7 @@ internal fun ScanPreviewContent(
                     stringResource(
                         if (busy) R.string.upload_busy
                         else if (uploadStatus == UploadStatus.Failed) R.string.upload_retry
-                        else kind.upload
+                        else kind.upload,
                     ),
                     onUploadClick,
                     enabled = !busy,

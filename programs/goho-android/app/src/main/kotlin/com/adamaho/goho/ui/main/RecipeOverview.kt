@@ -486,7 +486,7 @@ private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache)
             )
         else if (entry != null && !loading)
             Icon(
-                painterResource(if (link) R.drawable.ic_link else R.drawable.ic_tag_meals),
+                painterResource(if (link) R.drawable.ic_link else R.drawable.ic_meals),
                 contentDescription = null,
                 tint =
                     when {

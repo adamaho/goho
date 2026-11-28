@@ -36,9 +36,9 @@ import java.text.NumberFormat
 
 /** Top-level sections in menu order. */
 enum class Section(@StringRes val title: Int, @DrawableRes val icon: Int) {
-    Receipts(R.string.receipts_title, R.drawable.ic_add_receipt),
-    Books(R.string.books_title, R.drawable.ic_add_book),
-    Recipes(R.string.recipes_title, R.drawable.ic_tag_meals),
+    Receipts(R.string.receipts_title, R.drawable.ic_receipt),
+    Books(R.string.books_title, R.drawable.ic_book),
+    Recipes(R.string.recipes_title, R.drawable.ic_meals),
 }
 
 /**
@@ -216,9 +216,9 @@ fun SectionScreen(
             open = addMenuOpen,
             actions =
                 listOf(
-                    AddMenuAction(R.string.recipe_add, R.drawable.ic_tag_meals, onAddRecipe),
-                    AddMenuAction(R.string.scan_book, R.drawable.ic_add_book, onScanBook),
-                    AddMenuAction(R.string.scan_receipt, R.drawable.ic_add_receipt, onScanReceipt),
+                    AddMenuAction(R.string.recipe_add, R.drawable.ic_meals, onAddRecipe),
+                    AddMenuAction(R.string.scan_book, R.drawable.ic_book, onScanBook),
+                    AddMenuAction(R.string.scan_receipt, R.drawable.ic_receipt, onScanReceipt),
                 ),
             onDismiss = ::closeAddMenu,
         )

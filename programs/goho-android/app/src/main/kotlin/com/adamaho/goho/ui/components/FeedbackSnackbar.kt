@@ -217,8 +217,8 @@ private class FeedbackCopy(
 @Composable
 private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
     val c = GohoTheme.colors
-    val warning = painterResource(R.drawable.ic_tag_failed)
-    val offline = painterResource(R.drawable.ic_wifi_off)
+    val warning = painterResource(R.drawable.ic_warning)
+    val offline = painterResource(R.drawable.ic_offline)
     fun icon(painter: Painter) =
         @Composable { modifier: Modifier, tint: Color ->
             Icon(painter, contentDescription = null, tint = tint, modifier = modifier)

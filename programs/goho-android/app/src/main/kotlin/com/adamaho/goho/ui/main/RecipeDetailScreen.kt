@@ -411,7 +411,7 @@ private fun RecipeHero(
                 }
             else if (showIcon)
                 Icon(
-                    painterResource(R.drawable.ic_tag_meals),
+                    painterResource(R.drawable.ic_meals),
                     contentDescription = null,
                     tint = c.accent,
                     modifier = Modifier.size(GohoSpacing.recipeHeroIcon),

@@ -148,7 +148,7 @@ private fun ReceiptEntryTag(entry: ReceiptListEntry?, modifier: Modifier = Modif
         entry == null ->
             Tag(
                 label = "",
-                icon = painterResource(R.drawable.ic_tag_other),
+                icon = painterResource(R.drawable.ic_other),
                 color = TagColor.Grey,
                 modifier = modifier.skeleton(GohoSpacing.skeletonWidth, block = true),
             )
