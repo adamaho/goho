@@ -191,7 +191,7 @@ private fun RecipeListPage(
     Column(modifier.fillMaxSize()) {
         if (empty && (error || state.hasLoaded)) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom)
+                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom),
             ) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -256,13 +256,13 @@ private fun RecipeListPage(
                                 Modifier.then(
                                         if (entries.isNotEmpty())
                                             Modifier.padding(top = GohoSpacing.contentGap)
-                                        else Modifier
+                                        else Modifier,
                                     )
                                     .skeletonContainer()
                                     .loadingSemantics(
                                         true,
                                         stringResource(R.string.recipes_loading),
-                                    )
+                                    ),
                             ) {
                                 repeat(4) { index ->
                                     if (index > 0) ListDivider()
@@ -333,7 +333,7 @@ private fun RecipeRow(
                     onLongClickLabel =
                         stringResource(
                             if (failedImport) R.string.recipe_import_options
-                            else R.string.recipe_options
+                            else R.string.recipe_options,
                         ),
                     // combinedClickable supplies exactly one platform long-press haptic.
                     onLongClick = {
@@ -462,7 +462,7 @@ private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache)
         Modifier.then(
                 if (recipeId != null && image == null)
                     Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
-                else Modifier
+                else Modifier,
             )
             .size(GohoSpacing.recipeThumb)
             .clip(shape)
@@ -472,7 +472,7 @@ private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache)
                     !link -> c.surfaceMuted
                     import?.failed == true -> c.attentionContainer
                     else -> c.accentContainer
-                }
+                },
             )
             .border(GohoSpacing.hairline, c.outline, shape),
         contentAlignment = Alignment.Center,

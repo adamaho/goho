@@ -51,7 +51,7 @@ internal fun BookOverlayFooter(
                     tween(
                         if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_IN_MILLIS,
                         delayMillis = if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS,
-                    )
+                    ),
                 ) togetherWith
                     fadeOut(tween(if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS)))
                 .using(
@@ -60,7 +60,7 @@ internal fun BookOverlayFooter(
                             if (reduced) 0 else GohoMotion.SHEET_CONTENT_MILLIS,
                             easing = FastOutSlowInEasing,
                         )
-                    }
+                    },
                 )
         },
         label = "Book overlay actions",

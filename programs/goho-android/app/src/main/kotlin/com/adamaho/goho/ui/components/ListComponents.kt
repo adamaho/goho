@@ -90,7 +90,7 @@ fun ListCardSegment(
             Modifier.clip(shape)
                 .background(c.surface)
                 .then(
-                    if (first) Modifier.topHighlight(Color.White.copy(alpha = 0.03f)) else Modifier
+                    if (first) Modifier.topHighlight(Color.White.copy(alpha = 0.03f)) else Modifier,
                 )
         else {
             val whole = remember(first, last) { WholeCard(first, last) }
@@ -176,7 +176,7 @@ private class WholeCard(private val first: Boolean, private val last: Boolean) :
                         if (first) -reach else 0f,
                         size.width + reach,
                         if (last) size.height + reach else size.height,
-                    )
+                    ),
                 )
             }
         }
@@ -188,7 +188,7 @@ fun ListDivider(start: Dp = GohoSpacing.dividerStart) {
         Modifier.fillMaxWidth()
             .padding(start = start)
             .height(GohoSpacing.hairline)
-            .background(GohoTheme.colors.divider)
+            .background(GohoTheme.colors.divider),
     )
 }
 

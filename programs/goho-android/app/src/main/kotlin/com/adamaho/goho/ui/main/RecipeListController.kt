@@ -107,7 +107,7 @@ internal class RecipeListController(
                 uploads =
                     state.uploads.filterNot {
                         deletions.contains(
-                            DeletionKey(DeletionKind.RecipeUpload, it.id.toString())
+                            DeletionKey(DeletionKind.RecipeUpload, it.id.toString()),
                         ) ||
                             (it.status == RecipeUploadStatus.succeeded &&
                                 it.recipeId?.let { id ->
@@ -240,7 +240,7 @@ internal class RecipeListController(
                                 submission.attempt,
                                 url,
                                 offline = !sent.answered && isOffline(),
-                            )
+                            ),
                         )
                         refresh()
                     }
@@ -264,7 +264,7 @@ internal class RecipeListController(
         try {
             val response =
                 uploadsApi.recipeUploadsCreate(
-                    CreateRecipeUploadRequest(RecipeSource(RecipeSourceKind.url, url))
+                    CreateRecipeUploadRequest(RecipeSource(RecipeSourceKind.url, url)),
                 )
             val upload = response.body()?.data
             if (response.code() == 202 && upload != null) Sent.Accepted(upload)
@@ -477,7 +477,7 @@ internal class RecipeListController(
         state =
             state.copy(
                 recipes =
-                    state.recipes.map { if (it.id == recipeId) it.copy(hasImage = true) else it }
+                    state.recipes.map { if (it.id == recipeId) it.copy(hasImage = true) else it },
             )
         refresh()
     }

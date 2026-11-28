@@ -58,7 +58,7 @@ private fun sectionMenuProgress(open: Boolean): State<Float> {
             tween(
                 if (reduced) 0
                 else if (targetState) GohoMotion.SECTION_MENU_ENTER_MILLIS
-                else GohoMotion.SECTION_MENU_EXIT_MILLIS
+                else GohoMotion.SECTION_MENU_EXIT_MILLIS,
             )
         },
         label = "Section menu reveal",
@@ -78,8 +78,8 @@ fun SectionMenuScrim(open: Boolean, onDismiss: () -> Unit) {
             .drawBehind {
                 drawRect(
                     color.copy(
-                        alpha = color.alpha * GohoMotion.SECTION_MENU_SCRIM_ALPHA * progress.value
-                    )
+                        alpha = color.alpha * GohoMotion.SECTION_MENU_SCRIM_ALPHA * progress.value,
+                    ),
                 )
             }
             .focusProperties { canFocus = false }
@@ -88,7 +88,7 @@ fun SectionMenuScrim(open: Boolean, onDismiss: () -> Unit) {
                 indication = null,
                 onClick = onDismiss,
             )
-            .clearAndSetSemantics {}
+            .clearAndSetSemantics {},
     )
 }
 
@@ -134,13 +134,13 @@ fun SectionMenu(
                         start.coerceIn(
                             margin,
                             (windowSize.width - margin - popupContentSize.width).coerceAtLeast(
-                                margin
+                                margin,
                             ),
                         ),
                         (anchorBounds.bottom + gap).coerceAtMost(
                             (windowSize.height - margin - popupContentSize.height).coerceAtLeast(
-                                margin
-                            )
+                                margin,
+                            ),
                         ),
                     )
                 }
@@ -154,8 +154,8 @@ fun SectionMenu(
         Column(
             Modifier.width(
                     (GohoSpacing.sectionMenuWidth * config.fontScale).coerceAtMost(
-                        config.screenWidthDp.dp - GohoSpacing.screenMargin * 2
-                    )
+                        config.screenWidthDp.dp - GohoSpacing.screenMargin * 2,
+                    ),
                 )
                 .heightIn(
                     max =
@@ -164,7 +164,7 @@ fun SectionMenu(
                                 GohoSpacing.headerTop -
                                 GohoSpacing.sectionMenuOffset -
                                 GohoSpacing.screenMargin * 2)
-                            .coerceAtLeast(GohoSpacing.sectionMenuRow)
+                            .coerceAtLeast(GohoSpacing.sectionMenuRow),
                 )
                 .graphicsLayer {
                     // Fade the surface, rows and shadow as one image. Modulating each
@@ -195,10 +195,10 @@ fun SectionMenu(
                             paneTitle = pane
                             isTraversalGroup = true
                         }
-                    else Modifier.clearAndSetSemantics {}
+                    else Modifier.clearAndSetSemantics {},
                 )
                 .padding(GohoSpacing.sectionMenuPadding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
         ) {
             entries.forEachIndexed { index, entry ->
                 SectionMenuRow(

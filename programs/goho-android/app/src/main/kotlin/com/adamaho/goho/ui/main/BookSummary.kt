@@ -126,7 +126,7 @@ private fun BookMetadata(
                 Modifier.fillMaxWidth(0.55f)
                     .height(GohoSpacing.skeletonHeight)
                     .clip(GohoShapes.pill)
-                    .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer))
+                    .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer)),
             )
         }
         return
@@ -139,7 +139,7 @@ private fun BookMetadata(
                 val level = entry.book.readingLevel?.takeIf { showReadingLevel }
                 AnnotatedString(
                     if (level == null) author
-                    else stringResource(R.string.book_author_level, author, level)
+                    else stringResource(R.string.book_author_level, author, level),
                 )
             }
             is BookListEntry.Scan -> uploadTime(entry.uploadedAt, now, zone, locale)
@@ -174,8 +174,8 @@ private fun uploadTime(
             withStyle(timestamp) {
                 append(
                     uploaded.format(
-                        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
-                    )
+                        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale),
+                    ),
                 )
             }
         } else append(date)
@@ -231,7 +231,7 @@ private fun BookCover(entry: BookListEntry?, covers: ThumbnailCache, lift: Boole
         Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .size(GohoSpacing.coverWidth, GohoSpacing.coverHeight)
             .clip(GohoShapes.thumb)
-            .skeleton(block = true)
+            .skeleton(block = true),
     ) {
         if (book != null && lift)
             LiftableBookCover(book.id, onScreen = visible, photo = image != null) { Cover(it) }
@@ -254,14 +254,14 @@ private fun CoverPlaceholder(entry: BookListEntry?, modifier: Modifier = Modifie
                     processing -> c.accentContainer
                     failed -> c.attentionContainer
                     else -> c.surfaceMuted
-                }
+                },
             )
             .border(GohoSpacing.hairline, c.outline, shape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painterResource(
-                if (processing) R.drawable.ic_tag_processing else R.drawable.ic_add_book
+                if (processing) R.drawable.ic_tag_processing else R.drawable.ic_add_book,
             ),
             contentDescription = null,
             tint =
@@ -277,7 +277,7 @@ private fun CoverPlaceholder(entry: BookListEntry?, modifier: Modifier = Modifie
                 Modifier.align(Alignment.BottomEnd)
                     .padding(GohoSpacing.coverDotInset)
                     .size(GohoSpacing.coverDot)
-                    .background(c.attention, GohoShapes.pill)
+                    .background(c.attention, GohoShapes.pill),
             )
     }
 }

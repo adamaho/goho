@@ -30,18 +30,20 @@ import com.adamaho.goho.api.generated.model.ReceiptUploadStatus
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
- * 
- *
- * @param id 
- * @param fileName 
- * @param contentType 
- * @param status 
+ * @param id
+ * @param fileName
+ * @param contentType
+ * @param status
  * @param receiptId The receipt's positive number on the roster, from 1 through 9223372036854775807 without leading zeros, bud.
- * @param failureCode 
- * @param createdAt 
- * @param updatedAt 
+ * @param failureCode
+ * @param createdAt
+ * @param updatedAt
  */
 @Serializable
 

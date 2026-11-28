@@ -126,7 +126,7 @@ fun SectionScreen(
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .focusProperties { onEnter = { if (menuOpen) cancelFocusChange() } }
                 .focusGroup()
-                .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier)
+                .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
             // The title row and the search header share a horizontal axis; only the incoming one
             // is interactive.
@@ -144,7 +144,7 @@ fun SectionScreen(
                         Modifier.leaving(leaving)
                             .fillMaxWidth()
                             .padding(horizontal = GohoSpacing.screenMargin)
-                            .padding(top = GohoSpacing.headerTop)
+                            .padding(top = GohoSpacing.headerTop),
                     ) {
                         SectionTitle(
                             title = stringResource(section.title),
@@ -246,7 +246,7 @@ fun SectionScreen(
                     .focusProperties { canFocus = !titleMenuOpen && !addInactive }
                     .then(
                         if (titleMenuOpen || addInactive) Modifier.clearAndSetSemantics {}
-                        else Modifier
+                        else Modifier,
                     ),
         )
         SectionMenuScrim(open = titleMenuOpen, onDismiss = { titleMenuOpen = false })
@@ -271,5 +271,5 @@ internal fun Modifier.leaving(leaving: Boolean): Modifier = focusProperties {
                         }
                     }
                 }
-        else Modifier
+        else Modifier,
     )

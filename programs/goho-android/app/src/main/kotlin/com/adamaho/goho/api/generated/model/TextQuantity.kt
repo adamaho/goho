@@ -28,11 +28,15 @@ import com.adamaho.goho.api.generated.model.TextKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * An amount in the source's words.
  *
- * @param kind 
+ * @param kind
  * @param text Source wording for an amount that isn't a number, trimmed.
  */
 @Serializable

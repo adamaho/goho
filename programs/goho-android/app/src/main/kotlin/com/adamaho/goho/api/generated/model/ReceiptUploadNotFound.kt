@@ -30,15 +30,17 @@ import com.adamaho.goho.api.generated.model.ReceiptUploadNotFoundType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
- * 
- *
- * @param type 
- * @param detail 
- * @param instance 
- * @param status 
- * @param title 
+ * @param type
+ * @param detail
+ * @param instance
+ * @param status
+ * @param title
  */
 @Serializable
 

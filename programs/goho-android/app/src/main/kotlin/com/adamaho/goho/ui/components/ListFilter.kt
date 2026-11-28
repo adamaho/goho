@@ -115,7 +115,7 @@ private fun FilterSegment(
     val elevation = GohoSpacing.hairline * colorProgress * (1f - press)
     CompositionLocalProvider(
         androidx.compose.material3.LocalContentColor provides
-            lerp(c.textSecondary, c.textPrimary, colorProgress)
+            lerp(c.textSecondary, c.textPrimary, colorProgress),
     ) {
         // The visible tab is compact; its surrounding space remains tappable.
         Box(
@@ -154,10 +154,10 @@ private fun FilterSegment(
                         .then(
                             if (c.isDark)
                                 Modifier.topHighlight(
-                                    Color.White.copy(alpha = 0.06f * colorProgress)
+                                    Color.White.copy(alpha = 0.06f * colorProgress),
                                 )
-                            else Modifier
-                        )
+                            else Modifier,
+                        ),
                 )
                 Row(
                     Modifier.heightIn(min = GohoSpacing.filterVisualHeight)

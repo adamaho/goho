@@ -106,7 +106,7 @@ fun ReceiptDetailScreen(
                     ?: saved?.receiptDate.orEmpty().ifBlank { "—" }
             val shortDate =
                 date?.format(
-                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale),
                 ) ?: saved?.receiptDate.orEmpty().ifBlank { "—" }
             val categories = remember(saved) { saved?.let(::receiptCategorySummaries) }
             val code = saved?.currency.orEmpty()

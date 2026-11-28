@@ -58,7 +58,7 @@ internal fun RecipeOptions(
         deletingLabel = stringResource(R.string.recipe_deleting),
         deleteFailedMessage =
             stringResource(
-                if (import) R.string.recipe_import_delete_failed else R.string.recipe_delete_failed
+                if (import) R.string.recipe_import_delete_failed else R.string.recipe_delete_failed,
             ),
         cancelLabel = stringResource(R.string.recipe_cancel),
         header = { RecipeEntrySummary(entry, thumbnails) },

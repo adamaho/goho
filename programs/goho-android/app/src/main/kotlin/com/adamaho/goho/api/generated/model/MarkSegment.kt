@@ -29,12 +29,16 @@ import com.adamaho.goho.api.generated.model.MarkSegmentKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * A marked part of the step.
  *
- * @param kind 
- * @param content 
+ * @param kind
+ * @param content
  */
 @Serializable
 

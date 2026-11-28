@@ -87,7 +87,7 @@ fun rememberSectionSearch(@StringRes label: Int, @StringRes placeholder: Int): S
                         TextFieldState(it[1] as String),
                     )
                 },
-            )
+            ),
     ) {
         SectionSearch(label, placeholder)
     }

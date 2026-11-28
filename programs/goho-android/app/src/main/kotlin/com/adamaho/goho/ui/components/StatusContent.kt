@@ -64,7 +64,7 @@ internal fun StatusContent(
                         .fillMaxWidth()
                         .aspectRatio(
                             GohoSpacing.statusIllustrationWidth /
-                                GohoSpacing.statusIllustrationHeight
+                                GohoSpacing.statusIllustrationHeight,
                         ),
             )
             Spacer(Modifier.height(GohoSpacing.statusTitleTop))

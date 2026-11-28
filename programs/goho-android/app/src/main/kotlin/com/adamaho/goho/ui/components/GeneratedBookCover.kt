@@ -48,7 +48,7 @@ internal fun GeneratedBookCover(book: Book, size: BookCoverSize, modifier: Modif
             )
             .clip(shape)
             .background(cloth.cloth)
-            .border(GohoSpacing.hairline, c.outline, shape)
+            .border(GohoSpacing.hairline, c.outline, shape),
     ) {
         if (large) LargeCover(book, cloth) else SmallCover(cloth)
     }
@@ -74,7 +74,7 @@ private fun LargeCover(book: Book, cloth: ClothColors) {
         Box(
             Modifier.fillMaxHeight()
                 .width(GohoSpacing.generatedCoverHighlight)
-                .background(cloth.highlight)
+                .background(cloth.highlight),
         )
     }
     Column(
@@ -117,7 +117,7 @@ private fun BoxScope.SmallCover(cloth: ClothColors) {
         Modifier.align(Alignment.BottomStart)
             .padding(start = GohoSpacing.coverBarStart, bottom = GohoSpacing.coverAuthorBarBottom)
             .size(GohoSpacing.coverAuthorBarWidth, GohoSpacing.coverAuthorBarHeight)
-            .background(cloth.text.copy(alpha = AUTHOR_BAR_ALPHA), GohoShapes.pill)
+            .background(cloth.text.copy(alpha = AUTHOR_BAR_ALPHA), GohoShapes.pill),
     )
 }
 
@@ -127,7 +127,7 @@ private fun CoverBar(color: Color, top: Dp, end: Dp) {
         Modifier.padding(start = GohoSpacing.coverBarStart, top = top, end = end)
             .fillMaxWidth()
             .height(GohoSpacing.coverBarHeight)
-            .background(color, GohoShapes.pill)
+            .background(color, GohoShapes.pill),
     )
 }
 

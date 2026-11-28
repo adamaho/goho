@@ -29,7 +29,7 @@ internal fun ReceiptOptions(
         deletingLabel = stringResource(R.string.receipt_deleting),
         deleteFailedMessage =
             stringResource(
-                if (scan) R.string.scan_delete_failed else R.string.receipt_delete_failed
+                if (scan) R.string.scan_delete_failed else R.string.receipt_delete_failed,
             ),
         cancelLabel = stringResource(R.string.receipt_cancel),
         header = {

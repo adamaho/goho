@@ -34,7 +34,7 @@ fun SectionTitle(
             tween(
                 if (reduced) 0
                 else if (open) GohoMotion.SECTION_MENU_ENTER_MILLIS
-                else GohoMotion.SECTION_MENU_EXIT_MILLIS
+                else GohoMotion.SECTION_MENU_EXIT_MILLIS,
             ),
             label = "Section chevron",
         )
@@ -43,7 +43,7 @@ fun SectionTitle(
     val description = stringResource(R.string.section_title_description, title)
     val state =
         stringResource(
-            if (open) R.string.section_menu_expanded else R.string.section_menu_collapsed
+            if (open) R.string.section_menu_expanded else R.string.section_menu_collapsed,
         )
     Row(
         modifier
@@ -69,7 +69,7 @@ fun SectionTitle(
             contentAlignment = Alignment.Center,
         ) {
             Canvas(
-                Modifier.size(GohoSpacing.sectionChevron).graphicsLayer { rotationZ = rotation }
+                Modifier.size(GohoSpacing.sectionChevron).graphicsLayer { rotationZ = rotation },
             ) {
                 val stroke = GohoSpacing.iconStroke.toPx()
                 drawLine(

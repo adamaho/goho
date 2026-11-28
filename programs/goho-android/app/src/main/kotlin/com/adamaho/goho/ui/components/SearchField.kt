@@ -79,8 +79,8 @@ fun SearchField(
                         .padding(start = GohoSpacing.searchFieldIconGap)
                         .then(
                             if (empty) Modifier.padding(end = GohoSpacing.searchFieldStart)
-                            else Modifier
-                        )
+                            else Modifier,
+                        ),
                 ) {
                     if (empty)
                         Text(

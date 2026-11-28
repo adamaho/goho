@@ -84,7 +84,7 @@ internal fun ReceiptDetailPhoto(image: ImageBitmap?, loading: Boolean, onOpen: (
                                 onClick = onOpen,
                             )
                             .semantics { contentDescription = description }
-                    else Modifier
+                    else Modifier,
                 )
                 .clip(GohoShapes.card)
                 .loadingSemantics(loading, stringResource(R.string.receipt_photo_loading))
@@ -114,7 +114,7 @@ internal fun ReceiptDetailPhoto(image: ImageBitmap?, loading: Boolean, onOpen: (
                 Text(
                     stringResource(
                         if (loading) R.string.receipt_photo_loading
-                        else R.string.receipt_photo_missing
+                        else R.string.receipt_photo_missing,
                     ),
                     style = GohoTheme.type.meta,
                     color = GohoDarkColors.textSecondary,
@@ -166,6 +166,6 @@ internal fun ReceiptDetailDivider() {
         Modifier.fillMaxWidth()
             .padding(horizontal = GohoSpacing.cardPadding)
             .height(GohoSpacing.hairline)
-            .background(GohoTheme.colors.divider)
+            .background(GohoTheme.colors.divider),
     )
 }
