@@ -1,12 +1,11 @@
-// Production reference; adapt the R import to the target app.
-package com.goho.ui.components
+package com.adamaho.goho.ui.components
 
 import android.os.SystemClock
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
@@ -14,20 +13,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import com.adamaho.goho.R
-import com.goho.ui.theme.*
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import com.adamaho.goho.theme.*
 import kotlinx.coroutines.delay
+
+/** The loader's opacity as a pull starts; it reaches full opacity at the threshold. */
+private const val PULL_MIN_ALPHA = 0.4f
 
 /**
  * Uses the platform nested-scroll gesture with Goho's own indicator and accessibility action.
@@ -113,11 +110,11 @@ internal fun PullToRefresh(
                 }
             }
     }
-    val morph by
+    val warning by
         animateFloatAsState(
             if (failure) 1f else 0f,
             tween(if (reduced) 0 else GohoMotion.REFRESH_MORPH_MILLIS),
-            label = "Refresh warning morph",
+            label = "Refresh warning fade",
         )
     val rotation = remember { Animatable(0f) }
     // Keep rotating while the spinner is visible, including its dismissal.
@@ -130,12 +127,6 @@ internal fun PullToRefresh(
             )
         }
     }
-    val loadingSweep by
-        animateFloatAsState(
-            if (drawSpinner) 270f else 360f,
-            tween(if (reduced) 0 else GohoMotion.REFRESH_MORPH_MILLIS),
-            label = "Refresh ring sweep",
-        )
     val failureLabel = stringResource(R.string.refresh_failed_indicator)
     val pullLabel = stringResource(R.string.pull_to_refresh)
     val releaseLabel = stringResource(R.string.release_to_refresh)
@@ -160,9 +151,9 @@ internal fun PullToRefresh(
                             CustomAccessibilityAction(refreshLabel) {
                                 onRefresh()
                                 true
-                            }
+                            },
                         )
-            }
+            },
     ) {
         // Reserve space instead of painting the indicator over a receipt. The footer stays
         // anchored.
@@ -204,59 +195,38 @@ internal fun PullToRefresh(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(Modifier.size(GohoSpacing.loadingIcon)) {
-                    val stroke = GohoSpacing.iconStroke.toPx()
-                    val radius = (size.minDimension - stroke) / 2f
-                    val color = lerp(colors.accent, colors.attention, morph)
-                    val outline = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    if (failure || morph > 0f) {
-                        // Matching perimeter samples turn the closed ring into a triangle in place.
-                        val corners =
-                            listOf(
-                                Offset(center.x, center.y - radius),
-                                Offset(center.x + radius, center.y + radius),
-                                Offset(center.x - radius, center.y + radius),
-                            )
-                        val path = Path()
-                        for (i in 0..60) {
-                            val fraction = i / 60f
-                            val angle = -PI / 2 + fraction * 2 * PI
-                            val circle =
-                                center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * radius
-                            val edge = (i / 20).coerceAtMost(2)
-                            val along = (i - edge * 20) / 20f
-                            val triangle =
-                                corners[edge] + (corners[(edge + 1) % 3] - corners[edge]) * along
-                            val point = circle + (triangle - circle) * morph
-                            if (i == 0) path.moveTo(point.x, point.y)
-                            else path.lineTo(point.x, point.y)
-                        }
-                        path.close()
-                        drawPath(path, color, style = outline)
-                        drawLine(
-                            color.copy(alpha = morph),
-                            center - Offset(0f, radius * .25f),
-                            center + Offset(0f, radius * .25f),
-                            stroke,
-                            StrokeCap.Round,
-                        )
-                        drawCircle(
-                            color.copy(alpha = morph),
-                            stroke / 2f,
-                            center + Offset(0f, radius * .62f),
-                        )
-                    } else {
-                        drawArc(
-                            color = color,
-                            startAngle = -90f + if (drawSpinner) rotation.value else 0f,
-                            sweepAngle = if (drawSpinner) loadingSweep else 360f * distance,
-                            useCenter = false,
-                            topLeft = Offset(stroke / 2, stroke / 2),
-                            size = Size(size.width - stroke, size.height - stroke),
-                            style = outline,
-                        )
-                    }
-                }
+                // The loader turns a full revolution over the pull, so it is upright at the
+                // threshold where the refresh spin picks up, and fades in as the pull nears it.
+                // A failure cross-fades it to the warning.
+                Icon(
+                    painterResource(R.drawable.ic_loader),
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier =
+                        Modifier.size(GohoSpacing.loadingIcon).graphicsLayer {
+                            rotationZ =
+                                when {
+                                    reduced -> 0f
+                                    // Holds the last spin angle while the failure fades in.
+                                    pinned -> rotation.value
+                                    else -> 360f * distance
+                                }
+                            alpha =
+                                (1f - warning) *
+                                    if (pinned) 1f
+                                    else PULL_MIN_ALPHA + (1f - PULL_MIN_ALPHA) * distance
+                        },
+                )
+                if (failure || warning > 0f)
+                    Icon(
+                        painterResource(R.drawable.ic_warning),
+                        contentDescription = null,
+                        tint = colors.attention,
+                        modifier =
+                            Modifier.size(GohoSpacing.loadingIcon).graphicsLayer {
+                                alpha = warning
+                            },
+                    )
             }
         }
     }

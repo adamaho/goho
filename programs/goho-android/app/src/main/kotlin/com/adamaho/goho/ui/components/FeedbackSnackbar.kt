@@ -13,7 +13,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -193,9 +192,12 @@ private fun DismissButton(label: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.pressFeedback { progress }) {
-            CompositionLocalProvider(LocalContentColor provides GohoTheme.colors.textTertiary) {
-                CloseIcon(GohoSpacing.buttonIcon)
-            }
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = null,
+                tint = GohoTheme.colors.textTertiary,
+                modifier = Modifier.size(GohoSpacing.buttonIcon),
+            )
         }
     }
 }
@@ -241,7 +243,9 @@ private fun feedbackCopy(message: FeedbackMessage): FeedbackCopy {
                 action = null,
                 container = c.dangerContainer,
                 tint = c.onDangerContainer,
-                icon = { modifier, tint -> TrashIcon(modifier, tint) },
+                icon = { modifier, tint ->
+                    Icon(painterResource(R.drawable.ic_trash), null, modifier, tint = tint)
+                },
             )
         is FeedbackMessage.AuthorConflict ->
             FeedbackCopy(

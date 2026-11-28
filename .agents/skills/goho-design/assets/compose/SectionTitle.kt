@@ -2,17 +2,16 @@ package com.adamaho.goho.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import com.adamaho.goho.R
@@ -34,7 +33,7 @@ fun SectionTitle(
             tween(
                 if (reduced) 0
                 else if (open) GohoMotion.SECTION_MENU_ENTER_MILLIS
-                else GohoMotion.SECTION_MENU_EXIT_MILLIS
+                else GohoMotion.SECTION_MENU_EXIT_MILLIS,
             ),
             label = "Section chevron",
         )
@@ -43,7 +42,7 @@ fun SectionTitle(
     val description = stringResource(R.string.section_title_description, title)
     val state =
         stringResource(
-            if (open) R.string.section_menu_expanded else R.string.section_menu_collapsed
+            if (open) R.string.section_menu_expanded else R.string.section_menu_collapsed,
         )
     Row(
         modifier
@@ -68,25 +67,15 @@ fun SectionTitle(
                 .size(GohoSpacing.sectionChevronSlot),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(
-                Modifier.size(GohoSpacing.sectionChevron).graphicsLayer { rotationZ = rotation }
-            ) {
-                val stroke = GohoSpacing.iconStroke.toPx()
-                drawLine(
-                    colors.textSecondary,
-                    Offset(size.width * 0.2f, size.height * 0.35f),
-                    Offset(size.width * 0.5f, size.height * 0.65f),
-                    stroke,
-                    StrokeCap.Round,
-                )
-                drawLine(
-                    colors.textSecondary,
-                    Offset(size.width * 0.5f, size.height * 0.65f),
-                    Offset(size.width * 0.8f, size.height * 0.35f),
-                    stroke,
-                    StrokeCap.Round,
-                )
-            }
+            Icon(
+                painterResource(R.drawable.ic_chevron_down),
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier =
+                    Modifier.size(GohoSpacing.sectionChevron).graphicsLayer {
+                        rotationZ = rotation
+                    },
+            )
         }
     }
 }

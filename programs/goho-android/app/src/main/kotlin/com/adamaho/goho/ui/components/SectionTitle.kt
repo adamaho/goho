@@ -2,17 +2,16 @@ package com.adamaho.goho.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import com.adamaho.goho.R
@@ -68,25 +67,15 @@ fun SectionTitle(
                 .size(GohoSpacing.sectionChevronSlot),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(
-                Modifier.size(GohoSpacing.sectionChevron).graphicsLayer { rotationZ = rotation },
-            ) {
-                val stroke = GohoSpacing.iconStroke.toPx()
-                drawLine(
-                    colors.textSecondary,
-                    Offset(size.width * 0.2f, size.height * 0.35f),
-                    Offset(size.width * 0.5f, size.height * 0.65f),
-                    stroke,
-                    StrokeCap.Round,
-                )
-                drawLine(
-                    colors.textSecondary,
-                    Offset(size.width * 0.5f, size.height * 0.65f),
-                    Offset(size.width * 0.8f, size.height * 0.35f),
-                    stroke,
-                    StrokeCap.Round,
-                )
-            }
+            Icon(
+                painterResource(R.drawable.ic_chevron_down),
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier =
+                    Modifier.size(GohoSpacing.sectionChevron).graphicsLayer {
+                        rotationZ = rotation
+                    },
+            )
         }
     }
 }

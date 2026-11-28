@@ -107,7 +107,6 @@ object GohoSpacing {
     val bookDividerStart = 76.dp // cardPadding + coverWidth + thumbToText
     val detailTopBarHeight = 56.dp
     val detailBackIcon = 20.dp
-    val detailMenuDotRadius = 1.5.dp
     val detailHeroGap = 8.dp
     val detailPhotoTop = 20.dp
     val detailPhotoHeight = 200.dp
@@ -122,7 +121,8 @@ object GohoSpacing {
     val fabMarginEnd = 24.dp
     val fabBottom = 28.dp
     val hairline = 1.dp
-    val sectionChevron = 18.dp
+    // Central's small chevron spans 8 of 24, so this draws a 9dp chevron.
+    val sectionChevron = 28.dp
     val sectionChevronSlot = 28.dp
     val sectionChevronGap = 2.dp
     val sectionMenuWidth = 240.dp
@@ -178,8 +178,8 @@ object GohoSpacing {
     val skeletonHeroWidth = 208.dp
     val listBottom = 112.dp
     val addButton = 60.dp
-    val addIcon = 22.dp
-    val addIconStroke = 2.2.dp
+    // Central's plus spans 13.5 of 24, so this draws a 20dp plus with a 2.25dp stroke.
+    val addIcon = 36.dp
     val addMenuIcon = 20.dp
     val addMenuStart = 16.dp
     val addMenuGap = 10.dp
@@ -187,16 +187,12 @@ object GohoSpacing {
     val addMenuShadowRadius = 16.dp
     val addMenuShadowY = 4.dp
     val addMenuShadowPadding = sheetElevation * 2
-    val iconStroke = 2.dp
     val compactWidth = 360.dp
     val filterTop = 16.dp
     val filterPadding = 3.dp
     val filterGap = 6.dp
     val filterTouchInset = 4.dp
     val filterVisualHeight = 36.dp
-    val placeholderWidth = 20.dp
-    val placeholderHeight = 28.dp
-    val placeholderStroke = 1.5.dp
     val segmentHorizontal = 10.dp
     val segmentCountGap = 5.dp
     val badgeSize = 20.dp

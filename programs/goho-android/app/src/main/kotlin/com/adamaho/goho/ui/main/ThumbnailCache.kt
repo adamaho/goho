@@ -4,28 +4,26 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.scale
+import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.skeleton
 import kotlin.math.roundToInt
@@ -212,47 +210,25 @@ internal fun ReceiptThumbnail(
     }
 }
 
+/** The photo's stand-in: the receipt, or the processing or warning mark while it needs one. */
 @Composable
 private fun ReceiptPlaceholder(status: ReceiptListStatus) {
     val c = GohoTheme.colors
-    val color =
-        when (status) {
-            ReceiptListStatus.Processed -> c.textSecondary
-            ReceiptListStatus.Processing -> c.onAccentContainer
-            ReceiptListStatus.NotProcessed -> c.attention
-        }
-    Canvas(Modifier.size(GohoSpacing.placeholderWidth, GohoSpacing.placeholderHeight)) {
-        val stroke = GohoSpacing.placeholderStroke.toPx()
-        fun point(x: Float, y: Float) = Offset(size.width * x, size.height * y)
-        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
-            drawLine(color, point(x1, y1), point(x2, y2), stroke, StrokeCap.Round)
-        val paper =
-            Path().apply {
-                moveTo(size.width * 0.14f, size.height * 0.08f)
-                lineTo(size.width * 0.86f, size.height * 0.08f)
-                lineTo(size.width * 0.86f, size.height * 0.9f)
-                lineTo(size.width * 0.68f, size.height * 0.81f)
-                lineTo(size.width * 0.5f, size.height * 0.9f)
-                lineTo(size.width * 0.32f, size.height * 0.81f)
-                lineTo(size.width * 0.14f, size.height * 0.9f)
-                close()
-            }
-        drawPath(paper, color, style = Stroke(stroke))
-        when (status) {
-            ReceiptListStatus.NotProcessed -> {
-                line(0.5f, 0.3f, 0.5f, 0.52f)
-                drawCircle(color, stroke / 2, point(0.5f, 0.66f))
-            }
-            ReceiptListStatus.Processing -> {
-                line(0.3f, 0.29f, 0.7f, 0.29f)
-                line(0.02f, 0.49f, 0.98f, 0.49f)
-                line(0.3f, 0.69f, 0.56f, 0.69f)
-            }
-            ReceiptListStatus.Processed -> {
-                line(0.3f, 0.29f, 0.7f, 0.29f)
-                line(0.3f, 0.47f, 0.7f, 0.47f)
-                line(0.3f, 0.65f, 0.56f, 0.65f)
-            }
-        }
-    }
+    Icon(
+        painterResource(
+            when (status) {
+                ReceiptListStatus.Processed -> R.drawable.ic_receipt
+                ReceiptListStatus.Processing -> R.drawable.ic_processing
+                ReceiptListStatus.NotProcessed -> R.drawable.ic_warning
+            },
+        ),
+        contentDescription = null,
+        tint =
+            when (status) {
+                ReceiptListStatus.Processed -> c.textSecondary
+                ReceiptListStatus.Processing -> c.onAccentContainer
+                ReceiptListStatus.NotProcessed -> c.attention
+            },
+        modifier = Modifier.size(GohoSpacing.coverIcon),
+    )
 }

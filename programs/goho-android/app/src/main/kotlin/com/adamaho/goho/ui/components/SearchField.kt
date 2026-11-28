@@ -1,6 +1,5 @@
 package com.adamaho.goho.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +10,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,16 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 
 /**
@@ -73,7 +69,12 @@ fun SearchField(
                     .padding(start = GohoSpacing.searchFieldStart),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SearchIcon(GohoSpacing.searchFieldIcon, c.textTertiary)
+                Icon(
+                    painterResource(R.drawable.ic_search),
+                    contentDescription = null,
+                    tint = c.textTertiary,
+                    modifier = Modifier.size(GohoSpacing.searchFieldIcon),
+                )
                 Box(
                     Modifier.weight(1f)
                         .padding(start = GohoSpacing.searchFieldIconGap)
@@ -126,30 +127,12 @@ internal fun ClearButton(label: String, onClick: () -> Unit) {
                 .background(c.surfaceMuted),
             contentAlignment = Alignment.Center,
         ) {
-            CompositionLocalProvider(LocalContentColor provides c.textSecondary) {
-                CloseIcon(GohoSpacing.searchClearIcon)
-            }
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = null,
+                tint = c.textSecondary,
+                modifier = Modifier.size(GohoSpacing.searchClearIcon),
+            )
         }
-    }
-}
-
-/** A magnifying glass with a 2dp stroke, for the search button and field. */
-@Composable
-fun SearchIcon(size: Dp, color: Color = LocalContentColor.current) {
-    Canvas(Modifier.size(size)) {
-        val stroke = GohoSpacing.iconStroke.toPx()
-        drawCircle(
-            color,
-            radius = this.size.width * 0.3f,
-            center = Offset(this.size.width * 0.44f, this.size.height * 0.44f),
-            style = Stroke(stroke),
-        )
-        drawLine(
-            color,
-            Offset(this.size.width * 0.66f, this.size.height * 0.66f),
-            Offset(this.size.width * 0.86f, this.size.height * 0.86f),
-            stroke,
-            StrokeCap.Round,
-        )
     }
 }

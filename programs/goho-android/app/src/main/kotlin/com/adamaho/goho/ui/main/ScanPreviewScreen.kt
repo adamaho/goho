@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,7 +30,6 @@ import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.ActionButton
 import com.adamaho.goho.ui.components.ButtonColor
 import com.adamaho.goho.ui.components.Tag
-import com.adamaho.goho.ui.components.UploadIcon
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -186,7 +186,13 @@ internal fun ScanPreviewContent(
                     ),
                     onUploadClick,
                     enabled = !busy,
-                    icon = { UploadIcon() },
+                    icon = {
+                        Icon(
+                            painterResource(R.drawable.ic_upload),
+                            contentDescription = null,
+                            modifier = Modifier.size(GohoSpacing.buttonIcon),
+                        )
+                    },
                 )
                 ActionButton(
                     stringResource(R.string.scan_cancel),

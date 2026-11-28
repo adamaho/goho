@@ -2,15 +2,14 @@ package com.adamaho.goho.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
@@ -48,22 +47,12 @@ fun AddButton(
         enabled = enabled,
         pressed = open,
     ) {
-        Canvas(Modifier.size(GohoSpacing.addIcon).graphicsLayer { rotationZ = rotation }) {
-            val stroke = GohoSpacing.addIconStroke.toPx()
-            drawLine(
-                contentColor,
-                Offset(stroke / 2, center.y),
-                Offset(size.width - stroke / 2, center.y),
-                stroke,
-                StrokeCap.Round,
-            )
-            drawLine(
-                contentColor,
-                Offset(center.x, stroke / 2),
-                Offset(center.x, size.height - stroke / 2),
-                stroke,
-                StrokeCap.Round,
-            )
-        }
+        // Turning the plus 45 degrees makes the close cross.
+        Icon(
+            painterResource(R.drawable.ic_plus),
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(GohoSpacing.addIcon).graphicsLayer { rotationZ = rotation },
+        )
     }
 }
