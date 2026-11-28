@@ -114,7 +114,7 @@ private fun AddRecipeForm(onAdd: (String) -> Unit, onCancel: () -> Unit) {
             ?.let {
                 stringResource(
                     if (it.second == RecipeLink.TooLong) R.string.recipe_link_too_long
-                    else R.string.recipe_link_invalid
+                    else R.string.recipe_link_invalid,
                 )
             }
     val interaction = remember { MutableInteractionSource() }
@@ -123,7 +123,7 @@ private fun AddRecipeForm(onAdd: (String) -> Unit, onCancel: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .padding(horizontal = GohoSpacing.sheetPadding)
-            .padding(top = GohoSpacing.sheetHeaderTop, bottom = GohoSpacing.sheetPadding)
+            .padding(top = GohoSpacing.sheetHeaderTop, bottom = GohoSpacing.sheetPadding),
     ) {
         Text(
             stringResource(R.string.recipe_add_title),
@@ -191,8 +191,8 @@ private fun AddRecipeForm(onAdd: (String) -> Unit, onCancel: () -> Unit) {
                             .then(
                                 if (link.text.isEmpty())
                                     Modifier.padding(end = GohoSpacing.fieldHorizontal)
-                                else Modifier
-                            )
+                                else Modifier,
+                            ),
                     ) {
                         input()
                     }

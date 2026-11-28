@@ -1,17 +1,17 @@
 [versions]
-androidGradlePlugin = "9.5.0"
+androidGradlePlugin = "9.5.3"
 androidxActivity = "1.13.0"
-androidxComposeBom = "2026.09.00"
+androidxComposeBom = "2026.11.01"
 kotlin = "2.4.21"
-ktfmtGradle = "0.27.0"
-openApiGenerator = "7.26.0"
+ktfmtGradle = "0.28.0"
+openApiGenerator = "7.28.0"
 desugarJdkLibs = "2.1.5"
 kotlinxCoroutines = "1.11.0"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
 mlKitDocumentScanner = "16.0.0"
-navigation3 = "1.2.0"
-kotlinxSerialization = "1.12.0"
+navigation3 = "1.2.2"
+kotlinxSerialization = "1.13.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }

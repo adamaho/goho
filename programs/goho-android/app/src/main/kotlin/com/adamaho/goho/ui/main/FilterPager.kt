@@ -93,7 +93,7 @@ internal fun FilterPager(
         Column(
             Modifier.fillMaxWidth()
                 .padding(horizontal = GohoSpacing.screenMargin)
-                .padding(bottom = GohoSpacing.contentGap)
+                .padding(bottom = GohoSpacing.contentGap),
         ) {
             if (showFilters)
                 AnimatedVisibility(
@@ -142,7 +142,7 @@ internal fun FilterPager(
                                     fadeOut(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)))
                                 .using(null)
                         else (EnterTransition.None togetherWith ExitTransition.None).using(null)
-                    }
+                    },
                 ) { shownError ->
                     page(
                         index == 1,

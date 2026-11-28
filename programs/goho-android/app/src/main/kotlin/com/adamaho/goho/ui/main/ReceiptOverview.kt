@@ -170,7 +170,7 @@ private fun ReceiptListPage(
     Column(modifier.fillMaxSize()) {
         if (showStatus) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom)
+                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom),
             ) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -213,7 +213,7 @@ private fun ReceiptListPage(
                                 Modifier.loadingSemantics(
                                     true,
                                     stringResource(R.string.receipts_loading),
-                                )
+                                ),
                             ) {
                                 ReceiptSectionHeading("")
                                 ListCard {
@@ -304,7 +304,7 @@ private fun sectionTitle(group: ReceiptDateGroup, locale: Locale, year: Int): St
                         if (group.month!!.year == year) "MMMM" else "MMMMyyyy",
                     ),
                     locale,
-                )
+                ),
             )
     }
 
@@ -332,7 +332,7 @@ private fun ReceiptRow(
     }
     val optionsLabel =
         stringResource(
-            if (entry?.receiptId == null) R.string.scan_options else R.string.receipt_options
+            if (entry?.receiptId == null) R.string.scan_options else R.string.receipt_options,
         )
     val clickable =
         if (entry != null && entry.status != ReceiptListStatus.Processing)

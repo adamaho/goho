@@ -59,7 +59,7 @@ private fun AuthorForm(draft: String, onSave: (String) -> Unit, close: () -> Uni
     Column(
         Modifier.fillMaxWidth()
             .padding(horizontal = GohoSpacing.sheetPadding)
-            .padding(bottom = GohoSpacing.sheetPadding)
+            .padding(bottom = GohoSpacing.sheetPadding),
     ) {
         BasicTextField(
             state = name,

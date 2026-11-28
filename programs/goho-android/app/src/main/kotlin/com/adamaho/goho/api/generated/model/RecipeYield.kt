@@ -32,7 +32,7 @@ import kotlinx.serialization.Contextual
 /**
  * How much the recipe makes, as the source states it.
  *
- * @param quantity 
+ * @param quantity
  * @param label What the quantity counts.
  */
 @Serializable

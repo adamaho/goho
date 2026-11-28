@@ -92,10 +92,10 @@ internal fun PhotoViewer(image: ImageBitmap, description: String, onClose: () ->
                             alpha =
                                 visibility.value *
                                     (1f -
-                                        (1f - GohoPhotoMotion.MIN_BACKGROUND_ALPHA) * dragFraction)
-                        )
+                                        (1f - GohoPhotoMotion.MIN_BACKGROUND_ALPHA) * dragFraction),
+                        ),
                     )
-                }
+                },
             ) {
                 Box(
                     Modifier.fillMaxSize()
@@ -135,7 +135,7 @@ internal fun PhotoViewer(image: ImageBitmap, description: String, onClose: () ->
                                     true
                                 }
                             }
-                        }
+                        },
                 ) {
                     Image(
                         image,
@@ -161,7 +161,7 @@ internal fun PhotoViewer(image: ImageBitmap, description: String, onClose: () ->
                     modifier =
                         Modifier.align(Alignment.TopStart)
                             .windowInsetsPadding(
-                                WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
+                                WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal),
                             )
                             .padding(
                                 start = GohoSpacing.screenMargin,

@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Book_uploads_unavailable
  */
 @Serializable

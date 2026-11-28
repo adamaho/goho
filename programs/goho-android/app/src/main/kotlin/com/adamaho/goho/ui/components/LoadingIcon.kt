@@ -47,7 +47,7 @@ fun LoadingIcon(
                     targetValue = 360f,
                     animationSpec =
                         infiniteRepeatable(
-                            tween(GohoMotion.LOADING_SPIN_MILLIS, easing = LinearEasing)
+                            tween(GohoMotion.LOADING_SPIN_MILLIS, easing = LinearEasing),
                         ),
                     label = "Loading rotation",
                 )
@@ -63,9 +63,9 @@ fun LoadingIcon(
                         progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
                         liveRegion = LiveRegionMode.Polite
                     }
-                else Modifier
+                else Modifier,
             )
-            .rotate(rotation)
+            .rotate(rotation),
     ) {
         val stroke = GohoSpacing.iconStroke.toPx()
         drawArc(

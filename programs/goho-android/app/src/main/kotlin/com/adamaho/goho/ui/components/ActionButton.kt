@@ -66,7 +66,7 @@ fun ActionButton(
                         contentDescription = text
                         progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
                     }
-                else Modifier
+                else Modifier,
             )
             .heightIn(min = minHeight)
             .padding(horizontal = horizontal, vertical = GohoSpacing.contentGap),

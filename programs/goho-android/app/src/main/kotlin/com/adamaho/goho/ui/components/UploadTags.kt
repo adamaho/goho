@@ -35,7 +35,7 @@ private fun UploadTag(
         label = stringResource(if (processing) reading else failed),
         icon =
             painterResource(
-                if (processing) R.drawable.ic_tag_processing else R.drawable.ic_tag_failed
+                if (processing) R.drawable.ic_tag_processing else R.drawable.ic_tag_failed,
             ),
         color = if (processing) TagColor.Purple else TagColor.Orange,
         modifier = modifier,

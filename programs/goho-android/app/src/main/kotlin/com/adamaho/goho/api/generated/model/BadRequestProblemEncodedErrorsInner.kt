@@ -29,10 +29,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
- *
- * @param path 
- * @param message 
+ * @param path
+ * @param message
  */
 @Serializable
 

@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Book_upload_cannot_be_deleted
  */
 @Serializable

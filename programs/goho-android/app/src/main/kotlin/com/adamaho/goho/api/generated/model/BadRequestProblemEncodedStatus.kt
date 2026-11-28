@@ -37,8 +37,6 @@ import kotlinx.serialization.encoding.Encoder
 
 
 /**
- * 
- *
  * Values: _400
  */
 @Serializable(with = BadRequestProblemEncodedStatusSerializer::class)

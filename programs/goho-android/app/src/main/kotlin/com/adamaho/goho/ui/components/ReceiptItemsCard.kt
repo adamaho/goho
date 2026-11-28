@@ -74,7 +74,7 @@ internal fun ReceiptItemsCard(
             Modifier.fillMaxWidth()
                 .padding(horizontal = GohoSpacing.cardPadding)
                 .height(GohoSpacing.hairline)
-                .background(c.textPrimary.copy(alpha = if (c.isDark) 0.10f else 0.12f))
+                .background(c.textPrimary.copy(alpha = if (c.isDark) 0.10f else 0.12f)),
         )
         Row(
             Modifier.fillMaxWidth()

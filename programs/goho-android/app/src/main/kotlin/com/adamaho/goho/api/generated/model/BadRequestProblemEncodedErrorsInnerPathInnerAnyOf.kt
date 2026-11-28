@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Infinity,MinusInfinity,NaN
  */
 @Serializable

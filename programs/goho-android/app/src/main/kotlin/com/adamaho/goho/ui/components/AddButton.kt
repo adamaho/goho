@@ -30,7 +30,8 @@ fun AddButton(
             if (open) 45f else 0f,
             tween(
                 if (reduced) 0
-                else if (open) GohoMotion.ADD_MENU_ENTER_MILLIS else GohoMotion.ADD_MENU_EXIT_MILLIS
+                else if (open) GohoMotion.ADD_MENU_ENTER_MILLIS
+                else GohoMotion.ADD_MENU_EXIT_MILLIS,
             ),
             label = "Add icon rotation",
         )

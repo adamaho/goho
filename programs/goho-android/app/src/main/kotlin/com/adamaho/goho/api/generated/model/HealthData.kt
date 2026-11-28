@@ -28,11 +28,15 @@ import com.adamaho.goho.api.generated.model.HealthDataStatus
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * Whether the server is awake for the shift.
  *
- * @param status 
+ * @param status
  */
 @Serializable
 

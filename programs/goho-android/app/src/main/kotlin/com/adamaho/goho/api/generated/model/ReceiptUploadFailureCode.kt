@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: unsupported_file_type,storage_failed,processing_failed,receipt_creation_failed,internal_error
  */
 @Serializable

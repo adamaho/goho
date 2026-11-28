@@ -37,8 +37,6 @@ import kotlinx.serialization.encoding.Encoder
 
 
 /**
- * 
- *
  * Values: _500
  */
 @Serializable(with = ProblemStatus500Serializer::class)

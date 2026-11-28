@@ -28,11 +28,15 @@ import com.adamaho.goho.api.generated.model.TextKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * Plain step wording.
  *
- * @param kind 
+ * @param kind
  * @param text Plain wording, kept exactly, including leading and trailing spaces.
  */
 @Serializable

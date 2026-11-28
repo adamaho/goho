@@ -30,8 +30,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
- *
  * @param `data` Matching books, newest on the roster first; empty when none match.
  */
 @Serializable

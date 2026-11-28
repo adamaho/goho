@@ -29,12 +29,16 @@ import com.adamaho.goho.api.generated.model.Fraction
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * An exact amount.
  *
- * @param kind 
- * @param `value` 
+ * @param kind
+ * @param `value`
  */
 @Serializable
 

@@ -43,7 +43,7 @@ fun IconButton(
                 onClickLabel = contentDescription,
                 onClick = onClick,
             )
-            .semantics { this.contentDescription = contentDescription }
+            .semantics { this.contentDescription = contentDescription },
     ) {
         Box(
             Modifier.fillMaxSize()
@@ -54,7 +54,7 @@ fun IconButton(
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides colors.buttonPalette(color).content
+                LocalContentColor provides colors.buttonPalette(color).content,
             ) {
                 icon()
             }

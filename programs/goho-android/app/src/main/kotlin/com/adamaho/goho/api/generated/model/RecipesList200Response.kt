@@ -30,8 +30,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
- *
  * @param `data` Recipe headlines by title A to Z, ignoring case, then newest first; empty when none exist.
  */
 @Serializable

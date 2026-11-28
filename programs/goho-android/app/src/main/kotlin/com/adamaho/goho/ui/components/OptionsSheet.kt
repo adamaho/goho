@@ -125,7 +125,7 @@ internal fun OptionsSheet(
         Box(
             Modifier.fillMaxWidth()
                 .padding(horizontal = GohoSpacing.sheetPadding)
-                .padding(top = GohoSpacing.sheetHeaderTop)
+                .padding(top = GohoSpacing.sheetHeaderTop),
         ) {
             header()
         }
@@ -139,10 +139,10 @@ internal fun OptionsSheet(
                             if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_IN_MILLIS,
                             delayMillis =
                                 if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS,
-                        )
+                        ),
                     ) togetherWith
                         fadeOut(
-                            tween(if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS)
+                            tween(if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS),
                         ))
                     .using(
                         SizeTransform { _, _ ->
@@ -150,7 +150,7 @@ internal fun OptionsSheet(
                                 if (reduced) 0 else GohoMotion.SHEET_CONTENT_MILLIS,
                                 easing = FastOutSlowInEasing,
                             )
-                        }
+                        },
                     )
             },
             label = "Options sheet content",
@@ -162,7 +162,7 @@ internal fun OptionsSheet(
                         Modifier.fillMaxWidth()
                             .padding(horizontal = GohoSpacing.sheetPadding)
                             .height(GohoSpacing.hairline)
-                            .background(c.divider)
+                            .background(c.divider),
                     )
                     Spacer(Modifier.height(GohoSpacing.sheetMenuTop))
                     val enabled = pane == OptionsPane.Menu && acting == null
@@ -221,7 +221,7 @@ internal fun OptionsSheet(
                 Column(
                     Modifier.fillMaxWidth()
                         .padding(horizontal = GohoSpacing.sheetPadding)
-                        .padding(bottom = GohoSpacing.sheetPadding)
+                        .padding(bottom = GohoSpacing.sheetPadding),
                 ) {
                     if (failed) {
                         Text(
@@ -317,14 +317,14 @@ internal fun Sheet(
                 .clip(GohoShapes.sheet)
                 .background(c.sheet)
                 .verticalScroll(rememberScrollState())
-                .semantics { this.paneTitle = paneTitle }
+                .semantics { this.paneTitle = paneTitle },
         ) {
             Box(
                 Modifier.align(Alignment.CenterHorizontally)
                     .padding(top = GohoSpacing.sheetInset)
                     .size(GohoSpacing.sheetGrabberWidth, GohoSpacing.sheetGrabberHeight)
                     .clip(GohoShapes.pill)
-                    .background(c.grabber)
+                    .background(c.grabber),
             )
             content()
         }
@@ -352,7 +352,7 @@ private fun OptionsMenuItem(
                     c.sheet,
                     if (c.isDark) c.surfaceMutedPressed else c.surfacePressed,
                     progress.coerceIn(0f, 1f),
-                )
+                ),
             )
             .clickable(
                 interaction,

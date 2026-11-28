@@ -323,7 +323,7 @@ private fun BookListPage(
                             // The card and its dividers wait for the masks, so no empty card shows.
                             ListCard(
                                 Modifier.skeletonContainer()
-                                    .loadingSemantics(true, stringResource(R.string.books_loading))
+                                    .loadingSemantics(true, stringResource(R.string.books_loading)),
                             ) {
                                 repeat(4) { index ->
                                     if (index > 0) ListDivider(GohoSpacing.bookDividerStart)

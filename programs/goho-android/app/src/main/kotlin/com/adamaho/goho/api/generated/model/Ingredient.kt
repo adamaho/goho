@@ -29,13 +29,17 @@ import com.adamaho.goho.api.generated.model.RecipeUnit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * One ingredient on the recipe's roster.
  *
  * @param id The ingredient's ID within this recipe; step marks use it to point at the ingredient.
  * @param name Ingredient name with any preparation or package wording, trimmed.
- * @param quantity 
+ * @param quantity
  * @param unit Unit for an exact or range quantity; null for a text quantity.
  */
 @Serializable

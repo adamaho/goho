@@ -159,9 +159,9 @@ internal fun PullToRefresh(
                             CustomAccessibilityAction(refreshLabel) {
                                 onRefresh()
                                 true
-                            }
+                            },
                         )
-            }
+            },
     ) {
         // Reserve space instead of painting the indicator over a receipt. The footer stays
         // anchored.

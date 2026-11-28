@@ -332,12 +332,12 @@ class MainActivity : ComponentActivity() {
                                                                 onRetryClick = { refreshHistory() },
                                                                 onRefresh = {
                                                                     refreshHistory(
-                                                                        userInitiated = true
+                                                                        userInitiated = true,
                                                                     )
                                                                 },
                                                                 onReceiptClick = {
                                                                     backStack.add(
-                                                                        ReceiptDetailRoute(it)
+                                                                        ReceiptDetailRoute(it),
                                                                     )
                                                                 },
                                                             )
@@ -349,7 +349,7 @@ class MainActivity : ComponentActivity() {
                                                                 onRetryClick = { books.refresh() },
                                                                 onRefresh = {
                                                                     books.refresh(
-                                                                        userInitiated = true
+                                                                        userInitiated = true,
                                                                     )
                                                                 },
                                                                 onBookClick = openBook,
@@ -374,12 +374,12 @@ class MainActivity : ComponentActivity() {
                                                                 },
                                                                 onRefresh = {
                                                                     recipes.refresh(
-                                                                        userInitiated = true
+                                                                        userInitiated = true,
                                                                     )
                                                                 },
                                                                 onRecipeClick = {
                                                                     backStack.add(
-                                                                        RecipeDetailRoute(it)
+                                                                        RecipeDetailRoute(it),
                                                                     )
                                                                 },
                                                                 deleteEntry = recipes::delete,
@@ -480,7 +480,7 @@ class MainActivity : ComponentActivity() {
                                                 GohoSpacing.fabBottom + GohoSpacing.addButton,
                                                 overlayActionsHeight,
                                             ) + GohoSpacing.contentGap
-                                        else GohoSpacing.screenMargin
+                                        else GohoSpacing.screenMargin,
                                 )
                                 .wrapContentSize(Alignment.BottomCenter),
                     )
@@ -596,7 +596,7 @@ class MainActivity : ComponentActivity() {
         val page = recipePageUrl(url) ?: return
         try {
             startActivity(
-                Intent(Intent.ACTION_VIEW, page.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+                Intent(Intent.ACTION_VIEW, page.toUri()).addCategory(Intent.CATEGORY_BROWSABLE),
             )
         } catch (error: ActivityNotFoundException) {
             Log.w("GohoRecipes", "No app can open the recipe page", error)
@@ -628,8 +628,8 @@ class MainActivity : ComponentActivity() {
                         feedback.send(
                             FeedbackMessage.RecipeCopyFailed(
                                 if (isOffline()) RecipeActionProblem.Offline
-                                else RecipeActionProblem.Failed
-                            )
+                                else RecipeActionProblem.Failed,
+                            ),
                         )
                         return
                     }
@@ -678,8 +678,8 @@ class MainActivity : ComponentActivity() {
                     feedback.send(
                         FeedbackMessage.RecipeShareFailed(
                             if (isOffline()) RecipeActionProblem.Offline
-                            else RecipeActionProblem.Failed
-                        )
+                            else RecipeActionProblem.Failed,
+                        ),
                     )
                     return
                 }
@@ -715,7 +715,7 @@ class MainActivity : ComponentActivity() {
         if (photoPickerRecipeId != null) return
         photoPickerRecipeId = recipeId
         photoPicker.launch(
-            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
         )
     }
 
@@ -763,7 +763,7 @@ class MainActivity : ComponentActivity() {
                 uploads =
                     overviewState.uploads.filterNot {
                         deletions.contains(
-                            DeletionKey(DeletionKind.ReceiptUpload, it.id.toString())
+                            DeletionKey(DeletionKind.ReceiptUpload, it.id.toString()),
                         ) ||
                             (it.receiptId?.let { id ->
                                 deletions.contains(DeletionKey(DeletionKind.Receipt, id))

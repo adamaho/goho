@@ -28,11 +28,15 @@ import com.adamaho.goho.api.generated.model.RecipeSourceKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * The web page a recipe was pulled from.
  *
- * @param kind 
+ * @param kind
  * @param url The http or https page URL as sent, trimmed, up to 2048 UTF-8 bytes and without a username or password, bud; redirects don't change it.
  */
 @Serializable

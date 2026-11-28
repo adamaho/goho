@@ -66,7 +66,7 @@ internal class BookListController(
                 uploads =
                     state.uploads.filterNot {
                         deletions.contains(
-                            DeletionKey(DeletionKind.BookUpload, it.id.toString())
+                            DeletionKey(DeletionKind.BookUpload, it.id.toString()),
                         ) ||
                             (it.status == BookUploadStatus.succeeded &&
                                 it.bookId?.let { id ->
@@ -162,7 +162,7 @@ internal class BookListController(
                     state =
                         state.copy(
                             uploads =
-                                listOf(upload) + state.uploads.filterNot { it.id == upload.id }
+                                listOf(upload) + state.uploads.filterNot { it.id == upload.id },
                         )
                 refresh()
                 upload.id
@@ -229,7 +229,7 @@ internal class BookListController(
                     changeRevision++
                     state =
                         state.copy(
-                            books = state.books.map { if (it.id == bookId) outcome.book else it }
+                            books = state.books.map { if (it.id == bookId) outcome.book else it },
                         )
                 }
                 AuthorOutcome.Missing -> removeBook(bookId)
@@ -241,7 +241,7 @@ internal class BookListController(
                             bookId,
                             name,
                             offline = outcome.unanswered && isOffline(),
-                        )
+                        ),
                     )
                     refresh()
                 }
