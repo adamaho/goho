@@ -167,10 +167,11 @@ private fun ReceiptListPage(
     val c = GohoTheme.colors
     val showLoading = rememberLoadingVisible(state.loading)
     val showStatus = error || (state.hasLoaded && rememberEmptyShown(filtered.isEmpty()))
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
     Column(modifier.fillMaxSize()) {
         if (showStatus) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom)
+                Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomPadding),
             ) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -203,7 +204,7 @@ private fun ReceiptListPage(
                     PaddingValues(
                         start = GohoSpacing.screenMargin,
                         end = GohoSpacing.screenMargin,
-                        bottom = GohoSpacing.listBottom,
+                        bottom = bottomPadding,
                     ),
             ) {
                 if (!state.hasLoaded && state.loading)
@@ -213,7 +214,7 @@ private fun ReceiptListPage(
                                 Modifier.loadingSemantics(
                                     true,
                                     stringResource(R.string.receipts_loading),
-                                )
+                                ),
                             ) {
                                 ReceiptSectionHeading("")
                                 ListCard {
@@ -304,7 +305,7 @@ private fun sectionTitle(group: ReceiptDateGroup, locale: Locale, year: Int): St
                         if (group.month!!.year == year) "MMMM" else "MMMMyyyy",
                     ),
                     locale,
-                )
+                ),
             )
     }
 
@@ -332,7 +333,7 @@ private fun ReceiptRow(
     }
     val optionsLabel =
         stringResource(
-            if (entry?.receiptId == null) R.string.scan_options else R.string.receipt_options
+            if (entry?.receiptId == null) R.string.scan_options else R.string.receipt_options,
         )
     val clickable =
         if (entry != null && entry.status != ReceiptListStatus.Processing)
