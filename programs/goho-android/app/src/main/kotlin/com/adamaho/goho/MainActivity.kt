@@ -229,6 +229,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
+        window.isNavigationBarContrastEnforced = false
         scannerKind = savedInstanceState?.getString(SCANNER_KIND_KEY)?.let(ScanKind::valueOf)
         photoPickerRecipeId = savedInstanceState?.getString(PHOTO_PICKER_RECIPE_KEY)
         section =

@@ -188,10 +188,11 @@ private fun RecipeListPage(
             showProgress = state.error && showLoading && !state.refreshing,
         )
     }
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
     Column(modifier.fillMaxSize()) {
         if (empty && (error || state.hasLoaded)) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom),
+                Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomPadding),
             ) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -218,7 +219,7 @@ private fun RecipeListPage(
                     PaddingValues(
                         start = GohoSpacing.screenMargin,
                         end = GohoSpacing.screenMargin,
-                        bottom = GohoSpacing.listBottom,
+                        bottom = bottomPadding,
                     ),
             ) {
                 // Recipes has no section labels, so the card starts below the header fade. The gap

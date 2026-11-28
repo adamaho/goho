@@ -273,10 +273,11 @@ private fun BookListPage(
             NumberFormat.getIntegerInstance(rows.locale).format(entries.size),
         )
     val noMatches = filtering && empty && !error
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding(excludeIme = search != null)
     Box(modifier.fillMaxSize().then(if (search != null) Modifier.imePadding() else Modifier)) {
         if (noMatches && search != null) NoBookMatches(search)
         else if (error || (state.hasLoaded && empty)) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = GohoSpacing.listBottom)) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
                 Column(
                     Modifier.fillMaxWidth()
                         .verticalScroll(rememberScrollState())
@@ -308,7 +309,7 @@ private fun BookListPage(
                     PaddingValues(
                         start = GohoSpacing.screenMargin,
                         end = GohoSpacing.screenMargin,
-                        bottom = GohoSpacing.listBottom,
+                        bottom = bottomPadding,
                     ),
             ) {
                 // Books has no section labels, so the card starts below the header fade. The gap
@@ -323,7 +324,7 @@ private fun BookListPage(
                             // The card and its dividers wait for the masks, so no empty card shows.
                             ListCard(
                                 Modifier.skeletonContainer()
-                                    .loadingSemantics(true, stringResource(R.string.books_loading))
+                                    .loadingSemantics(true, stringResource(R.string.books_loading)),
                             ) {
                                 repeat(4) { index ->
                                     if (index > 0) ListDivider(GohoSpacing.bookDividerStart)

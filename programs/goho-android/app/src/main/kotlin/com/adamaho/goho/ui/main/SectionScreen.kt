@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
@@ -125,7 +126,12 @@ fun SectionScreen(
     Box(modifier.fillMaxSize().background(GohoTheme.colors.background)) {
         Column(
             Modifier.fillMaxSize()
-                .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+                // Leave the bottom inset to each page so lists scroll behind the navigation bar.
+                .windowInsetsPadding(
+                    WindowInsets.systemBars
+                        .union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                )
                 .focusProperties { onEnter = { if (menuOpen) cancelFocusChange() } }
                 .focusGroup()
                 .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier),
@@ -257,6 +263,26 @@ fun SectionScreen(
         )
         SectionMenuScrim(open = titleMenuOpen, onDismiss = { titleMenuOpen = false })
     }
+}
+
+/**
+ * Bottom system-bar and cutout inset left unconsumed by [SectionScreen] so section lists can draw
+ * behind the navigation bar; each page pads its list content and status states with it.
+ */
+@Composable
+internal fun sectionBottomInsets(): WindowInsets =
+    WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)
+
+/**
+ * Bottom padding from [sectionBottomInsets], excluding [WindowInsets.ime] when the caller already
+ * applies `imePadding()` so the navigation bar isn't counted twice above the keyboard.
+ */
+@Composable
+internal fun sectionBottomPadding(excludeIme: Boolean = false): Dp {
+    val insets = sectionBottomInsets()
+    return (if (excludeIme) insets.exclude(WindowInsets.ime) else insets)
+        .asPaddingValues()
+        .calculateBottomPadding()
 }
 
 /**
