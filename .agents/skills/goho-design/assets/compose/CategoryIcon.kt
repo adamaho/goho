@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.adamaho.goho.R
 import com.adamaho.goho.api.generated.model.Category
+import com.adamaho.goho.api.generated.model.CategoryColor
 import com.adamaho.goho.theme.TagColor
 import java.util.Locale
 
@@ -36,29 +37,29 @@ internal fun CategoryTag(category: Category, modifier: Modifier = Modifier) {
 internal val Category?.iconRes: Int
     get() =
         when (this?.icon) {
-            "groceries" -> R.drawable.ic_tag_groceries
-            "meals" -> R.drawable.ic_tag_meals
-            "shopping" -> R.drawable.ic_tag_shopping
-            "home" -> R.drawable.ic_tag_home
-            "personal_care" -> R.drawable.ic_tag_personal_care
-            "health" -> R.drawable.ic_tag_health
-            "transport" -> R.drawable.ic_tag_transport
-            "entertainment" -> R.drawable.ic_tag_entertainment
-            else -> R.drawable.ic_tag_other
+            "groceries" -> R.drawable.ic_groceries
+            "meals" -> R.drawable.ic_meals
+            "shopping" -> R.drawable.ic_shopping
+            "home" -> R.drawable.ic_home
+            "personal_care" -> R.drawable.ic_personal_care
+            "health" -> R.drawable.ic_health
+            "transport" -> R.drawable.ic_transport
+            "entertainment" -> R.drawable.ic_entertainment
+            else -> R.drawable.ic_other
         }
 
 internal val Category?.tagColor: TagColor
     get() =
         when (this?.color) {
-            Category.Color.green -> TagColor.Green
-            Category.Color.orange -> TagColor.Orange
-            Category.Color.purple -> TagColor.Purple
-            Category.Color.brown -> TagColor.Brown
-            Category.Color.pink -> TagColor.Pink
-            Category.Color.red -> TagColor.Red
-            Category.Color.blue -> TagColor.Blue
-            Category.Color.yellow -> TagColor.Yellow
-            Category.Color.grey,
+            CategoryColor.green -> TagColor.Green
+            CategoryColor.orange -> TagColor.Orange
+            CategoryColor.purple -> TagColor.Purple
+            CategoryColor.brown -> TagColor.Brown
+            CategoryColor.pink -> TagColor.Pink
+            CategoryColor.red -> TagColor.Red
+            CategoryColor.blue -> TagColor.Blue
+            CategoryColor.yellow -> TagColor.Yellow
+            CategoryColor.grey,
             null -> TagColor.Grey
         }
 

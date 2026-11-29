@@ -261,7 +261,7 @@ private fun CoverPlaceholder(entry: BookListEntry?, modifier: Modifier = Modifie
     ) {
         Icon(
             painterResource(
-                if (processing) R.drawable.ic_tag_processing else R.drawable.ic_add_book,
+                if (processing) R.drawable.ic_processing else R.drawable.ic_book,
             ),
             contentDescription = null,
             tint =

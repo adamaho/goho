@@ -37,15 +37,15 @@ internal fun CategoryTag(category: Category, modifier: Modifier = Modifier) {
 internal val Category?.iconRes: Int
     get() =
         when (this?.icon) {
-            "groceries" -> R.drawable.ic_tag_groceries
-            "meals" -> R.drawable.ic_tag_meals
-            "shopping" -> R.drawable.ic_tag_shopping
-            "home" -> R.drawable.ic_tag_home
-            "personal_care" -> R.drawable.ic_tag_personal_care
-            "health" -> R.drawable.ic_tag_health
-            "transport" -> R.drawable.ic_tag_transport
-            "entertainment" -> R.drawable.ic_tag_entertainment
-            else -> R.drawable.ic_tag_other
+            "groceries" -> R.drawable.ic_groceries
+            "meals" -> R.drawable.ic_meals
+            "shopping" -> R.drawable.ic_shopping
+            "home" -> R.drawable.ic_home
+            "personal_care" -> R.drawable.ic_personal_care
+            "health" -> R.drawable.ic_health
+            "transport" -> R.drawable.ic_transport
+            "entertainment" -> R.drawable.ic_entertainment
+            else -> R.drawable.ic_other
         }
 
 internal val Category?.tagColor: TagColor

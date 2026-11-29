@@ -1,65 +1,46 @@
 package com.adamaho.goho.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 
 @Composable
 internal fun ReceiptBackButton(onClick: () -> Unit) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     IconButton(stringResource(R.string.receipt_back), onClick) {
-        val tint = LocalContentColor.current
-        Canvas(Modifier.size(GohoSpacing.detailBackIcon)) {
-            fun point(x: Float, y: Float) =
-                Offset(size.width * (if (rtl) 1f - x else x), size.height * y)
-            fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
-                drawLine(
-                    tint,
-                    point(x1, y1),
-                    point(x2, y2),
-                    GohoSpacing.iconStroke.toPx(),
-                    StrokeCap.Round,
-                )
-            line(0.18f, 0.5f, 0.82f, 0.5f)
-            line(0.18f, 0.5f, 0.46f, 0.22f)
-            line(0.18f, 0.5f, 0.46f, 0.78f)
-        }
+        // The drawable mirrors itself in right-to-left layouts.
+        Icon(
+            painterResource(R.drawable.ic_back),
+            contentDescription = null,
+            modifier = Modifier.size(GohoSpacing.detailBackIcon),
+        )
     }
 }
 
 @Composable
 internal fun ReceiptMoreButton(onClick: () -> Unit) {
     IconButton(stringResource(R.string.receipt_more_options), onClick) {
-        val tint = LocalContentColor.current
-        Canvas(Modifier.size(GohoSpacing.detailBackIcon)) {
-            for (x in listOf(0.2f, 0.5f, 0.8f)) {
-                drawCircle(
-                    tint,
-                    GohoSpacing.detailMenuDotRadius.toPx(),
-                    Offset(size.width * x, size.height / 2),
-                )
-            }
-        }
+        Icon(
+            painterResource(R.drawable.ic_more),
+            contentDescription = null,
+            modifier = Modifier.size(GohoSpacing.detailBackIcon),
+        )
     }
 }
 

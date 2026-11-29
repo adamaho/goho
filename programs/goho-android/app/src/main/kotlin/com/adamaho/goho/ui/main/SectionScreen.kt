@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -26,8 +27,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
@@ -36,9 +39,9 @@ import java.text.NumberFormat
 
 /** Top-level sections in menu order. */
 enum class Section(@StringRes val title: Int, @DrawableRes val icon: Int) {
-    Receipts(R.string.receipts_title, R.drawable.ic_add_receipt),
-    Books(R.string.books_title, R.drawable.ic_add_book),
-    Recipes(R.string.recipes_title, R.drawable.ic_tag_meals),
+    Receipts(R.string.receipts_title, R.drawable.ic_receipt),
+    Books(R.string.books_title, R.drawable.ic_book),
+    Recipes(R.string.recipes_title, R.drawable.ic_meals),
 }
 
 /**
@@ -123,7 +126,12 @@ fun SectionScreen(
     Box(modifier.fillMaxSize().background(GohoTheme.colors.background)) {
         Column(
             Modifier.fillMaxSize()
-                .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+                // Leave the bottom inset to each page so lists scroll behind the navigation bar.
+                .windowInsetsPadding(
+                    WindowInsets.systemBars
+                        .union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                )
                 .focusProperties { onEnter = { if (menuOpen) cancelFocusChange() } }
                 .focusGroup()
                 .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier),
@@ -169,7 +177,11 @@ fun SectionScreen(
                                     Modifier.align(Alignment.CenterEnd)
                                         .focusRequester(searchButtonFocus),
                             ) {
-                                SearchIcon(GohoSpacing.searchIcon)
+                                Icon(
+                                    painterResource(R.drawable.ic_search),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GohoSpacing.searchIcon),
+                                )
                             }
                         SectionMenu(
                             open = titleMenuOpen,
@@ -216,9 +228,9 @@ fun SectionScreen(
             open = addMenuOpen,
             actions =
                 listOf(
-                    AddMenuAction(R.string.recipe_add, R.drawable.ic_tag_meals, onAddRecipe),
-                    AddMenuAction(R.string.scan_book, R.drawable.ic_add_book, onScanBook),
-                    AddMenuAction(R.string.scan_receipt, R.drawable.ic_add_receipt, onScanReceipt),
+                    AddMenuAction(R.string.recipe_add, R.drawable.ic_meals, onAddRecipe),
+                    AddMenuAction(R.string.scan_book, R.drawable.ic_book, onScanBook),
+                    AddMenuAction(R.string.scan_receipt, R.drawable.ic_receipt, onScanReceipt),
                 ),
             onDismiss = ::closeAddMenu,
         )
@@ -251,6 +263,26 @@ fun SectionScreen(
         )
         SectionMenuScrim(open = titleMenuOpen, onDismiss = { titleMenuOpen = false })
     }
+}
+
+/**
+ * Bottom system-bar and cutout inset left unconsumed by [SectionScreen] so section lists can draw
+ * behind the navigation bar; each page pads its list content and status states with it.
+ */
+@Composable
+internal fun sectionBottomInsets(): WindowInsets =
+    WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)
+
+/**
+ * Bottom padding from [sectionBottomInsets], excluding [WindowInsets.ime] when the caller already
+ * applies `imePadding()` so the navigation bar isn't counted twice above the keyboard.
+ */
+@Composable
+internal fun sectionBottomPadding(excludeIme: Boolean = false): Dp {
+    val insets = sectionBottomInsets()
+    return (if (excludeIme) insets.exclude(WindowInsets.ime) else insets)
+        .asPaddingValues()
+        .calculateBottomPadding()
 }
 
 /**

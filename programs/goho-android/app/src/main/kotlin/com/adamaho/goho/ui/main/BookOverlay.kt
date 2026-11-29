@@ -33,6 +33,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
@@ -582,7 +584,11 @@ private fun BookOverlay(
                     )
                     .focusRequester(closeFocus),
         ) {
-            CloseIcon()
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = null,
+                modifier = Modifier.size(GohoSpacing.photoCloseIcon),
+            )
         }
     }
     full?.let { photo ->
@@ -699,7 +705,12 @@ private fun BookOverlayText(
                         enabled = addAuthorEnabled,
                         style = GohoTheme.type.rowTitle,
                         icon = {
-                            PlusIcon(Modifier.size(GohoSpacing.buttonIcon), c.onAccentContainer)
+                            Icon(
+                                painterResource(R.drawable.ic_plus),
+                                contentDescription = null,
+                                tint = c.onAccentContainer,
+                                modifier = Modifier.size(GohoSpacing.buttonIcon),
+                            )
                         },
                     )
                     // The dot sits as far from the level as Add author's padding puts it from

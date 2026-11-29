@@ -188,10 +188,11 @@ private fun RecipeListPage(
             showProgress = state.error && showLoading && !state.refreshing,
         )
     }
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
     Column(modifier.fillMaxSize()) {
         if (empty && (error || state.hasLoaded)) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom)
+                Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomPadding),
             ) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -218,7 +219,7 @@ private fun RecipeListPage(
                     PaddingValues(
                         start = GohoSpacing.screenMargin,
                         end = GohoSpacing.screenMargin,
-                        bottom = GohoSpacing.listBottom,
+                        bottom = bottomPadding,
                     ),
             ) {
                 // Recipes has no section labels, so the card starts below the header fade. The gap
@@ -256,13 +257,13 @@ private fun RecipeListPage(
                                 Modifier.then(
                                         if (entries.isNotEmpty())
                                             Modifier.padding(top = GohoSpacing.contentGap)
-                                        else Modifier
+                                        else Modifier,
                                     )
                                     .skeletonContainer()
                                     .loadingSemantics(
                                         true,
                                         stringResource(R.string.recipes_loading),
-                                    )
+                                    ),
                             ) {
                                 repeat(4) { index ->
                                     if (index > 0) ListDivider()
@@ -333,7 +334,7 @@ private fun RecipeRow(
                     onLongClickLabel =
                         stringResource(
                             if (failedImport) R.string.recipe_import_options
-                            else R.string.recipe_options
+                            else R.string.recipe_options,
                         ),
                     // combinedClickable supplies exactly one platform long-press haptic.
                     onLongClick = {
@@ -462,7 +463,7 @@ private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache)
         Modifier.then(
                 if (recipeId != null && image == null)
                     Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
-                else Modifier
+                else Modifier,
             )
             .size(GohoSpacing.recipeThumb)
             .clip(shape)
@@ -472,7 +473,7 @@ private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache)
                     !link -> c.surfaceMuted
                     import?.failed == true -> c.attentionContainer
                     else -> c.accentContainer
-                }
+                },
             )
             .border(GohoSpacing.hairline, c.outline, shape),
         contentAlignment = Alignment.Center,
@@ -486,7 +487,7 @@ private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache)
             )
         else if (entry != null && !loading)
             Icon(
-                painterResource(if (link) R.drawable.ic_link else R.drawable.ic_tag_meals),
+                painterResource(if (link) R.drawable.ic_link else R.drawable.ic_meals),
                 contentDescription = null,
                 tint =
                     when {

@@ -71,7 +71,12 @@ internal fun NoBookMatches(search: SectionSearch) {
     val keyboard = LocalSoftwareKeyboardController.current
     val scroll = rememberScrollState()
     DismissKeyboardOnDrag(scroll.interactionSource)
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(GohoSpacing.screenMargin)) {
+    Column(
+        Modifier.fillMaxSize()
+            .verticalScroll(scroll)
+            .windowInsetsPadding(sectionBottomInsets())
+            .padding(GohoSpacing.screenMargin),
+    ) {
         StatusContent(
             illustration = R.drawable.status_no_search_results,
             title = noMatchesTitle(search),

@@ -1,8 +1,5 @@
-// Snapshot before the October 21 category handoff. Adapt category tags and ranking
-// from references/components.md before refreshing this copy with the native implementation.
 package com.adamaho.goho.ui.main
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -43,24 +40,14 @@ internal fun ReceiptSummary(
             entry.merchant
                 ?: stringResource(
                     if (entry?.status == ReceiptListStatus.Processing) R.string.receipt_new
-                    else R.string.receipt_unknown
+                    else R.string.receipt_unknown,
                 )
     val today = now.atZone(zone).toLocalDate()
     val date =
-        when (entry?.date) {
-            null -> if (entry == null) "" else stringResource(R.string.date_unknown)
-            today -> stringResource(R.string.date_today)
-            today.minusDays(1) -> stringResource(R.string.date_yesterday)
-            else ->
-                entry.date.format(
-                    DateTimeFormatter.ofPattern(
-                        DateFormat.getBestDateTimePattern(
-                            locale,
-                            if (entry.date.year == today.year) "EEEMMMd" else "EEEMMMdy",
-                        ),
-                        locale,
-                    )
-                )
+        when {
+            entry == null -> ""
+            entry.date == null -> stringResource(R.string.date_unknown)
+            else -> relativeDate(entry.date, today, locale)
         }
     val justNow =
         entry?.status == ReceiptListStatus.Processing &&
@@ -83,8 +70,8 @@ internal fun ReceiptSummary(
                             .atZone(zone)
                             .format(
                                 DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                                    .withLocale(locale)
-                            )
+                                    .withLocale(locale),
+                            ),
                     )
                 }
             }
@@ -161,7 +148,7 @@ private fun ReceiptEntryTag(entry: ReceiptListEntry?, modifier: Modifier = Modif
         entry == null ->
             Tag(
                 label = "",
-                icon = painterResource(R.drawable.ic_tag_other),
+                icon = painterResource(R.drawable.ic_other),
                 color = TagColor.Grey,
                 modifier = modifier.skeleton(GohoSpacing.skeletonWidth, block = true),
             )
@@ -177,7 +164,7 @@ private fun ReceiptRowAmount(entry: ReceiptListEntry?, locale: Locale) {
         Box(
             Modifier.size(GohoSpacing.skeletonWidth, GohoSpacing.skeletonHeight)
                 .clip(GohoShapes.pill)
-                .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer))
+                .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer)),
         )
     } else {
         Text(

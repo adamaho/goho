@@ -167,10 +167,11 @@ private fun ReceiptListPage(
     val c = GohoTheme.colors
     val showLoading = rememberLoadingVisible(state.loading)
     val showStatus = error || (state.hasLoaded && rememberEmptyShown(filtered.isEmpty()))
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
     Column(modifier.fillMaxSize()) {
         if (showStatus) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom),
+                Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomPadding),
             ) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -203,7 +204,7 @@ private fun ReceiptListPage(
                     PaddingValues(
                         start = GohoSpacing.screenMargin,
                         end = GohoSpacing.screenMargin,
-                        bottom = GohoSpacing.listBottom,
+                        bottom = bottomPadding,
                     ),
             ) {
                 if (!state.hasLoaded && state.loading)

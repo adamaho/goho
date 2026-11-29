@@ -1,7 +1,6 @@
 package com.adamaho.goho.ui.components
 
 import androidx.annotation.IntRange
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -11,7 +10,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
@@ -112,26 +110,4 @@ fun ActionButton(
 enum class ButtonSize {
     Regular,
     Small,
-}
-
-@Composable
-fun UploadIcon() {
-    val color = LocalContentColor.current
-    Canvas(Modifier.size(GohoSpacing.buttonIcon)) {
-        val stroke = GohoSpacing.iconStroke.toPx()
-        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
-            drawLine(
-                color,
-                Offset(size.width * x1, size.height * y1),
-                Offset(size.width * x2, size.height * y2),
-                stroke,
-                StrokeCap.Round,
-            )
-        line(0.5f, 0.12f, 0.5f, 0.62f)
-        line(0.3f, 0.32f, 0.5f, 0.12f)
-        line(0.5f, 0.12f, 0.7f, 0.32f)
-        line(0.15f, 0.6f, 0.15f, 0.88f)
-        line(0.15f, 0.88f, 0.85f, 0.88f)
-        line(0.85f, 0.88f, 0.85f, 0.6f)
-    }
 }
