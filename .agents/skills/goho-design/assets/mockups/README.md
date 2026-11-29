@@ -121,7 +121,7 @@ The feedback in these captures is historical: on October 31, 2026 the icon-led `
 
 ## Section navigation and add button (October 22, 2026, approved design)
 
-Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kDQ-hD3nW1luifS23GXKKEJ/view), `goho-design-2026-10-22.zip`. Design renders from the Goho brand canvas (“Goho navigation and add button”) at 360dp width and 2× (720×1480px), light and dark. They are approved design references, not emulator captures. The [section 7 spec](../../references/screens.md#7-section-navigation-and-add-button) wins where they differ. List rows are sample data; book rows follow the receipt row patterns and covers are illustrative. The generic Grey category tags in these navigation renders do not replace the server-provided category icons and colours. The Books list with the lifted-book overlay and book scanning are implemented. Since November 28, 2026 the floating navigation pill (`SectionNavBar`) replaces the title menu and planned title swipe, so the title chevron, menu and swipe renders are historical; no pill captures exist yet. Older captures with Scan are historical for that control.
+Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kDQ-hD3nW1luifS23GXKKEJ/view), `goho-design-2026-10-22.zip`. Design renders from the Goho brand canvas (“Goho navigation and add button”) at 360dp width and 2× (720×1480px), light and dark. They are approved design references, not emulator captures. The [section 7 spec](../../references/screens.md#7-section-navigation-and-add-button) wins where they differ. List rows are sample data; book rows follow the receipt row patterns and covers are illustrative. The generic Grey category tags in these navigation renders do not replace the server-provided category icons and colours. The Books list with the lifted-book overlay and book scanning are implemented. Since November 28, 2026 the floating navigation pill (`SectionNavBar`) replaces the title menu and planned title swipe, so the title chevron, menu and swipe renders are historical; see [Home and floating navigation](#home-and-floating-navigation-native-implementation) for the current pill. Older captures with Scan are historical for that control.
 
 - `nav-title-light.png`, `nav-title-dark.png`: Receipts with the `SectionTitle` chevron and the round Add button.
 - `nav-menu-receipts-light.png`, `nav-menu-receipts-dark.png`, `nav-menu-books-light.png`, `nav-menu-books-dark.png`: the section menu open from each section, current section tinted, with counts.
@@ -131,7 +131,7 @@ Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kD
 
 ## Title menu (native implementation, historical)
 
-Superseded November 28, 2026 by the floating navigation pill. Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing receipts from the local development server. Standard images are 1080×2424px at 420dpi. These show only the title menu as first implemented, when Books only dismissed with no count; the [Books list captures](#books-list-native-implementation) show the current switching and Books count.
+Superseded November 28, 2026 by the floating navigation pill. Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing receipts from the local development server. Standard images are 1080×2424px at 420dpi. These show only the title menu as first implemented, when Books only dismissed with no count; the [Books list captures](#books-list-native-implementation) show the later menu with the Books count, also historical.
 
 - `section-title-native-light.png`: the title trigger with its chevron and unchanged filters/content.
 - `section-menu-native-light.png`, `section-menu-native-dark.png`: anchored sheet surface, selected tint, receipt count, icon rows and light scrim above the list and Add.
@@ -187,16 +187,20 @@ Historical captures of the original display-only Books list (before generated co
 
 Canonical source snapshots: `SectionScreen.kt`, `FilterPager.kt`, `ReceiptOverview.kt`, `BookOverview.kt`, `BookRow.kt`, `GeneratedBookCover.kt`, `UploadTags.kt`, `CategoryIcon.kt`, `PullToRefresh.kt` and `Spacing.kt` in `assets/compose/`.
 
-## Add button and menu (native implementation)
+## Home and floating navigation (native implementation)
 
-Unedited Goho Dev captures from the Pixel 9 API 36 emulator, using the local development server with existing receipts. The standard closed/light/dark captures include the refined 22dp icon. Normal captures are 1080×2424px at 420dpi; the large-text capture is 840×1680px (320×640dp) at 2× font scale.
+`home-navigation-native.png`: three unedited Goho Dev emulator captures side by side, November 28, 2026, with no family records: Home in dark and light with the plain “Home” heading, the “coming soon” placeholder and the floating navigation row (glass pill with Home, Receipts, Books and Recipes, Home selected, then the glass Add), and the Add menu open over Home in dark (Add recipe, Scan book, Scan receipt, with the close mark). Specs: [screens.md section 7](../../references/screens.md#7-section-navigation-and-add-button) and [section 13](../../references/screens.md#13-home).
+
+## Add button and menu (native implementation, historical button)
+
+Updated November 28, 2026: the button in these captures (60dp purple glossy, 24dp from the end and 28dp above the bottom safe area) is historical. The current Add button is 64dp frosted glass at the end of the navigation row, 16dp from the end and 12dp above the bottom safe area ([screens.md section 7](../../references/screens.md#7-section-navigation-and-add-button)). The scrim and the menu's right-aligned action pills remain the reference; these captures show only Scan book and Scan receipt, while the current menu adds Add recipe above them (see [Home and floating navigation](#home-and-floating-navigation-native-implementation)). Motion is specified in screens.md section 7, not shown by these static images. Unedited Goho Dev captures from the Pixel 9 API 36 emulator, using the local development server with existing receipts. The standard closed/light/dark captures include the refined 22dp icon. Normal captures are 1080×2424px at 420dpi; the large-text capture is 840×1680px (320×640dp) at 2× font scale.
 
 - `add-button-native-light.png`: the persistent 60dp glossy Add button with its refined 22dp plus, 24dp from the end and 28dp above the bottom safe area.
-- `add-menu-native-light.png`, `add-menu-native-dark.png`: the scrim, sheet-surface action pills and close icon. Scan book appears above Scan receipt. These Add captures predate the title menu; use the current title captures above for the header.
+- `add-menu-native-light.png`, `add-menu-native-dark.png`: the scrim, sheet-surface action pills and close icon. Scan book appears above Scan receipt. These Add captures predate the title menu and the navigation pill; see screens.md section 7 for the current header and bottom row.
 - `add-menu-native-large-dark.png`: earlier layout verification (before the 22dp icon refinement); both action names and icons remain visible at 2× text, while Add stays fixed at the bottom.
 - `add-button-native-loading-light.png`: earlier layout verification (before the 22dp icon refinement); the existing loading preview shows the same skeleton components and exactly the same Add bounds as the populated list.
 
-Add stays visibly pressed while the menu is open, with the shared 97% scale, 1dp lowering, darker fill and faded shadow. Purple glossy buttons use a violet lower shade (`#30266F` at 28%) in the face and inset reflection.
+At capture time, Add stayed visibly pressed while the menu was open, with the shared 97% scale, 1dp lowering, darker fill and faded shadow, and its purple glossy face used a violet lower shade (`#30266F` at 28%). The current glass Add keeps only the 97% scale and 1dp lowering.
 
 The screen overlay fades linearly over 240ms in and 180ms out, independent of the item animation; reduced motion snaps it. These static captures show its final opacity.
 
