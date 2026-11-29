@@ -1,0 +1,16 @@
+# Emails a failure notice when goho-backup.service fails. systemd sets
+# MONITOR_UNIT and MONITOR_INVOCATION_ID for units started through OnFailure.
+[Unit]
+Description=Email a Goho backup failure alert
+Documentation=https://github.com/adamaho/goho/blob/dev/infra/backup/README.md
+
+[Service]
+Type=oneshot
+User=production
+Group=production
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=/opt/goho/backup/infra/backup
+EnvironmentFile=/etc/goho/backup/alert.env
+ExecStart=/home/production/.local/share/mise/shims/node src/alert.ts
+TimeoutStartSec=2min
