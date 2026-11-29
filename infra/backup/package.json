@@ -1,0 +1,27 @@
+{
+  "name": "@goho/infra-backup",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Nightly host backup job for Goho Postgres and receipt uploads.",
+  "type": "module",
+  "scripts": {
+    "clean": "rimraf node_modules dist build .turbo coverage",
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "lint": "oxlint .",
+    "tsc": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@adamaho/nopeus-oxlint-config": "catalog:",
+    "@adamaho/nopeus-oxlint-plugin": "catalog:",
+    "@goho/tool-tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "rimraf": "catalog:",
+    "typescript": "catalog:"
+  }
+}
