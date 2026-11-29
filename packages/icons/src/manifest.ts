@@ -56,7 +56,6 @@ const outlined = (
 export const manifest: typeof Manifest.Encoded = {
   back: outlined("IconArrowLeft", { autoMirrored: true }),
   book: outlined("IconBook"),
-  chevron_down: outlined("IconChevronDownSmall"),
   chevron_left: outlined("IconChevronLeftMedium", { autoMirrored: true }),
   close: outlined("IconCrossMedium"),
   copy: outlined("IconSquareBehindSquare1"),

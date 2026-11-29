@@ -1,81 +1,28 @@
 package com.adamaho.goho.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.*
-import com.adamaho.goho.R
-import com.adamaho.goho.theme.*
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.adamaho.goho.theme.GohoSpacing
+import com.adamaho.goho.theme.GohoTheme
 
-/** Section heading and menu trigger. Section switching is supplied by the screen. */
+/** Plain section heading at the top of every section root. */
 @Composable
-fun SectionTitle(
-    title: String,
-    open: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = GohoTheme.colors
-    val reduced = rememberReducedMotion()
-    val rotation by
-        animateFloatAsState(
-            if (open) 180f else 0f,
-            tween(
-                if (reduced) 0
-                else if (open) GohoMotion.SECTION_MENU_ENTER_MILLIS
-                else GohoMotion.SECTION_MENU_EXIT_MILLIS,
-            ),
-            label = "Section chevron",
-        )
-    val interaction = remember { MutableInteractionSource() }
-    val press by pressProgress(interaction)
-    val description = stringResource(R.string.section_title_description, title)
-    val state =
-        stringResource(
-            if (open) R.string.section_menu_expanded else R.string.section_menu_collapsed,
-        )
-    Row(
-        modifier
-            .heightIn(min = GohoSpacing.headerHeight)
-            .pressFeedback { press }
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) {
-                heading()
-                contentDescription = description
-                stateDescription = state
-            },
-        verticalAlignment = Alignment.CenterVertically,
+fun SectionTitle(title: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier.heightIn(min = GohoSpacing.headerHeight),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Text(
             title,
             style = GohoTheme.type.screenTitle,
-            color = colors.textPrimary,
-            modifier = Modifier.weight(1f, fill = false),
+            color = GohoTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
         )
-        Box(
-            Modifier.padding(start = GohoSpacing.sectionChevronGap)
-                .size(GohoSpacing.sectionChevronSlot),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_chevron_down),
-                contentDescription = null,
-                tint = colors.textSecondary,
-                modifier =
-                    Modifier.size(GohoSpacing.sectionChevron).graphicsLayer {
-                        rotationZ = rotation
-                    },
-            )
-        }
     }
 }

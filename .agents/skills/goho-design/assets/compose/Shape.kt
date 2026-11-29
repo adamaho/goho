@@ -6,7 +6,6 @@ import androidx.compose.ui.unit.dp
 
 object GohoShapes {
     val statusCard = RoundedCornerShape(32.dp)
-    val sectionMenu = RoundedCornerShape(20.dp)
     val sheet = RoundedCornerShape(28.dp)
     val heldRow = RoundedCornerShape(14.dp)
     val field = RoundedCornerShape(14.dp)
@@ -18,6 +17,7 @@ object GohoShapes {
     val fab = RoundedCornerShape(24.dp)
     val tag = RoundedCornerShape(4.dp)
     val pill = RoundedCornerShape(percent = 50)
+    val navBar = RoundedCornerShape(percent = 50) // Section navigation pill and its highlight.
     val recipeSheet = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 }
 

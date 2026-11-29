@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -97,7 +96,6 @@ import com.adamaho.goho.ui.main.ThumbnailCache
 import com.adamaho.goho.ui.main.UploadStatus
 import com.adamaho.goho.ui.main.deleteAndConfirm
 import com.adamaho.goho.ui.main.filePart
-import com.adamaho.goho.ui.main.receiptListEntries
 import com.adamaho.goho.ui.main.recipePageUrl
 import com.adamaho.goho.ui.main.recipePlainText
 import com.adamaho.goho.ui.main.rememberClock
@@ -265,17 +263,6 @@ class MainActivity : ComponentActivity() {
                                     SectionRoute ->
                                         NavEntry(route) {
                                             val receiptState = visibleReceiptState
-                                            val receiptCount =
-                                                remember(receiptState) {
-                                                    if (receiptState.hasLoaded)
-                                                        receiptListEntries(
-                                                                receiptState.receipts,
-                                                                receiptState.uploads,
-                                                                ZoneId.systemDefault(),
-                                                            )
-                                                            .size
-                                                    else null
-                                                }
                                             val bookState = books.visibleState
                                             val bookSearch =
                                                 rememberSectionSearch(
@@ -293,16 +280,6 @@ class MainActivity : ComponentActivity() {
                                                 SectionScreen(
                                                     section = section,
                                                     onSectionChange = ::selectSection,
-                                                    receiptCount = receiptCount,
-                                                    bookCount =
-                                                        if (bookState.hasLoaded)
-                                                            bookState.books.size
-                                                        else null,
-                                                    recipeCount =
-                                                        recipes.visibleState
-                                                            .takeIf { it.hasLoaded }
-                                                            ?.recipes
-                                                            ?.size,
                                                     isOpeningScanner = isOpeningScanner,
                                                     onAddRecipe = { addRecipeOpen = true },
                                                     onScanBook = { openScanner(ScanKind.Book) },
@@ -478,7 +455,7 @@ class MainActivity : ComponentActivity() {
                                                 backStack.lastOrNull() == SectionRoute
                                         )
                                             maxOf(
-                                                GohoSpacing.fabBottom + GohoSpacing.addButton,
+                                                GohoSpacing.navBarBottom + GohoSpacing.addButton,
                                                 overlayActionsHeight,
                                             ) + GohoSpacing.contentGap
                                         else GohoSpacing.screenMargin,

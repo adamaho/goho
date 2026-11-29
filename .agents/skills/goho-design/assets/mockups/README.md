@@ -121,7 +121,7 @@ The feedback in these captures is historical: on October 31, 2026 the icon-led `
 
 ## Section navigation and add button (October 22, 2026, approved design)
 
-Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kDQ-hD3nW1luifS23GXKKEJ/view), `goho-design-2026-10-22.zip`. Design renders from the Goho brand canvas (“Goho navigation and add button”) at 360dp width and 2× (720×1480px), light and dark. They are approved design references, not emulator captures. The [section 7 spec](../../references/screens.md#7-section-navigation-and-add-button) wins where they differ. List rows are sample data; book rows follow the receipt row patterns and covers are illustrative. The generic Grey category tags in these navigation renders do not replace the server-provided category icons and colours. The title menu, switching sections from it, the Books list with the lifted-book overlay and book scanning are implemented; title swiping remains planned. Native title-menu, Add and Books captures below show the implemented controls; older captures with Scan are historical for that control.
+Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kDQ-hD3nW1luifS23GXKKEJ/view), `goho-design-2026-10-22.zip`. Design renders from the Goho brand canvas (“Goho navigation and add button”) at 360dp width and 2× (720×1480px), light and dark. They are approved design references, not emulator captures. The [section 7 spec](../../references/screens.md#7-section-navigation-and-add-button) wins where they differ. List rows are sample data; book rows follow the receipt row patterns and covers are illustrative. The generic Grey category tags in these navigation renders do not replace the server-provided category icons and colours. The Books list with the lifted-book overlay and book scanning are implemented. Since November 28, 2026 the floating navigation pill (`SectionNavBar`) replaces the title menu and planned title swipe, so the title chevron, menu and swipe renders are historical; no pill captures exist yet. Older captures with Scan are historical for that control.
 
 - `nav-title-light.png`, `nav-title-dark.png`: Receipts with the `SectionTitle` chevron and the round Add button.
 - `nav-menu-receipts-light.png`, `nav-menu-receipts-dark.png`, `nav-menu-books-light.png`, `nav-menu-books-dark.png`: the section menu open from each section, current section tinted, with counts.
@@ -129,9 +129,9 @@ Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kD
 - `nav-add-closed-light.png`, `nav-add-closed-dark.png`: Books with the Add button at rest.
 - `nav-add-menu-books-light.png`, `nav-add-menu-books-dark.png`, `nav-add-menu-receipts-light.png`, `nav-add-menu-receipts-dark.png`: the Add menu open (Scan book, Scan receipt) with the close mark and scrim.
 
-## Title menu (native implementation)
+## Title menu (native implementation, historical)
 
-Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing receipts from the local development server. Standard images are 1080×2424px at 420dpi. These show only the title menu as first implemented, when Books only dismissed with no count; the [Books list captures](#books-list-native-implementation) show the current switching and Books count. The title swipe remains future work.
+Superseded November 28, 2026 by the floating navigation pill. Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing receipts from the local development server. Standard images are 1080×2424px at 420dpi. These show only the title menu as first implemented, when Books only dismissed with no count; the [Books list captures](#books-list-native-implementation) show the current switching and Books count.
 
 - `section-title-native-light.png`: the title trigger with its chevron and unchanged filters/content.
 - `section-menu-native-light.png`, `section-menu-native-dark.png`: anchored sheet surface, selected tint, receipt count, icon rows and light scrim above the list and Add.
@@ -139,7 +139,7 @@ Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing recei
 
 Manual checks cover row, title, outside and Back dismissal; keyboard focus on Receipts and return to the title; large text and reduced motion; and preserving the current filter. The selected row retains an accessibility click action so it can dismiss like Books. The menu hides the underlying receipt/Add semantics and blocks their gestures while open. Build, lint and Kotlin formatting accompany these checks; no automated Android tests or harnesses were added or run.
 
-Canonical source snapshots: `SectionTitle.kt`, `SectionMenu.kt`, `SectionScreen.kt`, `Spacing.kt`, `Shape.kt` and `Motion.kt` in `assets/compose/`. `SectionNavigation.kt` is a future title-swipe sketch, not the implementation.
+The title-menu source snapshots were removed with the menu; `SectionTitle.kt`, `SectionNavBar.kt` and `SectionScreen.kt` in `assets/compose/` mirror the current navigation.
 
 ## Books empty state (native implementation)
 
@@ -367,7 +367,7 @@ The remaining files were rendered from the older design canvas, usually at 824×
 
 Written specs win over any older image. Preserve proportional figures, compact fixed filters, the shared inset row press fill with its 0.98 hold scale (older list-hold images show scale only), no bottom gradient, no separate photo expand button, no item count, and no confirmation heading. Keep the sheet header mounted and reveal confirmation content together without stagger or bounce. The ready scan preview has no status line.
 
-## Section menu closing frames (October 22, 2026)
+## Section menu closing frames (October 22, 2026, historical)
 
 - `section-menu-close-native-light.png`: selected frames from a normal-speed native recording, cropped to the header and top rows. The outgoing Books title, selected menu row and page remain stable until the popup finishes closing; Receipts appears afterward.
 - `section-menu-close-native-dark.png`: the same close in dark mode, captured with Android animator duration temporarily set to 4× to inspect the fade. The menu face, rows and shadow fade together. Normal animation speed was restored after capture.

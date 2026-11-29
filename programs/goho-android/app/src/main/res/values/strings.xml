@@ -36,10 +36,6 @@
     <string name="scan_options">Scan options</string>
     <string name="scan_delete">Delete scan</string>
     <string name="scan_delete_failed">Couldn’t delete this scan. Try again.</string>
-    <string name="section_title_description">Section: %1$s</string>
-    <string name="section_menu_title">Sections</string>
-    <string name="section_menu_expanded">Menu expanded</string>
-    <string name="section_menu_collapsed">Menu collapsed</string>
     <string name="app_name">Goho</string>
     <string name="add">Add</string>
     <string name="add_menu_title">Add</string>

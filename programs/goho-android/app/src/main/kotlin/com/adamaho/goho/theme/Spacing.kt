@@ -118,20 +118,17 @@ object GohoSpacing {
     val detailRowHeight = 47.dp
     val sectionTop = 24.dp
     val sectionLabelBottom = 8.dp
-    val fabMarginEnd = 24.dp
     val fabBottom = 28.dp
     val hairline = 1.dp
-    // Central's small chevron spans 8 of 24, so this draws a 9dp chevron.
-    val sectionChevron = 28.dp
-    val sectionChevronSlot = 28.dp
-    val sectionChevronGap = 2.dp
-    val sectionMenuWidth = 240.dp
-    val sectionMenuOffset = 4.dp
-    val sectionMenuShadowPadding = sheetElevation * 2
-    val sectionMenuPadding = 6.dp
-    val sectionMenuRow = 48.dp
-    val sectionMenuRowHorizontal = 14.dp
-    val sectionMenuIcon = 20.dp
+    // Section navigation pill, as tall as AddButton; it fills the bottom row up to the gap before
+    // it.
+    val navBarMargin = 16.dp // Row to the side safe-area edges.
+    val navBarBottom = 12.dp // Row above the bottom safe area.
+    val navBarHeight = 64.dp
+    val navBarPadding = 6.dp // Leaves 52dp tall tabs; they share the pill's width evenly.
+    val navBarIcon = 24.dp
+    val navBarAddGap = 12.dp // Pill to AddButton.
+    val glassBlur = 20.dp // Backdrop blur radius behind the pill and AddButton.
     val searchIcon = 20.dp // Search button glyph; the field's is searchFieldIcon.
     val searchCloseGap = 8.dp // Close search to the field.
     val searchFieldStart = 14.dp
@@ -176,8 +173,8 @@ object GohoSpacing {
     val skeletonTitleWidth = 144.dp
     val skeletonDateWidth = 196.dp
     val skeletonHeroWidth = 208.dp
-    val listBottom = 112.dp
-    val addButton = 60.dp
+    val listBottom = 100.dp // Clears the bottom row (navBarBottom + addButton) by 24dp.
+    val addButton = 64.dp
     // Central's plus spans 13.5 of 24, so this draws a 20dp plus with a 2.25dp stroke.
     val addIcon = 36.dp
     val addMenuIcon = 20.dp
