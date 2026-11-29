@@ -26,7 +26,7 @@ Goho follows the system light/dark setting. Both palettes use the same token nam
 | `accentRing`                                 | `#353B70`                     | same                          | Lower edge of glossy primary buttons                                 |
 | `accentPressed`                              | `#959AE3`                     | `#7D83CB`                     | Reserved lavender pressed colour                                     |
 | `onAccent`                                   | `#17183D`                     | `#1B1C45`                     | Foreground paired with the lighter accent in Material theme mappings |
-| `buttonPrimary` / `buttonPrimaryPressed`     | `#5059A6` / `#414A8C`         | same                          | Glossy primary and Add button fill                                   |
+| `buttonPrimary` / `buttonPrimaryPressed`     | `#5059A6` / `#414A8C`         | same                          | Glossy primary button fill                                           |
 | `onButtonPrimary`                            | `#FFFFFF`                     | same                          | Primary labels, icons and loading icons                              |
 | `buttonSecondary` / `buttonSecondaryPressed` | `#1F1E27` 94% / `#191820` 98% | `#FAF8FD` 96% / `#F0ECF6` 98% | Frosted secondary fill                                               |
 | `statusCard` / `statusCardRing`              | white 2.5% / white 7%         | white 60% / `#26233A` 6%      | Legacy status-card fill and ring; unused by current states           |
@@ -114,8 +114,8 @@ Currency codes follow the symbol and amount, baseline aligned in `textTertiary`:
 | `pill`        | 50%    | Add button/actions, count badge, filter segments, round icon buttons |
 | `statusCard`  | 32     | Legacy status-card shape; unused by current states                   |
 | `sheet`       | 28     | Floating bottom sheet (all four corners)                             |
-| `sectionMenu` | 20     | Section menu dropped from the title                                  |
-| `heldRow`     | 14     | Pressed section-menu rows and the inset receipt and Books row fill   |
+| `navBar`      | 50%    | Section navigation pill and its selected-tab highlight               |
+| `heldRow`     | 14     | The inset pressed list-row fill                                      |
 | `field`       | 14     | The Add author name field                                            |
 | `recipeSheet` | 24 top | Recipe details page sheet over the hero photo (top corners only)     |
 
@@ -124,7 +124,7 @@ Plain `RoundedCornerShape` is fine. If the project already has a smooth-corner (
 ## Spacing and layout
 
 - 4dp grid.
-- `screenMargin` = 16: edges of cards and the filter. The Add button uses its separate 24dp end margin.
+- `screenMargin` = 16: edges of cards and the filter. The navigation row (pill and Add) uses its own 16dp side margin (`navBarMargin`).
 - `textInset` = 20: text that sits directly on the background (screen title, section labels, detail hero). It is inset 4dp further than surfaces so it lines up optically with card content.
 - `cardPadding` = 16 horizontal; cards have 4dp vertical padding and rows supply their own.
 - List row: min height 72, vertical padding 12, thumbnail 40×48, thumbnail-to-text gap 12. Dividers start at 68dp (16 + 40 + 12) and run to the card edge. Book rows use a 48×56 cover (`coverWidth` × `coverHeight`), so their dividers start at 76dp (`bookDividerStart`, 16 + 48 + 12); saved book rows have no tag, and a 16dp gap (`textToTag`) separates a scan's text from its bottom-end upload tag. A pressed receipt or saved book row draws its `surfacePressed` fill inset 6dp (`rowPressInset`) on every side with the 14dp `heldRow` shape. The first and last rows also have the card’s 4dp vertical padding, leaving 10dp above the first highlight and below the last. The card surface stays visible around it, white in light mode and the themed card surface in dark mode. The inset is drawn only: row layout, content alignment and tap area are unchanged.
@@ -139,13 +139,13 @@ Plain `RoundedCornerShape` is fine. If the project already has a smooth-corner (
 - Add author and snackbar: `TextAction` uses `textActionHorizontal` = 12 and `textActionIconGap` = 6 in a 44dp (`headerHeight`) pill. The author field uses `fieldHorizontal` = 16 and the 52dp `buttonHeight` minimum; the Add recipe link field shares them, with `fieldLabelGap` = 8 below its “Link” label and `fieldErrorTop` = 6 above its reason, and its sheet puts the body `statusBodyTop` = 6 below the `statusTitle` headline. The snackbar uses `snackbarStart` = 12, `snackbarEnd` = 4, `snackbarVertical` = 12, `snackbarIconSlot` = 36 around the 18dp `buttonIcon`, `snackbarElevation` = 8 and `snackbarDismissDistance` = 96; `SNACKBAR_SWIPE_MILLIS` = 180. See components.md for colours.
 - Loading: `loadingIcon` = 24dp for initial receipt loading; retry reuses `buttonIcon` = 18dp. Both draw `ic_loader`.
 - Icons: Central Icons from `packages/icons`, drawn on a 24-unit grid with a 1.5-unit stroke that scales with the icon's size (1.125dp at 18dp). There is no separate icon stroke token.
-- Bottom: the Add button sits 28dp above the navigation bar inset and 24dp from the end edge (`fabMarginEnd`), 8dp farther inward than the receipt cards.
+- Bottom: the navigation pill and Add button form one row 12dp (`navBarBottom`) above the navigation bar inset, 16dp (`navBarMargin`) from each side. `listBottom` = 100 lets lists clear the row by 24dp. Footers keep `fabBottom` = 28.
 
 ## Elevation and shadow
 
 Shadows are soft and wide rather than tight. Dark mode relies on a 1dp top highlight on cards; light mode on a faint ring plus a soft shadow.
 
-**Button treatment** (numbered finish × independent colour): shared native `ButtonSurface.kt`, with 20dp action corners, round 44dp icon-only controls and the round 60dp Add button. Colour chooses the base/pressed pair and content independently of the finish: Purple uses deep-periwinkle and white, Red uses red and white, Grey uses the theme’s neutral face and `textPrimary`. Variant 1 applies the glossy finish; variant 2 applies the frosted/rimmed finish. Existing primary/Add, destructive and secondary actions use 1/Purple, 1/Red and 2/Grey respectively. The variant 1 face runs from white 6% over the fill at the top, through the fill at 45%, to the palette shade over the fill at the bottom: Purple uses violet `buttonPrimaryShade` (`#30266F` at 28%); Red and Grey retain black 14%. The lower inset reflection uses the same palette shade. Pressed colours use the same finish. No bright shine crosses the label.
+**Button treatment** (numbered finish × independent colour): shared native `ButtonSurface.kt`, with 20dp action corners, and round 44dp icon-only controls. The Add button is frosted glass instead (Navigation and add menu). Colour chooses the base/pressed pair and content independently of the finish: Purple uses deep-periwinkle and white, Red uses red and white, Grey uses the theme’s neutral face and `textPrimary`. Variant 1 applies the glossy finish; variant 2 applies the frosted/rimmed finish. Existing primary, destructive and secondary actions use 1/Purple, 1/Red and 2/Grey respectively. The variant 1 face runs from white 6% over the fill at the top, through the fill at 45%, to the palette shade over the fill at the bottom: Purple uses violet `buttonPrimaryShade` (`#30266F` at 28%); Red and Grey retain black 14%. The lower inset reflection uses the same palette shade. Pressed colours use the same finish. No bright shine crosses the label.
 
 For variant 1 and light variant 2, the 1dp outer rim runs from white 85% (light) / 62% (dark) at the top to the variant's edge colour at 45%. A second 1dp inset reflection at 1.5dp fades from white 32% (primary), 14%/16% (danger light/dark), or the secondary rim to transparent halfway down, then the lower shade. Primary lower rim is `#353B70`; danger retains its red edge.
 
@@ -206,29 +206,29 @@ Receipt pages use native HorizontalPager distance/velocity settling with no cust
 
 ## Navigation and add menu
 
-Approved October 22, 2026 (`screens.md` section 7).
+Approved October 22, 2026; navigation updated November 28, 2026 (`screens.md` section 7).
 
-| Token                      | Value                                                                 | Use                                                                |
-| -------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `sectionMenu` (shape)      | 20dp                                                                  | Section menu surface                                               |
-| `sectionMenuWidth`         | 240dp minimum                                                         | Section menu; grows for large text                                 |
-| `sectionMenuShadowPadding` | 32dp (`sheetElevation × 2`)                                           | Drawing outsets for the composited popup shadow; no layout padding |
-| `sectionMenuOffset`        | 4dp                                                                   | Gap below the title row                                            |
-| `sectionMenuPadding`       | 6dp                                                                   | Inside the menu surface                                            |
-| `sectionMenuRow`           | 48dp min height, 14dp sides, 14dp corners                             | Section rows                                                       |
-| `sectionChevron`           | 28dp `ic_chevron_down` (a 9dp chevron) filling its slot, 2dp gap      | Chevron after the title                                            |
-| `sectionMenuScrimAlpha`    | 0.35 × `scrim`                                                        | Behind the section menu                                            |
-| `addButton`                | 60dp circle (`pill`)                                                  | Shared Add button                                                  |
-| `addIcon`                  | 36dp `ic_plus`, a 20dp plus with a 2.25dp stroke                      | Plus / close mark                                                  |
-| `addMenuAction`            | 52dp tall, `pill`, 16dp start / 20dp end padding, 20dp icon, 10dp gap | Add menu actions                                                   |
-| `addMenuGap`               | 10dp between actions, 16dp above the button                           | Add menu stack                                                     |
-| `addMenuShadowRadius`      | 16dp                                                                  | Bounded blur for Add actions                                       |
-| `addMenuShadowY`           | 4dp                                                                   | Downward shadow offset                                             |
-| `addMenuShadowPadding`     | 32dp                                                                  | Scroll padding and per-action drawing outsets                      |
-| `titleSwipeThreshold`      | 24dp or 1,000dp/s                                                     | Commit a title swipe                                               |
-| `titleRubberBand`          | 8dp                                                                   | Drag limit at the first or last section                            |
+| Token                  | Value                                                                 | Use                                           |
+| ---------------------- | --------------------------------------------------------------------- | --------------------------------------------- |
+| `navBarHeight`         | 64dp, `navBar` shape, frosted glass                                   | Section navigation pill, as tall as Add       |
+| `navBarPadding`        | 6dp                                                                   | Inside the pill; leaves 52dp tall tabs        |
+| `navBarMargin`         | 16dp                                                                  | Bottom row to each side of the safe area      |
+| `navBarBottom`         | 12dp                                                                  | Bottom row above the bottom safe area         |
+| `navBarIcon`           | 24dp                                                                  | Tab icons                                     |
+| `navBarAddGap`         | 12dp                                                                  | Pill to Add on the bottom row                 |
+| `glassBlur`            | 20dp                                                                  | Backdrop blur radius behind the pill and Add  |
+| `glass`                | `#15141D` 55% / white 60% (dark / light)                              | Frosted tint over the blurred backdrop        |
+| `glassRing`            | white 10% / `#26233A` 6%                                              | Glass hairline                                |
+| `glassSelected`        | white 12% / `#26233A` 7%                                              | Selected navigation tab highlight             |
+| `addButton`            | 64dp circle (`pill`), frosted glass                                   | Shared Add button                             |
+| `addIcon`              | 36dp `ic_plus`, a 20dp plus with a 2.25dp stroke                      | Plus / close mark                             |
+| `addMenuAction`        | 52dp tall, `pill`, 16dp start / 20dp end padding, 20dp icon, 10dp gap | Add menu actions                              |
+| `addMenuGap`           | 10dp between actions, 16dp above the button                           | Add menu stack                                |
+| `addMenuShadowRadius`  | 16dp                                                                  | Bounded blur for Add actions                  |
+| `addMenuShadowY`       | 4dp                                                                   | Downward shadow offset                        |
+| `addMenuShadowPadding` | 32dp                                                                  | Scroll padding and per-action drawing outsets |
 
-Motion: native `SECTION_MENU_ENTER_MILLIS` = 160 / `SECTION_MENU_EXIT_MILLIS` = 120, `SECTION_MENU_START_SCALE` = 0.96, `SECTION_MENU_SCRIM_ALPHA` = 0.35, fade + scale from 0.96 at the title’s start corner; `TITLE_ROLL_MILLIS` = 220 with `FastOutSlowInEasing`, spring back `dampingRatio = 0.8f`, `stiffness = 400f`; `ADD_MENU_ENTER_MILLIS` = 180 and `ADD_MENU_EXIT_MILLIS` = 140 for the 45° icon rotation. The overlay uses independent `ADD_MENU_SCRIM_ENTER_MILLIS` = 240 / `ADD_MENU_SCRIM_EXIT_MILLIS` = 180 with linear opacity, read in the drawing phase. Interrupted fades continue from their current opacity. Each action rises 8dp, fades and scales from 0.92 with a spring (`dampingRatio = 0.6f`, `stiffness = 450f`); `ADD_MENU_STAGGER_MILLIS` = 45, nearest the button first, starting 45ms after the initial press. Add uses ContextClick feedback and each entry uses SegmentTick; dismissal cancels pending ticks. Exit fades and shrinks over 140ms per action, staggered top to bottom. Reduced motion skips the stagger and entry ticks and snaps the menu and icon; initial press feedback remains. Reduced motion snaps the current title menu, scrim and chevron. Future section changes omit scale, rise, rotation and roll and crossfade over 150ms. The native menu reserves 32dp (`addMenuShadowPadding`) around the stack for shadows, compensating its outer inset to preserve the 16dp visible gap above Add. Each action uses a fixed 16dp blur (`addMenuShadowRadius`), 4dp downward offset (`addMenuShadowY`) and `shadow` with `secondaryWideShadowAlpha` (18% light / 20% dark), fading to zero while pressed. This bounded drop shadow replaces platform elevation so it finishes within the scroll padding. Offscreen compositing with the same 32dp outsets fades the face and shadow together. `sheetRing` is white 5% in dark mode and `#26233A` 4% in light mode. Colours otherwise reuse existing tokens: `sheet`, `scrim`, `accentContainer` / `onAccentContainer` (current section, action icons), `textPrimary`, `textSecondary`, `textTertiary`, `buttonPrimary` / `onButtonPrimary`.
+Motion: the navigation highlight slides and tab tints cross over `SHEET_CONTENT_MILLIS` = 280 with `emphasizedDecelerate`; `ADD_MENU_ENTER_MILLIS` = 180 and `ADD_MENU_EXIT_MILLIS` = 140 for the 45° icon rotation. The overlay uses independent `ADD_MENU_SCRIM_ENTER_MILLIS` = 240 / `ADD_MENU_SCRIM_EXIT_MILLIS` = 180 with linear opacity, read in the drawing phase. Interrupted fades continue from their current opacity. Each action rises 8dp, fades and scales from 0.92 with a spring (`dampingRatio = 0.6f`, `stiffness = 450f`); `ADD_MENU_STAGGER_MILLIS` = 45, nearest the button first, starting 45ms after the initial press. Add uses ContextClick feedback and each entry uses SegmentTick; dismissal cancels pending ticks. Exit fades and shrinks over 140ms per action, staggered top to bottom. Reduced motion skips the stagger and entry ticks and snaps the menu and icon; initial press feedback remains. Reduced motion snaps the navigation highlight and tints. The native menu reserves 32dp (`addMenuShadowPadding`) around the stack for shadows, compensating its outer inset to preserve the 16dp visible gap above Add. Each action uses a fixed 16dp blur (`addMenuShadowRadius`), 4dp downward offset (`addMenuShadowY`) and `shadow` with `secondaryWideShadowAlpha` (18% light / 20% dark), fading to zero while pressed. This bounded drop shadow replaces platform elevation so it finishes within the scroll padding. Offscreen compositing with the same 32dp outsets fades the face and shadow together. `sheetRing` is white 5% in dark mode and `#26233A` 4% in light mode. Colours otherwise reuse existing tokens: `sheet`, `scrim`, `accentContainer` / `onAccentContainer` (action icons), `textPrimary`, `textSecondary`, `textTertiary`. The selected tab uses `glassSelected` with a `textPrimary` icon, and Add is frosted glass with a `textPrimary` plus.
 
 ## Book overlay
 

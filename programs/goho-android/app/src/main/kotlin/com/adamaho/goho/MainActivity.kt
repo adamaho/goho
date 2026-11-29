@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -38,7 +37,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -75,6 +73,7 @@ import com.adamaho.goho.ui.main.DeletionKey
 import com.adamaho.goho.ui.main.DeletionKind
 import com.adamaho.goho.ui.main.Feedback
 import com.adamaho.goho.ui.main.FeedbackMessage
+import com.adamaho.goho.ui.main.HomeOverview
 import com.adamaho.goho.ui.main.PendingDeletions
 import com.adamaho.goho.ui.main.RECIPE_PDF_DIRECTORY
 import com.adamaho.goho.ui.main.ReceiptDetailScreen
@@ -97,7 +96,6 @@ import com.adamaho.goho.ui.main.ThumbnailCache
 import com.adamaho.goho.ui.main.UploadStatus
 import com.adamaho.goho.ui.main.deleteAndConfirm
 import com.adamaho.goho.ui.main.filePart
-import com.adamaho.goho.ui.main.receiptListEntries
 import com.adamaho.goho.ui.main.recipePageUrl
 import com.adamaho.goho.ui.main.recipePlainText
 import com.adamaho.goho.ui.main.rememberClock
@@ -148,7 +146,7 @@ class MainActivity : ComponentActivity() {
     private var overviewState by mutableStateOf(ReceiptOverviewState())
     private var receiptUploadToReveal by mutableStateOf<String?>(null)
     private var bookUploadToReveal by mutableStateOf<UUID?>(null)
-    private var section by mutableStateOf(Section.Receipts)
+    private var section by mutableStateOf(Section.Home)
     private var authorRequest by mutableStateOf<AuthorRequest?>(null)
     private var addRecipeOpen by mutableStateOf(false)
     /** Shows Recipes All at the top once, after a link is sent from Add recipe or Try again. */
@@ -190,7 +188,6 @@ class MainActivity : ComponentActivity() {
             contentResolver,
         )
     }
-    private val preferences by lazy { getSharedPreferences("goho", MODE_PRIVATE) }
 
     private inline fun <reified T> service(): T =
         ApiClient(
@@ -232,10 +229,11 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         scannerKind = savedInstanceState?.getString(SCANNER_KIND_KEY)?.let(ScanKind::valueOf)
         photoPickerRecipeId = savedInstanceState?.getString(PHOTO_PICKER_RECIPE_KEY)
+        // Every launch lands on Home; only a recreated activity returns to its section.
         section =
-            preferences.getString(SECTION_KEY, null)?.let { saved ->
+            savedInstanceState?.getString(SECTION_KEY)?.let { saved ->
                 Section.entries.find { it.name == saved }
-            } ?: Section.Receipts
+            } ?: Section.Home
         setContent {
             val backStack = rememberNavBackStack(SectionRoute)
             GohoTheme {
@@ -265,17 +263,6 @@ class MainActivity : ComponentActivity() {
                                     SectionRoute ->
                                         NavEntry(route) {
                                             val receiptState = visibleReceiptState
-                                            val receiptCount =
-                                                remember(receiptState) {
-                                                    if (receiptState.hasLoaded)
-                                                        receiptListEntries(
-                                                                receiptState.receipts,
-                                                                receiptState.uploads,
-                                                                ZoneId.systemDefault(),
-                                                            )
-                                                            .size
-                                                    else null
-                                                }
                                             val bookState = books.visibleState
                                             val bookSearch =
                                                 rememberSectionSearch(
@@ -293,16 +280,6 @@ class MainActivity : ComponentActivity() {
                                                 SectionScreen(
                                                     section = section,
                                                     onSectionChange = ::selectSection,
-                                                    receiptCount = receiptCount,
-                                                    bookCount =
-                                                        if (bookState.hasLoaded)
-                                                            bookState.books.size
-                                                        else null,
-                                                    recipeCount =
-                                                        recipes.visibleState
-                                                            .takeIf { it.hasLoaded }
-                                                            ?.recipes
-                                                            ?.size,
                                                     isOpeningScanner = isOpeningScanner,
                                                     onAddRecipe = { addRecipeOpen = true },
                                                     onScanBook = { openScanner(ScanKind.Book) },
@@ -319,6 +296,7 @@ class MainActivity : ComponentActivity() {
                                                             bookState.books.isNotEmpty(),
                                                 ) { menuOpen ->
                                                     when (section) {
+                                                        Section.Home -> HomeOverview()
                                                         Section.Receipts ->
                                                             ReceiptOverview(
                                                                 state = receiptState,
@@ -478,7 +456,7 @@ class MainActivity : ComponentActivity() {
                                                 backStack.lastOrNull() == SectionRoute
                                         )
                                             maxOf(
-                                                GohoSpacing.fabBottom + GohoSpacing.addButton,
+                                                GohoSpacing.navBarBottom + GohoSpacing.addButton,
                                                 overlayActionsHeight,
                                             ) + GohoSpacing.contentGap
                                         else GohoSpacing.screenMargin,
@@ -494,6 +472,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(SCANNER_KIND_KEY, scannerKind?.name)
         outState.putString(PHOTO_PICKER_RECIPE_KEY, photoPickerRecipeId)
+        outState.putString(SECTION_KEY, section.name)
     }
 
     override fun onStart() {
@@ -722,7 +701,6 @@ class MainActivity : ComponentActivity() {
 
     private fun selectSection(next: Section) {
         section = next
-        preferences.edit { putString(SECTION_KEY, next.name) }
     }
 
     private suspend fun loadReceipt(receiptId: String): Receipt? =
