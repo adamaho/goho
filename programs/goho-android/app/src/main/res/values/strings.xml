@@ -1,5 +1,8 @@
 <resources>
     <string name="books_title">Books</string>
+    <string name="home_title">Home</string>
+    <string name="home_empty_title">Your overview is coming soon</string>
+    <string name="home_empty_body">Spending, books read and recipes added will show up here.</string>
     <string name="books_loading">Loading books…</string>
     <string name="books_load_failed_body">We couldn’t load your books. Let’s try again.</string>
     <string name="books_empty_title">No books yet</string>

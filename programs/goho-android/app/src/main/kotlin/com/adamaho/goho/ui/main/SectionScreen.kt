@@ -36,6 +36,7 @@ import com.adamaho.goho.ui.components.*
 
 /** Top-level sections in navigation bar order. */
 enum class Section(@StringRes val title: Int, @DrawableRes val icon: Int) {
+    Home(R.string.home_title, R.drawable.ic_home),
     Receipts(R.string.receipts_title, R.drawable.ic_receipt),
     Books(R.string.books_title, R.drawable.ic_book),
     Recipes(R.string.recipes_title, R.drawable.ic_meals),
@@ -185,9 +186,8 @@ fun SectionScreen(
                 sections.SaveableStateProvider(section.name) { content(addMenuOpen) }
             }
         }
-        // Drawn below AddMenu so its scrim covers the pill, while Add stays above it. The pill
-        // fills
-        // the bottom row up to the gap before Add.
+        // Drawn below AddMenu so its scrim covers the pill, while Add stays above it.
+        // The pill fills the bottom row up to the gap before Add.
         SectionNavBar(
             items = navItems,
             selected = section.ordinal,

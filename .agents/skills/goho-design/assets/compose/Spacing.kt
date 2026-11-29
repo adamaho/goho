@@ -120,8 +120,7 @@ object GohoSpacing {
     val sectionLabelBottom = 8.dp
     val fabBottom = 28.dp
     val hairline = 1.dp
-    // Section navigation pill, as tall as AddButton; it fills the bottom row up to the gap before
-    // it.
+    // Navigation pill, as tall as AddButton, filling the bottom row up to the gap before it.
     val navBarMargin = 16.dp // Row to the side safe-area edges.
     val navBarBottom = 12.dp // Row above the bottom safe area.
     val navBarHeight = 64.dp

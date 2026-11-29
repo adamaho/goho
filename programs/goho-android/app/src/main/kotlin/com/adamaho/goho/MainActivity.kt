@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -74,6 +73,7 @@ import com.adamaho.goho.ui.main.DeletionKey
 import com.adamaho.goho.ui.main.DeletionKind
 import com.adamaho.goho.ui.main.Feedback
 import com.adamaho.goho.ui.main.FeedbackMessage
+import com.adamaho.goho.ui.main.HomeOverview
 import com.adamaho.goho.ui.main.PendingDeletions
 import com.adamaho.goho.ui.main.RECIPE_PDF_DIRECTORY
 import com.adamaho.goho.ui.main.ReceiptDetailScreen
@@ -146,7 +146,7 @@ class MainActivity : ComponentActivity() {
     private var overviewState by mutableStateOf(ReceiptOverviewState())
     private var receiptUploadToReveal by mutableStateOf<String?>(null)
     private var bookUploadToReveal by mutableStateOf<UUID?>(null)
-    private var section by mutableStateOf(Section.Receipts)
+    private var section by mutableStateOf(Section.Home)
     private var authorRequest by mutableStateOf<AuthorRequest?>(null)
     private var addRecipeOpen by mutableStateOf(false)
     /** Shows Recipes All at the top once, after a link is sent from Add recipe or Try again. */
@@ -188,7 +188,6 @@ class MainActivity : ComponentActivity() {
             contentResolver,
         )
     }
-    private val preferences by lazy { getSharedPreferences("goho", MODE_PRIVATE) }
 
     private inline fun <reified T> service(): T =
         ApiClient(
@@ -230,10 +229,11 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         scannerKind = savedInstanceState?.getString(SCANNER_KIND_KEY)?.let(ScanKind::valueOf)
         photoPickerRecipeId = savedInstanceState?.getString(PHOTO_PICKER_RECIPE_KEY)
+        // Every launch lands on Home; only a recreated activity returns to its section.
         section =
-            preferences.getString(SECTION_KEY, null)?.let { saved ->
+            savedInstanceState?.getString(SECTION_KEY)?.let { saved ->
                 Section.entries.find { it.name == saved }
-            } ?: Section.Receipts
+            } ?: Section.Home
         setContent {
             val backStack = rememberNavBackStack(SectionRoute)
             GohoTheme {
@@ -296,6 +296,7 @@ class MainActivity : ComponentActivity() {
                                                             bookState.books.isNotEmpty(),
                                                 ) { menuOpen ->
                                                     when (section) {
+                                                        Section.Home -> HomeOverview()
                                                         Section.Receipts ->
                                                             ReceiptOverview(
                                                                 state = receiptState,
@@ -471,6 +472,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(SCANNER_KIND_KEY, scannerKind?.name)
         outState.putString(PHOTO_PICKER_RECIPE_KEY, photoPickerRecipeId)
+        outState.putString(SECTION_KEY, section.name)
     }
 
     override fun onStart() {
@@ -699,7 +701,6 @@ class MainActivity : ComponentActivity() {
 
     private fun selectSection(next: Section) {
         section = next
-        preferences.edit { putString(SECTION_KEY, next.name) }
     }
 
     private suspend fun loadReceipt(receiptId: String): Receipt? =
