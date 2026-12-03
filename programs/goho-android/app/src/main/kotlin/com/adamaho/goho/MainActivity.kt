@@ -286,6 +286,14 @@ class MainActivity : ComponentActivity() {
                                                     onScanReceipt = {
                                                         openScanner(ScanKind.Receipt)
                                                     },
+                                                    titleCount =
+                                                        if (
+                                                            section == Section.Books &&
+                                                                bookState.hasLoaded &&
+                                                                !bookState.error
+                                                        )
+                                                            bookState.books.size
+                                                        else null,
                                                     addAlpha = actionAlpha,
                                                     search =
                                                         bookSearch.takeIf {
@@ -924,7 +932,7 @@ class MainActivity : ComponentActivity() {
             false
         }
 
-    /** Books lists an accepted scan right away, then reveals it at the top of All. */
+    /** Books lists an accepted scan right away, then reveals it at the top of the Books list. */
     private suspend fun uploadBook(imageUri: Uri): Boolean {
         val uploadId = books.upload(jpegPart(imageUri, "book.jpg")) ?: return false
         bookUploadToReveal = uploadId

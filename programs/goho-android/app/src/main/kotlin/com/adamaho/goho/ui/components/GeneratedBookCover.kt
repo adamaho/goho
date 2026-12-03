@@ -22,7 +22,7 @@ import com.adamaho.goho.api.generated.model.Book
 import com.adamaho.goho.theme.*
 
 internal enum class BookCoverSize {
-    /** 48×56dp list cover with bars standing in for the title and author. */
+    /** 52×58dp list cover with bars standing in for the title and author. */
     Small,
     /** 200×292dp book overlay cover with the title and author printed on it, plus its shadow. */
     Large,

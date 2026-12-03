@@ -183,25 +183,29 @@ private class WholeCard(private val first: Boolean, private val last: Boolean) :
 }
 
 @Composable
-fun ListDivider(start: Dp = GohoSpacing.dividerStart) {
+fun ListDivider(start: Dp = GohoSpacing.dividerStart, end: Dp = 0.dp) {
     Box(
         Modifier.fillMaxWidth()
-            .padding(start = start)
+            .padding(start = start, end = end)
             .height(GohoSpacing.hairline)
             .background(GohoTheme.colors.divider),
     )
 }
 
 /**
- * Tap and hold feedback shared by tappable rows in a [ListCard]; pair it with a clickable using
- * [interaction] and `indication = null`. Pressing draws the `surfacePressed` fill inset
- * `rowPressInset` with the `heldRow` shape, so the card surface stays visible on every side; [held]
- * eases the row to `HOLD_SCALE`. Drawn only: row layout and the tap area are unchanged. Apply after
- * the clickable and before the row padding.
+ * Tap and hold feedback shared by tappable rows in a [ListCard] or flat list; pair it with a
+ * clickable using [interaction] and `indication = null`. Pressing draws [pressed] (interpolated
+ * from [base]) inset `rowPressInset` with the `heldRow` shape; [held] eases the row to
+ * `HOLD_SCALE`. Drawn only: row layout and the tap area are unchanged. Apply after the clickable
+ * and before the row padding.
  */
 @Composable
-fun Modifier.listRowPressFeedback(interaction: MutableInteractionSource, held: Boolean): Modifier {
-    val c = GohoTheme.colors
+fun Modifier.listRowPressFeedback(
+    interaction: MutableInteractionSource,
+    held: Boolean,
+    base: Color = GohoTheme.colors.surface,
+    pressed: Color = GohoTheme.colors.surfacePressed,
+): Modifier {
     val press by pressProgress(interaction)
     val reduced = rememberReducedMotion()
     val scale by
@@ -220,7 +224,7 @@ fun Modifier.listRowPressFeedback(interaction: MutableInteractionSource, held: B
                 inset(GohoSpacing.rowPressInset.toPx()) {
                     drawOutline(
                         GohoShapes.heldRow.createOutline(size, layoutDirection, this),
-                        lerp(c.surface, c.surfacePressed, p),
+                        lerp(base, pressed, p),
                     )
                 }
         }

@@ -1,5 +1,12 @@
 # Mockups
 
+## Flat Books list (native implementation)
+
+Goho Dev on a Pixel 9 API 36 emulator, 720×1600px at 280dpi, using ten disposable sample books. Earlier captures on this page show the previous Books card and filter tabs.
+
+- [Light](flat-books-native/light.png) and [dark](flat-books-native/dark.png): the saved-book count sits beside the title; rounded portrait and landscape covers, a generated cover and a wrapped long title appear in the same list.
+- [After pulling to refresh](flat-books-native/scans.png): one failed scan and one processing scan appear before the ten saved books. The heading still reads “Books 10”.
+
 ## Recipes (November 8, 2026, approved design)
 
 Design renders from the Goho art-boards canvas (“Recipes”) at 296dp width and 2×, light unless named dark. They are design references, not native captures (Recipes, including Add recipe and deletion, is now built natively); recipes, sites and times are sample data, and the food photo is a placeholder (the board's review photo isn't committed). The [section 12 spec](../../references/screens.md#12-recipes-list-add-from-a-link-details) wins where they differ.

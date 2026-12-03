@@ -1,6 +1,14 @@
 package com.adamaho.goho.ui.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -14,6 +22,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.adamaho.goho.R
 import com.adamaho.goho.api.generated.model.Book
 import com.adamaho.goho.api.generated.model.BookUpload
@@ -26,7 +35,6 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 data class BookListState(
     val books: List<Book> = emptyList(),
@@ -39,13 +47,14 @@ data class BookListState(
 )
 
 /**
- * Books content below the section title. Saved rows open the book overlay on tap and their options
- * sheet on a hold, and failed scans open theirs on a tap or hold; [deleteEntry] returns whether the
- * deletion of the held book or scan was accepted, and [addAuthor] saves the author typed for a held
- * book without one. [uploadToReveal] shows All at the top until that accepted scan, or the book it
- * saved, is listed. Open [search] filters the All page in place once its query has a key: only the
- * matching saved books stay, under their count, and the list starts at the top whenever the key
- * changes, including on closing a filtered search.
+ * Books content below the section title: a single flat A–Z list directly on the screen background,
+ * with unfinished and failed scans pinned at the top. Saved rows open the book overlay on tap and
+ * their options sheet on a hold, and failed scans open theirs on a tap or hold; [deleteEntry]
+ * returns whether the deletion of the held book or scan was accepted, and [addAuthor] saves the
+ * author typed for a held book without one. [uploadToReveal] scrolls to the top until that accepted
+ * scan, or the book it saved, is listed. Open [search] filters the list in place once its query has
+ * a key: only the matching saved books stay, under their count, and the list starts at the top
+ * whenever the key changes, including on closing a filtered search.
  */
 @Composable
 internal fun BookOverview(
@@ -70,9 +79,7 @@ internal fun BookOverview(
         remember(state.books, state.uploads, locale) {
             bookListEntries(state.books, state.uploads, locale)
         }
-    val pages = rememberFilterPagerState()
-    val allListState = rememberLazyListState()
-    val attentionListState = rememberLazyListState()
+    val listState = rememberLazyListState()
     // A scan that already succeeded is listed as its book, which may be one saved before.
     val uploadedEntryVisible =
         state.uploads
@@ -90,8 +97,7 @@ internal fun BookOverview(
     LaunchedEffect(uploadToReveal, uploadedEntryVisible) {
         if (uploadToReveal == null) return@LaunchedEffect
         // Reset on return, then again when the scan's row arrives, as on Receipts.
-        pages.select(0, animate = false)
-        allListState.scrollToItem(0)
+        listState.scrollToItem(0)
         if (uploadedEntryVisible) onUploadRevealed()
     }
     // The held row's snapshot, so refreshes and its own deletion never change the open sheet.
@@ -99,22 +105,16 @@ internal fun BookOverview(
     val overlay = LocalBookOverlay.current
     // The open overlay and options sheet handle Back first, including while they delete.
     BackHandler(enabled = search.open && overlay?.open != true) { search.close() }
-    // Search filters All in place: opening it leaves Needs attention for All. The move runs in the
-    // screen's scope, so closing search mid-move can't leave the pager between pages.
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(search.open) {
-        if (search.open) scope.launch { pages.select(0, animate = !reduced) }
-    }
     val searchKey = if (search.open) bookSearchKey(search.query.text.toString()) else ""
     val matches = rememberBookMatches(entries, searchKey)
-    // A new key, including closing a filtered search, starts All at the top in the same remeasure
-    // that applies the new rows. The request resets item animations, so from further down it cuts
-    // straight to the top; rows fade and slide only when All is already at the top.
+    // A new key, including closing a filtered search, starts the list at the top in the same
+    // remeasure that applies the new rows. The request resets item animations, so from further down
+    // it cuts straight to the top; rows fade and slide only when the list is already at the top.
     val shownKey = remember { arrayOf(searchKey) }
     SideEffect {
         if (shownKey[0] != searchKey) {
             shownKey[0] = searchKey
-            allListState.requestScrollToItem(0)
+            listState.requestScrollToItem(0)
         }
     }
     val config = LocalConfiguration.current
@@ -154,23 +154,11 @@ internal fun BookOverview(
                 optionsKey = optionsKey,
             )
         }
-    FilterPager(
-        state = pages,
-        total = entries.size,
-        attention = entries.count { it.needsAttention },
-        showFilters = !state.error && state.hasLoaded,
-        searching = search.open,
-        swipeEnabled =
-            state.hasLoaded &&
-                !state.error &&
-                !state.refreshing &&
-                optionsEntry == null &&
-                !menuOpen &&
-                !search.open,
-        error = state.error,
+    val recovery = updateTransition(state.error, label = "List recovery")
+    PullToRefresh(
         refreshing = state.refreshing,
-        refreshFailed = state.refreshError || state.error,
-        refreshEnabled =
+        failed = state.refreshError || state.error,
+        enabled =
             !menuOpen &&
                 optionsEntry == null &&
                 !search.open &&
@@ -178,26 +166,32 @@ internal fun BookOverview(
                 (state.hasLoaded || state.error),
         onRefresh = onRefresh,
         refreshLabel = stringResource(R.string.books_refresh),
-        refreshProgressLabel = stringResource(R.string.books_refreshing),
-        modifier = modifier,
-    ) { attentionOnly, error, animateEntrance, pageModifier ->
-        val pageEntries =
-            remember(entries, attentionOnly) {
-                if (attentionOnly) entries.filter { it.needsAttention } else entries
-            }
-        BookListPage(
-            state = state,
-            entries = if (attentionOnly) pageEntries else matches ?: pageEntries,
-            attentionOnly = attentionOnly,
-            error = error,
-            animateEntrance = animateEntrance,
-            rows = rows,
-            listState = if (attentionOnly) attentionListState else allListState,
-            onRetryClick = onRetryClick,
-            search = search.takeIf { it.open && !attentionOnly },
-            searchKey = if (attentionOnly) "" else searchKey,
-            modifier = pageModifier,
-        )
+        progressLabel = stringResource(R.string.books_refreshing),
+        modifier = modifier.fillMaxSize().padding(top = GohoSpacing.contentGap),
+    ) {
+        recovery.AnimatedContent(
+            transitionSpec = {
+                if (initialState && !targetState && !reduced)
+                    (fadeIn(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)) togetherWith
+                            fadeOut(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)))
+                        .using(null)
+                else (EnterTransition.None togetherWith ExitTransition.None).using(null)
+            },
+        ) { shownError ->
+            BookListPage(
+                state = state,
+                entries = matches ?: entries,
+                error = shownError,
+                animateEntrance = !recovery.currentState,
+                rows = rows,
+                listState = listState,
+                onRetryClick = onRetryClick,
+                search = search.takeIf { it.open },
+                searchKey = searchKey,
+                modifier =
+                    if (shownError != state.error) Modifier.clearAndSetSemantics {} else Modifier,
+            )
+        }
     }
     optionsEntry?.let { entry ->
         key(entry.key) {
@@ -232,17 +226,16 @@ internal data class BookRowContext(
 )
 
 /**
- * One page. Only the visible rows compose, each its own lazy item drawn as a [ListCardSegment] of
- * the one card; a removed row fades out and can't be opened while the rows below slide up, and the
- * empty state waits for the last row to fade. While [search] is open the page pads for the keyboard
- * and dragging it puts the keyboard away; a non-empty [searchKey] means [entries] are its matches,
- * shown under their count, or the no-matches state. Rows the filter brings back fade in.
+ * The flat Books list. Only the visible rows compose, each its own lazy item separated by quiet
+ * inset dividers; a removed row fades out and can't be opened while the rows below slide up, and
+ * the empty state waits for the last row to fade. While [search] is open the list pads for the
+ * keyboard and dragging it puts the keyboard away; a non-empty [searchKey] means [entries] are its
+ * matches, shown under their count, or the no-matches state. Rows the filter brings back fade in.
  */
 @Composable
 private fun BookListPage(
     state: BookListState,
     entries: List<BookListEntry>,
-    attentionOnly: Boolean,
     error: Boolean,
     animateEntrance: Boolean,
     rows: BookRowContext,
@@ -288,31 +281,23 @@ private fun BookListPage(
                         ),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    when {
-                        error ->
-                            LoadErrorState(
-                                description = stringResource(R.string.books_load_failed_body),
-                                onRetry = { if (state.error && !state.loading) onRetryClick() },
-                                isRetrying = state.loading || !state.error,
-                                showProgress = state.error && showLoading && !state.refreshing,
-                            )
-                        attentionOnly -> NoNeedsAttentionState(animateEntrance = animateEntrance)
-                        else -> NoBooksState(animateEntrance = animateEntrance)
-                    }
+                    if (error)
+                        LoadErrorState(
+                            description = stringResource(R.string.books_load_failed_body),
+                            onRetry = { if (state.error && !state.loading) onRetryClick() },
+                            isRetrying = state.loading || !state.error,
+                            showProgress = state.error && showLoading && !state.refreshing,
+                        )
+                    else NoBooksState(animateEntrance = animateEntrance)
                 }
             }
         } else
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().headerFade(GohoTheme.colors.background),
-                contentPadding =
-                    PaddingValues(
-                        start = GohoSpacing.screenMargin,
-                        end = GohoSpacing.screenMargin,
-                        bottom = bottomPadding,
-                    ),
+                contentPadding = PaddingValues(bottom = bottomPadding),
             ) {
-                // Books has no section labels, so the card starts below the header fade. The gap
+                // Books has no section labels, so the list starts below the header fade. The gap
                 // is an item, so a row arriving first while the list is at the top shows rather
                 // than lands above it.
                 item("top", contentType = "top") {
@@ -321,13 +306,18 @@ private fun BookListPage(
                 if (!state.hasLoaded && state.loading)
                     item("loading", contentType = "loading") {
                         SkeletonScope(loading = true) {
-                            // The card and its dividers wait for the masks, so no empty card shows.
-                            ListCard(
-                                Modifier.skeletonContainer()
+                            // The dividers wait for the masks, so quick loads show no bare rules.
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .skeletonContainer()
                                     .loadingSemantics(true, stringResource(R.string.books_loading)),
                             ) {
                                 repeat(4) { index ->
-                                    if (index > 0) ListDivider(GohoSpacing.bookDividerStart)
+                                    if (index > 0)
+                                        ListDivider(
+                                            GohoSpacing.bookDividerStart,
+                                            GohoSpacing.textInset,
+                                        )
                                     BookRow(
                                         null,
                                         rows.now,
@@ -349,12 +339,9 @@ private fun BookListPage(
                     key = { _, entry -> entry.key },
                     contentType = { _, _ -> "book" },
                 ) { index, entry ->
-                    ListCardSegment(
-                        first = index == 0,
-                        last = index == entries.lastIndex,
-                        modifier = Modifier.listRowMotion(this, reduced, fadeIn = fadeIn),
-                    ) {
-                        if (index > 0) ListDivider(GohoSpacing.bookDividerStart)
+                    Column(Modifier.listRowMotion(this, reduced, fadeIn = fadeIn)) {
+                        if (index > 0)
+                            ListDivider(GohoSpacing.bookDividerStart, GohoSpacing.textInset)
                         BookRow(
                             entry,
                             rows.now,

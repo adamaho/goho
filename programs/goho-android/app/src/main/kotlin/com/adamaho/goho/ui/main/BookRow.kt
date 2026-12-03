@@ -89,6 +89,7 @@ internal fun BookRow(
                         },
                 )
         else Modifier
+    val c = GohoTheme.colors
     BookSummary(
         entry = entry,
         now = now,
@@ -101,8 +102,16 @@ internal fun BookRow(
         modifier =
             Modifier.fillMaxWidth()
                 .then(clickable)
-                .listRowPressFeedback(interaction, held)
+                .listRowPressFeedback(
+                    interaction,
+                    held,
+                    base = c.background,
+                    pressed = c.surfaceMutedPressed,
+                )
                 .heightIn(min = GohoSpacing.rowMinHeight)
-                .padding(horizontal = GohoSpacing.cardPadding, vertical = GohoSpacing.rowVertical),
+                .padding(
+                    horizontal = GohoSpacing.textInset,
+                    vertical = GohoSpacing.bookRowVertical,
+                ),
     )
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.zIndex
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.*
@@ -43,14 +44,14 @@ enum class Section(@StringRes val title: Int, @DrawableRes val icon: Int) {
 }
 
 /**
- * Section root shared by every section: the plain section heading, safe-area layout, floating
- * bottom navigation pill and round Add button stay mounted while [content] changes with [section].
- * Each section's saveable state, such as its filter page and scroll positions, is kept while
- * another section is shown. [content] receives whether the Add menu is open, so it can pause paging
- * and pull-to-refresh. A modal overlay that owns the screen fades the bottom bar and Add with
- * [addAlpha]; at 0 both are hidden from touch, focus and accessibility. Add offers Add recipe
- * ([onAddRecipe]), Scan book and Scan receipt, in that order on every section; choosing one closes
- * the menu first.
+ * Section root shared by every section: the plain section heading (with an optional live
+ * [titleCount] beside the title, as on Books), safe-area layout, floating bottom navigation pill
+ * and round Add button stay mounted while [content] changes with [section]. Each section's saveable
+ * state, such as its filter page and scroll positions, is kept while another section is shown.
+ * [content] receives whether the Add menu is open, so it can pause paging and pull-to-refresh. A
+ * modal overlay that owns the screen fades the bottom bar and Add with [addAlpha]; at 0 both are
+ * hidden from touch, focus and accessibility. Add offers Add recipe ([onAddRecipe]), Scan book and
+ * Scan receipt, in that order on every section; choosing one closes the menu first.
  *
  * A section with a [search] shows its button at the end of the title row while [canSearch]. Open
  * search replaces the title row with Close search and the field, and the navigation pill and Add
@@ -66,6 +67,7 @@ fun SectionScreen(
     onScanBook: () -> Unit,
     onScanReceipt: () -> Unit,
     modifier: Modifier = Modifier,
+    titleCount: Int? = null,
     addAlpha: () -> Float = { 1f },
     search: SectionSearch? = null,
     canSearch: Boolean = false,
@@ -146,6 +148,7 @@ fun SectionScreen(
             // is interactive.
             AnimatedContent(
                 searching,
+                modifier = Modifier.zIndex(1f),
                 transitionSpec = {
                     searchHeaderTransform(targetState, axisShift, reduced).using(null)
                 },
@@ -154,24 +157,31 @@ fun SectionScreen(
                 val leaving = open != searching
                 if (open && search != null) SearchHeader(search, Modifier.leaving(leaving))
                 else
-                    Box(
+                    Row(
                         Modifier.leaving(leaving)
                             .fillMaxWidth()
                             .padding(horizontal = GohoSpacing.screenMargin)
                             .padding(top = GohoSpacing.headerTop),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SectionTitle(
                             title = stringResource(section.title),
-                            modifier = Modifier.padding(start = GohoSpacing.textInsetFromMargin),
+                            count = titleCount,
+                            modifier =
+                                Modifier.weight(1f)
+                                    .padding(start = GohoSpacing.textInsetFromMargin)
+                                    .then(
+                                        if (search != null && canSearch)
+                                            Modifier.padding(end = GohoSpacing.searchCloseGap)
+                                        else Modifier,
+                                    ),
                         )
                         if (search != null && canSearch)
                             IconButton(
                                 contentDescription = stringResource(search.label),
                                 onClick = search::open,
                                 enabled = !addMenuOpen,
-                                modifier =
-                                    Modifier.align(Alignment.CenterEnd)
-                                        .focusRequester(searchButtonFocus),
+                                modifier = Modifier.focusRequester(searchButtonFocus),
                             ) {
                                 Icon(
                                     painterResource(R.drawable.ic_search),
@@ -182,7 +192,14 @@ fun SectionScreen(
                     }
             }
             // Only the section content is the glass backdrop, never the glass controls themselves.
-            Box(Modifier.weight(1f).fillMaxWidth().backdropSource(backdrop)) {
+            // Painting the page background inside the recorded layer keeps it opaque around
+            // uncarded rows so blurred glass occludes the sharp pixels beneath.
+            Box(
+                Modifier.weight(1f)
+                    .fillMaxWidth()
+                    .backdropSource(backdrop)
+                    .background(GohoTheme.colors.background),
+            ) {
                 sections.SaveableStateProvider(section.name) { content(addMenuOpen) }
             }
         }

@@ -48,7 +48,8 @@ internal fun BookSearchCount(count: String, modifier: Modifier = Modifier) {
         modifier =
             modifier
                 .padding(
-                    start = GohoSpacing.textInsetFromMargin,
+                    start = GohoSpacing.textInset,
+                    end = GohoSpacing.textInset,
                     bottom = GohoSpacing.searchCountBottom,
                 )
                 .clearAndSetSemantics {},
