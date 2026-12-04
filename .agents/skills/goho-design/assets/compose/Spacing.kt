@@ -61,12 +61,13 @@ object GohoSpacing {
     val cardPadding = 16.dp
     val cardVerticalPadding = 4.dp
     val rowVertical = 12.dp
+    val bookRowVertical = 9.dp
     val rowMinHeight = 72.dp
     val rowPressInset = 6.dp // List row press fill inset: card radius - heldRow radius.
     val thumbWidth = 40.dp
     val thumbHeight = 48.dp
-    val coverWidth = 48.dp // Book row covers; receipts keep thumbWidth.
-    val coverHeight = 56.dp
+    val coverWidth = 52.dp // Book row cover slot; receipts keep thumbWidth.
+    val coverHeight = 58.dp
     val coverIcon = 20.dp
     val coverDot = 8.dp
     val coverDotInset = 6.dp
@@ -102,9 +103,10 @@ object GohoSpacing {
     val bookOverlayRise = 8.dp
     val bookOverlayDismissDistance = 96.dp
     val thumbToText = 12.dp
+    val bookCoverToText = 14.dp
     val textToTag = 16.dp // Book rows: metadata to the end tag.
     val dividerStart = 68.dp // cardPadding + thumbWidth + thumbToText
-    val bookDividerStart = 76.dp // cardPadding + coverWidth + thumbToText
+    val bookDividerStart = 86.dp // textInset + coverWidth + bookCoverToText
     val detailTopBarHeight = 56.dp
     val detailBackIcon = 20.dp
     val detailHeroGap = 8.dp
