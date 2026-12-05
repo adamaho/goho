@@ -43,7 +43,11 @@ export interface Interface {
     receiptId: ReceiptId,
   ) => Effect.Effect<Option.Option<Receipt>, PersistenceError>;
   readonly insert: (receipt: CreateReceiptRequest) => Effect.Effect<ReceiptId, PersistenceError>;
-  readonly list: Effect.Effect<ReadonlyArray<Receipt>, PersistenceError>;
+  /**
+   * Receipts newest first whose store name contains `search` literally, ignoring
+   * case and extra whitespace; every receipt for blank `search`.
+   */
+  readonly list: (search: string) => Effect.Effect<ReadonlyArray<Receipt>, PersistenceError>;
   /**
    * Saves only the supplied receipt fields and returns the complete saved receipt
    * from the same transaction; none when the receipt does not exist.
@@ -263,9 +267,11 @@ export const layer = Layer.effect(
     });
 
     const selectListRows = SqlSchema.findAll({
-      Request: Schema.Void,
+      Request: Schema.String,
       Result: ReceiptListRow,
-      execute: () => sql`
+      // Store names are compared like book titles; strpos matches literally, so
+      // punctuation and LIKE wildcards need no escaping, and blank text matches all.
+      execute: (search) => sql`
         SELECT r.id, r.store_name, r.receipt_date::text,
           r.subtotal::text, r.tax::text, r.total::text, r.currency,
           i.id AS item_id, i.position AS item_position, i.name AS item_name,
@@ -274,6 +280,7 @@ export const layer = Layer.effect(
         FROM receipts r
         LEFT JOIN (receipt_items i JOIN categories c ON c.id = i.category_id)
           ON i.receipt_id = r.id
+        WHERE strpos(book_identity_text(r.store_name), book_identity_text(${search})) > 0
         ORDER BY r.receipt_date DESC, r.created_at DESC, r.id, i.position
       `,
     });
@@ -333,49 +340,49 @@ export const layer = Layer.effect(
       Effect.mapError((cause) => new PersistenceError({ operation: "insert", cause })),
     );
 
-    const list = Effect.gen(function* () {
-      const rows = yield* selectListRows(undefined);
-      const receipts = new Map<ReceiptId, ReceiptCandidate>();
-      for (const row of rows) {
-        let receipt = receipts.get(row.id);
-        if (receipt === undefined) {
-          receipt = {
-            id: row.id,
-            storeName: row.store_name,
-            receiptDate: row.receipt_date,
-            subtotal: row.subtotal,
-            tax: row.tax,
-            total: row.total,
-            currency: row.currency,
-            items: [],
-          };
-          receipts.set(row.id, receipt);
+    const list = Effect.fn("@goho/ReceiptRepository.list")(
+      function* (search: string) {
+        const rows = yield* selectListRows(search);
+        const receipts = new Map<ReceiptId, ReceiptCandidate>();
+        for (const row of rows) {
+          let receipt = receipts.get(row.id);
+          if (receipt === undefined) {
+            receipt = {
+              id: row.id,
+              storeName: row.store_name,
+              receiptDate: row.receipt_date,
+              subtotal: row.subtotal,
+              tax: row.tax,
+              total: row.total,
+              currency: row.currency,
+              items: [],
+            };
+            receipts.set(row.id, receipt);
+          }
+          if (
+            row.item_id !== null &&
+            row.item_position !== null &&
+            row.item_name !== null &&
+            row.item_amount !== null &&
+            row.item_category !== null
+          ) {
+            receipt.items.push({
+              id: row.item_id,
+              position: row.item_position,
+              name: row.item_name,
+              amount: row.item_amount,
+              category: row.item_category,
+            });
+          }
         }
-        if (
-          row.item_id !== null &&
-          row.item_position !== null &&
-          row.item_name !== null &&
-          row.item_amount !== null &&
-          row.item_category !== null
-        ) {
-          receipt.items.push({
-            id: row.item_id,
-            position: row.item_position,
-            name: row.item_name,
-            amount: row.item_amount,
-            category: row.item_category,
-          });
-        }
-      }
-      return yield* decodeReceiptList(
-        Array.map([...receipts.values()], (receipt) => ({
-          ...receipt,
-          categories: receiptCategories(receipt.items),
-        })),
-      );
-    }).pipe(
+        return yield* decodeReceiptList(
+          Array.map([...receipts.values()], (receipt) => ({
+            ...receipt,
+            categories: receiptCategories(receipt.items),
+          })),
+        );
+      },
       Effect.mapError((cause) => new PersistenceError({ operation: "list", cause })),
-      Effect.withSpan("@goho/ReceiptRepository.list"),
     );
 
     // Only whitelisted editable columns are written; omitted fields keep their values.

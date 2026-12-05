@@ -271,9 +271,19 @@ export const api = HttpApi.make("goho-server")
       .annotate(OpenApi.Description, "Receipt retrieval, creation, correction, and deletion plays.")
       .add(
         HttpApiEndpoint.get("list", "/receipts", {
+          query: {
+            search: Schema.optionalKey(
+              Schema.String.annotate({
+                description:
+                  "Text to find in a store name, ignoring case and extra spaces. Punctuation matches literally; blank lists every receipt.",
+                examples: ["market"],
+              }),
+            ),
+          },
           success: DataResponse(
             Schema.Array(Receipt).annotate({
-              description: "Complete receipts, newest off the bench first; empty when none exist.",
+              description:
+                "Complete matching receipts, newest off the bench first; empty when none match.",
             }),
           ),
           error: [
@@ -285,7 +295,7 @@ export const api = HttpApi.make("goho-server")
           .annotate(OpenApi.Summary, "List receipts")
           .annotate(
             OpenApi.Description,
-            "Pulls every saved receipt off the bench, newest first, with its items in position order.",
+            "Pulls saved receipts off the bench, newest first, with their items in position order. Add `search` to keep only receipts whose store name contains that text.",
           ),
       )
       .add(

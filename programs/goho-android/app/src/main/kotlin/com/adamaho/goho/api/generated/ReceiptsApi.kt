@@ -88,16 +88,17 @@ interface ReceiptsApi {
     /**
      * GET receipts
      * List receipts
-     * Pulls every saved receipt off the bench, newest first, with its items in position order.
+     * Pulls saved receipts off the bench, newest first, with their items in position order. Add &#x60;search&#x60; to keep only receipts whose store name contains that text.
      * Responses:
      *  - 200: Success
      *  - 400: Bad Request
      *  - 500: The server could not pull the receipts off the bench. | Internal Server Error
      *
+     * @param search  (optional)
      * @return [ReceiptsList200Response]
      */
     @GET("receipts")
-    suspend fun receiptsList(): Response<ReceiptsList200Response>
+    suspend fun receiptsList(@Query("search") search: kotlin.String? = null): Response<ReceiptsList200Response>
 
     /**
      * PATCH receipts/{receiptId}

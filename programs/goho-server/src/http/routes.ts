@@ -103,7 +103,7 @@ const ReceiptsLive = HttpApiBuilder.group(api, "receipts", (handlers) =>
     const receipts = yield* Receipts.Service;
     const uploads = yield* ReceiptUploads.Service;
     return handlers
-      .handle("list", () => receipts.list.pipe(Effect.map(withData)))
+      .handle("list", ({ query }) => receipts.list(query.search).pipe(Effect.map(withData)))
       .handle("delete", ({ params }) => receipts.delete(params.receiptId))
       .handle("get", ({ params }) => receipts.get(params.receiptId).pipe(Effect.map(withData)))
       .handle("getImage", ({ params }) =>

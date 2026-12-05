@@ -8,6 +8,7 @@ import { DeleteResult } from "#src/response.ts";
 import { createCommand } from "./receipt-create.ts";
 import { imageCommand } from "./receipt-image.ts";
 import { patchCommand, patchItemCommand } from "./receipt-patch.ts";
+import { searchCommand } from "./receipt-search.ts";
 import { uploadsCommand } from "./receipt-uploads.ts";
 
 const listCommand = Command.make("list").pipe(
@@ -15,7 +16,7 @@ const listCommand = Command.make("list").pipe(
   Command.withHandler(() =>
     Effect.gen(function* () {
       const client = yield* GohoServer.Service;
-      const response = yield* client.receipts.list();
+      const response = yield* client.receipts.list({ query: {} });
       yield* Console.log(JSON.stringify(response.data, null, 2));
     }),
   ),
@@ -71,6 +72,7 @@ export const receiptsCommand = Command.make("receipts").pipe(
   Command.withDescription("Manage receipts"),
   Command.withSubcommands([
     listCommand,
+    searchCommand,
     viewCommand,
     imageCommand,
     createCommand,

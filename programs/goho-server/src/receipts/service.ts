@@ -79,7 +79,10 @@ export class Service extends Context.Service<
     readonly get: (
       receiptId: ReceiptId,
     ) => Effect.Effect<Receipt, ReceiptNotFound | ReceiptsUnavailable>;
-    readonly list: Effect.Effect<ReadonlyArray<Receipt>, ReceiptsUnavailable>;
+    /** Receipts newest first, filtered by store name when `search` is supplied. */
+    readonly list: (
+      search: string | undefined,
+    ) => Effect.Effect<ReadonlyArray<Receipt>, ReceiptsUnavailable>;
     readonly create: (receipt: CreateReceiptRequest) => Effect.Effect<Receipt, ReceiptsUnavailable>;
   }
 >()("@goho/goho-server/Receipts") {}
@@ -148,13 +151,13 @@ export const layer = Layer.effect(
       ),
     );
 
-    const list = repository.list.pipe(
+    const list = Effect.fn("@goho/ReceiptService.list")(
+      (search: string | undefined) => repository.list(search ?? ""),
       Effect.catchTag("GohoServer.ReceiptRepository.PersistenceError", (error) =>
         Effect.logError("Receipt listing failed", error).pipe(
           Effect.andThen(Effect.fail(new ReceiptsUnavailable())),
         ),
       ),
-      Effect.withSpan("@goho/ReceiptService.list"),
     );
 
     const patch = Effect.fn("@goho/ReceiptService.patch")(

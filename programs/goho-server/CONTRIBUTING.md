@@ -171,7 +171,9 @@ a nullable `reading_level` set only by hand, and an optional cover.
   the `NOT NULL` constraints and rebuilt the key under the same name, so the
   insert's `ON CONFLICT` target and the `BookConflict` mapping are unchanged;
   it updated no rows, so IDs, timestamps, uploads and covers stayed as they were. Search uses the same function
-  and `strpos`, so punctuation and LIKE wildcards match literally.
+  and `strpos`, so punctuation and LIKE wildcards match literally. Receipt
+  search reuses `book_identity_text` on `store_name` at query time; there is no
+  stored key or index, which is fine for a household-sized receipt list.
 - Creating a book looks up its identity first and returns an existing book
   without touching it or the catalog. Otherwise the category lookup and insert
   share one transaction, which is a savepoint inside a caller's transaction such

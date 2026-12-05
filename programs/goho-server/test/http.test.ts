@@ -119,7 +119,7 @@ const testLayer = (
               delete: () => Effect.succeedSome({ fileId: null }),
               findById: () => Effect.succeedSome(receipt),
               insert: () => Effect.succeed(receipt.id),
-              list: Effect.succeed([receipt]),
+              list: () => Effect.succeed([receipt]),
               update: () => Effect.die("Unexpected receipt update"),
               updateItem: () => Effect.die("Unexpected item update"),
               ...repository,
@@ -254,12 +254,30 @@ it.effect("normalizes decimal strings before inserting a receipt", () => {
   );
 });
 
-it.effect("lists complete receipts through the generated client", () =>
-  Effect.gen(function* () {
+it.effect("lists complete receipts through the generated client", () => {
+  const searches: Array<string> = [];
+  return Effect.gen(function* () {
     const client = yield* Client.make("");
-    expect(yield* client.receipts.list()).toEqual({ data: [receipt] });
-  }).pipe(Effect.provide(TestLive)),
-);
+    expect(yield* client.receipts.list({ query: {} })).toEqual({ data: [receipt] });
+    expect(yield* client.receipts.list({ query: { search: " 100%_market? " } })).toEqual({
+      data: [receipt],
+    });
+    // An omitted search lists everything; given text passes through untouched.
+    expect(searches).toEqual(["", " 100%_market? "]);
+    // A search sent twice decodes as a list, not text.
+    expect((yield* HttpClient.get("/receipts?search=one&search=two")).status).toBe(400);
+    expect(searches).toHaveLength(2);
+  }).pipe(
+    Effect.provide(
+      testLayer({
+        list: (search) => {
+          searches.push(search);
+          return Effect.succeed([receipt]);
+        },
+      }),
+    ),
+  );
+});
 
 it.effect("gets one complete receipt through the generated client", () =>
   Effect.gen(function* () {
@@ -434,12 +452,13 @@ it.effect("returns HTTP 500 without exposing receipt listing failure details", (
   }).pipe(
     Effect.provide(
       testLayer({
-        list: Effect.fail(
-          new ReceiptRepository.PersistenceError({
-            operation: "list",
-            cause: "private database details",
-          }),
-        ),
+        list: () =>
+          Effect.fail(
+            new ReceiptRepository.PersistenceError({
+              operation: "list",
+              cause: "private database details",
+            }),
+          ),
       }),
     ),
   ),
@@ -556,7 +575,7 @@ it.effect(
                 delete: () => Effect.die("Health must not delete receipts"),
                 create: () => Effect.die("Health must not create receipts"),
                 get: () => Effect.die("Health must not get receipts"),
-                list: Effect.die("Health must not list receipts"),
+                list: () => Effect.die("Health must not list receipts"),
                 patch: () => Effect.die("Health must not correct receipts"),
                 patchItem: () => Effect.die("Health must not rename items"),
               }),
@@ -1085,9 +1104,9 @@ const receiptProblemCases: ReadonlyArray<{
 }> = [
   {
     name: "list receipts: unavailable",
-    layer: testLayer({ list: Effect.fail(repositoryFailure) }),
+    layer: testLayer({ list: () => Effect.fail(repositoryFailure) }),
     expected: receiptsUnavailable,
-    call: (client) => client.receipts.list(),
+    call: (client) => client.receipts.list({ query: {} }),
   },
   {
     name: "get receipt: missing",

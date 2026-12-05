@@ -526,7 +526,7 @@ it.effect("preserves the required currency on receipt creation", () =>
       const id = yield* repo.insert({ ...receiptInput, currency });
       const saved = Option.getOrThrow(yield* repo.findById(id));
       expect(saved.currency).toBe(currency);
-      expect((yield* repo.list).find((entry) => entry.id === id)).toEqual(saved);
+      expect((yield* repo.list("")).find((entry) => entry.id === id)).toEqual(saved);
     }
   }).pipe(Effect.provide(DatabaseLive)),
 );
@@ -534,7 +534,7 @@ it.effect("preserves the required currency on receipt creation", () =>
 it.effect("returns an empty receipt list", () =>
   Effect.gen(function* () {
     const repo = yield* Repository.Service;
-    expect(yield* repo.list).toEqual([]);
+    expect(yield* repo.list("")).toEqual([]);
   }).pipe(Effect.provide(DatabaseLive)),
 );
 
@@ -670,7 +670,7 @@ it.effect("finds one receipt with its distinct item categories and none for a mi
     );
     // Receipts have no category of their own.
     expect(Object.keys(Option.getOrThrow(saved))).not.toContain("category");
-    expect((yield* repo.list)[0]).toEqual(Option.getOrThrow(saved));
+    expect((yield* repo.list(""))[0]).toEqual(Option.getOrThrow(saved));
     expect(yield* repo.findById(ReceiptId.make("999"))).toEqual(Option.none());
 
     // The next receipt looks its categories up again.
@@ -700,12 +700,40 @@ it.effect("lists complete receipts newest first with ordered items", () =>
     const expected = yield* Effect.forEach([second, first, third], (receiptId) =>
       repo.findById(receiptId).pipe(Effect.map(Option.getOrThrow)),
     );
-    expect(yield* repo.list).toEqual(expected);
+    expect(yield* repo.list("")).toEqual(expected);
     expect(expected.map((saved) => saved.storeName)).toEqual([
       "Second same-date receipt",
       "First same-date receipt",
       "Example Store",
     ]);
+  }).pipe(Effect.provide(DatabaseLive)),
+);
+
+it.effect("searches store names literally, ignoring case and extra whitespace", () =>
+  Effect.gen(function* () {
+    const repo = yield* Repository.Service;
+    const save = (storeName: string, receiptDate: string) =>
+      repo
+        .insert({ ...receiptInput, storeName, receiptDate })
+        .pipe(Effect.flatMap(repo.findById), Effect.map(Option.getOrThrow));
+    const oldest = yield* save("Corner  Market", "2024-01-01");
+    const percent = yield* save("100% Market", "2024-02-01");
+    const underscore = yield* save("A_B Foods", "2024-03-01");
+    const newest = yield* save("Example Store", "2024-04-01");
+    const everything = [newest, underscore, percent, oldest];
+    const search = (text: string) => repo.list(text);
+
+    expect(yield* search("")).toEqual(everything);
+    expect(yield* search("   ")).toEqual(everything);
+    expect(yield* search("MARKET")).toEqual([percent, oldest]);
+    expect(yield* search(" corner market ")).toEqual([oldest]);
+    expect(yield* search("Corner\tmarket")).toEqual([oldest]);
+    expect(yield* search("%")).toEqual([percent]);
+    expect(yield* search("_")).toEqual([underscore]);
+    expect(yield* search("a_b")).toEqual([underscore]);
+    // Every receipt has an "Apples" item, but only store names are searched.
+    expect(yield* search("apples")).toEqual([]);
+    expect(yield* search("zzz")).toEqual([]);
   }).pipe(Effect.provide(DatabaseLive)),
 );
 
@@ -818,7 +846,7 @@ it.effect("reuses one lowercase category per name and keeps categories without i
       [...seededNames, "grocery", "snacks"].sort(),
     );
     expect(
-      (yield* repo.list).flatMap(({ categories }) => categories.map(({ name }) => name)).sort(),
+      (yield* repo.list("")).flatMap(({ categories }) => categories.map(({ name }) => name)).sort(),
     ).toEqual(["groceries", "groceries", "grocery", "snacks", "snacks"]);
 
     // Creating returns the same record shape, trimmed and lowercased with generic metadata.
@@ -833,7 +861,7 @@ it.effect("reuses one lowercase category per name and keeps categories without i
     expect(yield* categoryNamed("pet food")).toEqual(petFood);
     const [apples] = yield* itemIds(first);
     yield* repo.updateItem(first, apples!, { category: "Pet food" });
-    for (const { id } of yield* repo.list) yield* repo.delete(id);
+    for (const { id } of yield* repo.list("")) yield* repo.delete(id);
     expect(yield* categories.findOrCreate("pet food", "receipt")).toEqual(petFood);
     expect(yield* categories.listNamesForCategory("receipt")).toEqual(
       [...seededNames, "grocery", "pet food", "snacks"].sort(),
@@ -874,7 +902,7 @@ it.effect(
         { receipt_id: retained },
         { receipt_id: retained },
       ]);
-      expect((yield* repo.list).map((entry) => entry.id)).toEqual([retained]);
+      expect((yield* repo.list("")).map((entry) => entry.id)).toEqual([retained]);
     }).pipe(Effect.provide(DatabaseLive)),
 );
 
@@ -1140,7 +1168,7 @@ it.effect("generates distinct item IDs in sequence for receipts created on a fre
     expect(Option.getOrThrow(yield* repo.findById(first)).items.map(({ id }) => id)).toEqual(
       firstIds,
     );
-    expect((yield* repo.list).map((saved) => saved.items.map(({ id }) => id))).toEqual([
+    expect((yield* repo.list("")).map((saved) => saved.items.map(({ id }) => id))).toEqual([
       firstIds,
       secondIds,
     ]);
@@ -1445,7 +1473,7 @@ it.effect(
         const saved = yield* repo.update(receiptId, changes);
         expect(saved).toEqual(Option.some(expected));
         expect(yield* repo.findById(receiptId)).toEqual(saved);
-        expect((yield* repo.list).find((entry) => entry.id === receiptId)).toEqual(
+        expect((yield* repo.list("")).find((entry) => entry.id === receiptId)).toEqual(
           Option.getOrThrow(saved),
         );
         const after = yield* receiptTimes(receiptId);
@@ -1502,7 +1530,7 @@ it.effect("corrects one item by ID and touches only that item and its receipt", 
       items: [first, chips],
     };
     expect(yield* repo.findById(receiptId)).toEqual(Option.some(expected));
-    expect((yield* repo.list).find((entry) => entry.id === receiptId)).toEqual(expected);
+    expect((yield* repo.list("")).find((entry) => entry.id === receiptId)).toEqual(expected);
     // Moving the last item out of a category drops it from the receipt; the category stays.
     yield* repo.updateItem(receiptId, first.id, { category: "household" });
     expect(Option.getOrThrow(yield* repo.findById(receiptId)).categories).toEqual([chips.category]);
@@ -1564,7 +1592,7 @@ it.effect("returns none for missing receipts and item IDs without changing other
     const [singleItem] = yield* itemIds(single);
     const [, otherItem] = yield* itemIds(double);
     const snapshot = Effect.all([
-      repo.list,
+      repo.list(""),
       sql`SELECT * FROM receipts ORDER BY id`,
       sql`SELECT * FROM receipt_items ORDER BY receipt_id, position`,
       catalogRows,
@@ -1795,7 +1823,7 @@ it.effect("saves HTTP corrections that GET and list return, and rejects bad ones
       ],
     };
     expect(yield* client.receipts.get({ params: { receiptId } })).toEqual({ data: saved });
-    expect(yield* client.receipts.list()).toEqual({ data: [saved, otherBefore] });
+    expect(yield* client.receipts.list({ query: {} })).toEqual({ data: [saved, otherBefore] });
     expect(yield* sql`SELECT * FROM receipt_uploads`).toEqual(before[2]);
     // An icon outside the app's bundled set comes back as stored.
     yield* sql`UPDATE categories SET icon = 'mdi:popcorn' WHERE name = 'snacks'`;

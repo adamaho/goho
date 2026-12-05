@@ -265,7 +265,7 @@ Effect.gen(function* () {
   // Receipts, books and recipes seed independently, so any of them can be added to an existing database.
   const seedReceipts = Effect.gen(function* () {
     // Receipt creation is not idempotent, so only seed an empty receipt list.
-    const existing = yield* client.receipts.list();
+    const existing = yield* client.receipts.list({ query: {} });
     if (existing.data.length > 0) {
       return yield* Console.log("Skipped receipts because receipts already exist");
     }

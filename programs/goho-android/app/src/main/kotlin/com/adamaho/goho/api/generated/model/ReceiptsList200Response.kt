@@ -30,13 +30,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * @param `data` Complete receipts, newest off the bench first; empty when none exist.
+ * @param `data` Complete matching receipts, newest off the bench first; empty when none match.
  */
 @Serializable
 
 data class ReceiptsList200Response (
 
-    /* Complete receipts, newest off the bench first; empty when none exist. */
+    /* Complete matching receipts, newest off the bench first; empty when none match. */
     @SerialName(value = "data")
     val `data`: kotlin.collections.List<Receipt>
 

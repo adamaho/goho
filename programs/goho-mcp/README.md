@@ -209,8 +209,10 @@ opencode mcp list
 
 ## Try the tools
 
-- `list_receipts` returns receipts, newest first, with their items. It takes no
-  arguments. After seeding a fresh database, it returns four receipts.
+- `list_receipts` returns receipts, newest first, with their items. It takes an
+  optional `search` string that matches only the store name, ignoring case and
+  extra spaces; a blank search lists every receipt. After seeding a fresh
+  database, it returns four receipts.
 - `get_receipt` takes a positive integer `receipt_id`. Use an ID returned by
   `list_receipts` to inspect its items.
 - `create_receipt` saves supplied receipt details and items. Each call saves a

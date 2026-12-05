@@ -70,7 +70,7 @@ const dependencies = (options: {
       delete: () => Effect.die("Unexpected receipt deletion"),
       findById: () => Effect.succeedNone,
       insert: options.insertReceipt ?? (() => Effect.succeed(ReceiptId.make("42"))),
-      list: Effect.succeed([]),
+      list: () => Effect.succeed([]),
       update: () => Effect.die("Unexpected receipt update"),
       updateItem: () => Effect.die("Unexpected item update"),
     }),

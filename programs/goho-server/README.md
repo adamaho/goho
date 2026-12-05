@@ -106,8 +106,11 @@ Deploy the server and updated CLI/MCP together; the old `NotFound`, `Conflict`, 
 
 `GET /receipts` returns every persisted receipt and its ordered items under
 `data`. Receipts are ordered by receipt date and creation time, newest first.
-An empty database returns `{"data":[]}`. A retrieval failure returns HTTP 500
-with `ReceiptsUnavailable`.
+An empty database returns `{"data":[]}`. `?search=` keeps receipts whose store
+name contains the text, ignoring case and extra whitespace; punctuation matches
+literally, item names aren't searched, a blank search lists every receipt, and
+no match returns `{"data":[]}`. Sending `search` more than once returns HTTP 400.
+A retrieval failure returns HTTP 500 with `ReceiptsUnavailable`.
 
 ### Upload a receipt
 
