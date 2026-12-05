@@ -378,13 +378,14 @@ it.effect("fails an upload whose worker crashed during the final attempt", () =>
         ]),
       ),
     );
-    // Each tick runs the queue sweep and recovery schedules; lock expiry is
-    // measured by the database clock, so the seeded lock is already stale.
-    // Recovery only matches failed jobs, so the upload settling proves the sweep ran.
+    // Advance the queue sweep, then run the daily recovery pass explicitly.
+    // This avoids simulating a full day of per-second queue polls.
     const upload = yield* TestClock.adjust("30 seconds").pipe(
+      Effect.andThen(repo.markAbandonedFailed),
       Effect.andThen(repo.findById(created.id)),
       Effect.repeat({
         until: (found) => Option.exists(found, (value) => value.status !== "processing"),
+        times: 10,
       }),
     );
 

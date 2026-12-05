@@ -128,7 +128,7 @@ const run = Effect.gen(function* () {
 
 /**
  * Fails uploads whose queue job failed without the worker recording it, such as
- * after a crash during the final attempt. Runs at startup, then every 30 seconds.
+ * after a crash during the final attempt. Runs at startup, then every 24 hours.
  */
 const recover = ReceiptUploadRepository.Service.pipe(
   Effect.flatMap((uploads) => uploads.markAbandonedFailed),
@@ -142,7 +142,7 @@ const recover = ReceiptUploadRepository.Service.pipe(
   Effect.catchTag("GohoServer.ReceiptUploadRepository.PersistenceError", (error) =>
     Effect.logError("Receipt upload recovery pass failed", error),
   ),
-  Effect.repeat(Schedule.spaced("30 seconds")),
+  Effect.repeat(Schedule.spaced("24 hours")),
 );
 
 /**
