@@ -11,12 +11,11 @@ import * as McpFixture from "#test/support/mcp-fixture.ts";
 const routes = Effect.gen(function* () {
   const request = yield* HttpServerRequest.HttpServerRequest;
   expect(request.method).toBe("GET");
-  expect(request.url).toBe("/receipts");
   return HttpServerResponse.jsonUnsafe({ data: [receipt] });
 });
 
 layer(McpFixture.layer(routes), McpFixture.moduleOptions)("list_receipts", (it) => {
-  it.effect("lists populated and empty Goho receipts through MCP", () =>
+  it.effect("lists populated, searched, and empty Goho receipts through MCP", () =>
     Effect.gen(function* () {
       const client = yield* McpFixture.openSession;
 
@@ -26,11 +25,22 @@ layer(McpFixture.layer(routes), McpFixture.moduleOptions)("list_receipts", (it) 
       expect(listed.isError).toBe(false);
       expect(listed.structuredContent).toEqual({ receipts: [receipt] });
 
-      yield* McpFixture.respondWith(Effect.as(routes, HttpServerResponse.jsonUnsafe({ data: [] })));
-      const empty = yield* Schema.decodeUnknownEffect(ListResult)(
-        yield* client.call(3, "list_receipts", {}),
+      const searched = yield* Schema.decodeUnknownEffect(ListResult)(
+        yield* client.call(3, "list_receipts", { search: "star market" }),
       );
-      expect(empty.structuredContent).toEqual({ receipts: [] });
+      expect(searched.isError).toBe(false);
+      expect(searched.structuredContent).toEqual({ receipts: [receipt] });
+
+      yield* McpFixture.respondWith(Effect.as(routes, HttpServerResponse.jsonUnsafe({ data: [] })));
+      const unmatched = yield* Schema.decodeUnknownEffect(ListResult)(
+        yield* client.call(4, "list_receipts", { search: "nowhere" }),
+      );
+      expect(unmatched.structuredContent).toEqual({ receipts: [] });
+      expect(yield* McpFixture.apiRequests).toEqual([
+        "GET /receipts",
+        "GET /receipts?search=star+market",
+        "GET /receipts?search=nowhere",
+      ]);
     }),
   );
 
