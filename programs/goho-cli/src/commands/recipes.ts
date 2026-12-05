@@ -8,6 +8,7 @@ import { DeleteResult } from "#src/response.ts";
 
 import { createCommand } from "./recipe-create.ts";
 import { imageCommand } from "./recipe-image.ts";
+import { searchCommand } from "./recipe-search.ts";
 import { uploadsCommand } from "./recipe-uploads.ts";
 
 const listCommand = Command.make("list").pipe(
@@ -69,7 +70,7 @@ const deleteCommand = Command.make("delete", {
 );
 
 /**
- * Command group for recipe retrieval, photo downloads, direct creation, deletion, and imports
+ * Command group for recipe retrieval, title search, photo downloads, direct creation, deletion, and imports
  * from web pages.
  *
  * @category commands
@@ -79,6 +80,7 @@ export const recipesCommand = Command.make("recipes").pipe(
   Command.withDescription("Manage recipes"),
   Command.withSubcommands([
     listCommand,
+    searchCommand,
     viewCommand,
     imageCommand,
     createCommand,

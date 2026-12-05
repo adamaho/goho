@@ -359,6 +359,16 @@ ignoring case, then newest first. Each entry has its `id`, `title`, `source`,
 `totalTimeSeconds`, `hasImage`, and timestamps, but no ingredients, sections, or yield; use
 `recipes view` for those. `source` is null for a recipe saved directly. No recipes prints `[]`.
 
+## Search recipes
+
+```bash
+pnpm --filter @goho/goho-cli start recipes search "pancakes"
+```
+
+Search text is required and must be nonblank. The command prints the same JSON summaries and
+order as `recipes list`, limited to recipes whose title contains the text, ignoring case and
+extra spaces; no matches prints `[]`. Quote search text that contains spaces.
+
 ## View a recipe
 
 ```bash
