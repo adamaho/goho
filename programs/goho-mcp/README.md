@@ -258,7 +258,9 @@ Recipe IDs are strings, such as `"9007199254740993"`, so large IDs are never
 rounded.
 
 - `list_recipes` returns recipe headlines by title A to Z, ignoring case, then
-  newest first. It takes no arguments. Each headline has the ID, title, source,
+  newest first. It takes an optional `search` string that matches title text,
+  ignoring case and extra spaces; punctuation matches literally, and a blank
+  search returns every recipe. Each headline has the ID, title, source,
   total time, photo flag, and timestamps, but no ingredients, sections, or yield.
   After seeding a fresh database, it returns three recipes.
 - `get_recipe` takes a string `recipe_id` and returns the complete recipe with
