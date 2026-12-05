@@ -42,8 +42,8 @@ import kotlinx.coroutines.withContext
  *
  * With [keepCompressed], each fetched thumbnail is also kept as a small lossy WebP (alpha kept,
  * already upright) within 1/32 of the heap limit, so a thumbnail evicted from the bitmap budget is
- * decoded again on this device rather than fetched again. Recipes use it for their larger gallery
- * photos; receipts and books don't.
+ * decoded again on this device rather than fetched again. Recipes use it for their photos, which
+ * are decoded larger than the row for the details hero preview; receipts and books don't.
  */
 internal class ThumbnailCache(
     box: DpSize,

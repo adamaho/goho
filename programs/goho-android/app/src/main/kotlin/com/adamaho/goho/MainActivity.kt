@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
     private var section by mutableStateOf(Section.Home)
     private var authorRequest by mutableStateOf<AuthorRequest?>(null)
     private var addRecipeOpen by mutableStateOf(false)
-    /** Shows the new link's tile at the top of Recipes, after Add recipe or Try again sends it. */
+    /** Shows the new link's row at the top of Recipes, after Add recipe or Try again sends it. */
     private var revealRecipes by mutableStateOf(false)
     /** The open book overlay's fixed actions, which the snackbar clears while Add is hidden. */
     private var overlayActionsHeight by mutableStateOf(0.dp)

@@ -61,7 +61,7 @@ object GohoSpacing {
     val cardPadding = 16.dp
     val cardVerticalPadding = 4.dp
     val rowVertical = 12.dp
-    val bookRowVertical = 9.dp
+    val flatRowVertical = 9.dp // Flat Books and Recipes rows, at the textInset.
     val rowMinHeight = 72.dp
     val rowPressInset = 6.dp // List row press fill inset: card radius - heldRow radius.
     val thumbWidth = 40.dp
@@ -103,10 +103,9 @@ object GohoSpacing {
     val bookOverlayRise = 8.dp
     val bookOverlayDismissDistance = 96.dp
     val thumbToText = 12.dp
-    val bookCoverToText = 14.dp
+    val flatRowGap = 14.dp // Flat row picture to its text; book sheet headers too.
     val textToTag = 16.dp // Book rows: metadata to the end tag.
     val dividerStart = 68.dp // cardPadding + thumbWidth + thumbToText
-    val bookDividerStart = 86.dp // textInset + coverWidth + bookCoverToText
     val detailTopBarHeight = 56.dp
     val detailBackIcon = 20.dp
     val detailHeroGap = 8.dp
@@ -196,18 +195,7 @@ object GohoSpacing {
     val badgeSize = 20.dp
     val amountMaxWidth = 148.dp
     val recipeThumb = 40.dp // Options-sheet header's square photo or placeholder, with coverIcon.
-    // Recipes gallery: two columns of square photos (card shape) with contentGap between them,
-    // directly on the page at screenMargin; captions sit at the textInset.
-    val recipeGalleryRowGap = 22.dp // Below each gallery caption.
-    val recipeGalleryCaptionTop = 10.dp // Photo to its caption.
-    val recipeGalleryCaptionGap = 2.dp // Saved title to its total time.
-    val recipeGalleryTagTop = 6.dp // An import's domain to its Reading tag.
-    val recipeGalleryIcon = 28.dp // Utensils on a saved recipe without a photo.
-    // Failed imports: compact full-width rows above the gallery.
-    val recipeFailedThumb = 44.dp
-    val recipeFailedRowMinHeight = 60.dp
-    val recipeFailedRowVertical = 8.dp
-    val recipeFailedDividerStart = 76.dp // textInset + recipeFailedThumb + thumbToText
+    val recipeRowPhoto = 58.dp // Flat Recipes row's square photo, placeholder or reading mask.
     val recipeHeroHeight = 300.dp
     val recipeHeroIcon = 48.dp // Utensils mark on the no-photo hero.
     val recipeSheetOverlap = 24.dp // The page sheet covers the bottom of the hero.
