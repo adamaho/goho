@@ -15,7 +15,7 @@ const listCommand = Command.make("list").pipe(
   Command.withHandler(() =>
     Effect.gen(function* () {
       const client = yield* GohoServer.Service;
-      const response = yield* client.receipts.list();
+      const response = yield* client.receipts.list({ query: {} });
       yield* Console.log(JSON.stringify(response.data, null, 2));
     }),
   ),

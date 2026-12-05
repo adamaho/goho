@@ -534,7 +534,18 @@
       "get": {
         "tags": ["receipts"],
         "operationId": "receipts.list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Text to find in a store name, ignoring case and extra spaces. Punctuation matches literally; blank lists every receipt.",
+              "examples": ["market"]
+            },
+            "required": false
+          }
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -549,7 +560,7 @@
                       "items": {
                         "$ref": "#/components/schemas/Receipt"
                       },
-                      "description": "Complete receipts, newest off the bench first; empty when none exist."
+                      "description": "Complete matching receipts, newest off the bench first; empty when none match."
                     }
                   },
                   "required": ["data"],
@@ -586,7 +597,7 @@
             }
           }
         },
-        "description": "Pulls every saved receipt off the bench, newest first, with its items in position order.",
+        "description": "Pulls saved receipts off the bench, newest first, with their items in position order. Add `search` to keep only receipts whose store name contains that text.",
         "summary": "List receipts"
       },
       "post": {
