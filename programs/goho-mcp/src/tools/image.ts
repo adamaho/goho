@@ -91,6 +91,9 @@ export const register = Effect.fn("@goho/ImageTool.register")(function* <Params>
                 new McpSchema.CallToolResult({
                   isError: true,
                   content: [{ type: "text", text: failure.message }],
+                  _meta: {
+                    [McpSchema.TOOL_ERROR_META_KEY]: { kind: "failure", tag: failure._tag },
+                  },
                 }),
               ),
             ),

@@ -68,7 +68,7 @@ distro packages can be older.
 ```bash
 # production
 export PATH="$HOME/.local/share/mise/shims:$PATH"
-~/.local/bin/mise use --global node@26 pnpm@12.23.0 restic@latest rclone@latest
+~/.local/bin/mise use --global node@26 pnpm@12.26.0 restic@latest rclone@latest
 restic version   # 0.18 or newer
 id               # lists the docker group
 git clone https://github.com/adamaho/goho.git /opt/goho/backup

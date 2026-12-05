@@ -173,7 +173,7 @@ private fun uploadTime(
         else relativeDate(uploaded.toLocalDate(), today, locale)
     val timestamp = GohoTheme.type.timestamp.toSpanStyle()
     return buildAnnotatedString {
-        if (uploaded?.toLocalDate() == today) {
+        if (uploaded != null && uploaded.toLocalDate() == today) {
             append("$date, ")
             withStyle(timestamp) {
                 append(

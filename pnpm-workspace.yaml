@@ -12,26 +12,26 @@ allowBuilds:
 
 catalog:
   "@adamaho/nopeus-oxfmt-config": 0.3.0
-  "@effect/sql-pg": 4.1.7
-  "@effect/vitest": 4.1.7
+  "@effect/sql-pg": 4.2.0
+  "@effect/vitest": 4.2.0
   vitest: 5.1.2
   "@adamaho/nopeus-oxlint-config": 0.7.0
   "@adamaho/nopeus-oxlint-plugin": 0.12.0
   "@adamaho/nopeus-tsconfig": 0.3.2
-  "@effect/ai-openai": 4.1.7
-  "@effect/platform-node": 4.1.7
-  "@effect/tsgo": 0.73.7
+  "@effect/ai-openai": 4.2.0
+  "@effect/platform-node": 4.2.0
+  "@effect/tsgo": 0.74.3
   "@types/fontkit": 2.0.9
   "@types/node": 26.6.11
   "@types/pdfkit": 0.17.7
-  effect: 4.1.7
+  effect: 4.2.0
   fontkit: 3.0.0
-  oxfmt: 0.80.0
-  oxlint: 1.95.0
+  oxfmt: 0.81.0
+  oxlint: 1.96.0
   pdfjs-dist: 6.5.438
   pdfkit: 0.21.0
   rimraf: 6.1.4
-  sharp: 0.35.5
+  sharp: 0.35.6
   turbo: 2.11.13
   typescript: 7.0.2
 

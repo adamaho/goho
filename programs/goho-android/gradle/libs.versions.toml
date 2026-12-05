@@ -1,9 +1,9 @@
 [versions]
 androidGradlePlugin = "9.5.3"
 androidxActivity = "1.13.0"
-androidxComposeBom = "2026.11.01"
-kotlin = "2.4.21"
-ktfmtGradle = "0.28.0"
+androidxComposeBom = "2026.12.00"
+kotlin = "2.5.0"
+ktfmtGradle = "0.29.0"
 openApiGenerator = "7.28.0"
 desugarJdkLibs = "2.1.5"
 kotlinxCoroutines = "1.11.0"

@@ -452,7 +452,9 @@ found.` Use `get_book` to tell them apart. Seeded records have no images.
 When a tool runs and fails, it returns a tool result with `isError: true` and
 one plain text message, with no structured content. Missing records, book
 conflicts, uploads that can't be deleted, and input the API rejects get
-their own message, such as `Book 12 was not found.`
+their own message, such as `Book 12 was not found.` Clients can identify these
+failures by `_meta["website.effect/toolError"]`, which contains
+`{ "kind": "failure", "tag": "ToolFailure" }`.
 
 Arguments that don't match the tool's input schema are rejected before the Goho
 API is called, with a message starting `Invalid parameters for tool '<name>':`.
