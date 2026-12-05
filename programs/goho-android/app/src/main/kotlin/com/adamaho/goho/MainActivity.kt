@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
     private var section by mutableStateOf(Section.Home)
     private var authorRequest by mutableStateOf<AuthorRequest?>(null)
     private var addRecipeOpen by mutableStateOf(false)
-    /** Shows Recipes All at the top once, after a link is sent from Add recipe or Try again. */
+    /** Shows the new link's tile at the top of Recipes, after Add recipe or Try again sends it. */
     private var revealRecipes by mutableStateOf(false)
     /** The open book overlay's fixed actions, which the snackbar clears while Add is hidden. */
     private var overlayActionsHeight by mutableStateOf(0.dp)
@@ -264,6 +264,7 @@ class MainActivity : ComponentActivity() {
                                         NavEntry(route) {
                                             val receiptState = visibleReceiptState
                                             val bookState = books.visibleState
+                                            val recipeState = recipes.visibleState
                                             val bookSearch =
                                                 rememberSectionSearch(
                                                     R.string.books_search,
@@ -287,13 +288,21 @@ class MainActivity : ComponentActivity() {
                                                         openScanner(ScanKind.Receipt)
                                                     },
                                                     titleCount =
-                                                        if (
-                                                            section == Section.Books &&
-                                                                bookState.hasLoaded &&
-                                                                !bookState.error
-                                                        )
-                                                            bookState.books.size
-                                                        else null,
+                                                        when (section) {
+                                                            Section.Books ->
+                                                                bookState.books.size.takeIf {
+                                                                    bookState.hasLoaded &&
+                                                                        !bookState.error
+                                                                }
+                                                            // Saved recipes only, without
+                                                            // imports or links being sent.
+                                                            Section.Recipes ->
+                                                                recipeState.recipes.size.takeIf {
+                                                                    recipeState.hasLoaded &&
+                                                                        !recipeState.error
+                                                                }
+                                                            else -> null
+                                                        },
                                                     addAlpha = actionAlpha,
                                                     search =
                                                         bookSearch.takeIf {
@@ -352,7 +361,7 @@ class MainActivity : ComponentActivity() {
                                                             )
                                                         Section.Recipes ->
                                                             RecipeOverview(
-                                                                state = recipes.visibleState,
+                                                                state = recipeState,
                                                                 adding = recipes.adding,
                                                                 menuOpen = menuOpen,
                                                                 thumbnails = recipes.thumbnails,
@@ -560,7 +569,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Sends a checked recipe link, then shows Recipes All at the top, where the link is already
+     * Sends a checked recipe link, then shows the top of Recipes, where the link is already
      * reading, without waiting for the server.
      */
     private fun addRecipe(url: String) {
