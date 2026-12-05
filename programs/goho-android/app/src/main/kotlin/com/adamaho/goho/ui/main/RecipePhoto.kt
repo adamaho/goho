@@ -1,7 +1,6 @@
 package com.adamaho.goho.ui.main
 
 import android.content.ContentResolver
-import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -10,7 +9,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.scale
 import com.adamaho.goho.theme.GohoSpacing
 import java.io.IOException
@@ -104,33 +102,26 @@ internal suspend fun decodeRecipePhoto(bytes: ByteArray): ImageBitmap? =
     }
 
 /**
- * The square a gallery photo fills: one of the two equal columns of a portrait window as wide as
- * this screen, between the screen margins and the gutter.
+ * The square a recipe photo is decoded to cover: twice a flat Recipes row's photo, so the details
+ * hero preview isn't too soft until the full photo loads.
  */
-internal fun recipeGalleryPhotoBox(): DpSize {
-    val column =
-        (Resources.getSystem().configuration.screenWidthDp.dp -
-            GohoSpacing.screenMargin * 2 -
-            GohoSpacing.contentGap) / 2
-    val side = maxOf(column, GohoSpacing.recipeThumb)
-    return DpSize(side, side)
-}
+internal val recipePhotoBox = DpSize(GohoSpacing.recipeRowPhoto * 2, GohoSpacing.recipeRowPhoto * 2)
 
 /**
- * A gallery photo's decoded size: it covers the square [target] without enlarging, as tiles crop to
+ * A recipe photo's decoded size: it covers the square [target] without enlarging, as rows crop to
  * fill, so photos up to 2:1 stay sharp; wider panoramas are capped at twice the square's side.
  */
 private fun recipeThumbnailSize(width: Int, height: Int, target: IntSize): IntSize =
     thumbnailSize(width, height, target, maxEdge = 2 * maxOf(target.width, target.height))
 
-/** A fetched recipe photo for its gallery tile at [recipeThumbnailSize]. */
+/** A fetched recipe photo for its row at [recipeThumbnailSize]. */
 internal fun decodeRecipeThumbnail(bytes: ByteArray, target: IntSize): Bitmap? =
     decodeUpright(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { width, height ->
         val size = recipeThumbnailSize(width, height, target)
         setTargetSize(size.width, size.height)
     }
 
-/** A tile-sized copy of a decoded photo, the same size [decodeRecipeThumbnail] decodes. */
+/** A row-sized copy of a decoded photo, the same size [decodeRecipeThumbnail] decodes. */
 internal suspend fun recipeThumbnail(photo: Bitmap, target: IntSize): Bitmap =
     withContext(Dispatchers.Default) {
         val size = recipeThumbnailSize(photo.width, photo.height, target)

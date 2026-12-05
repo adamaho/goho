@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -292,17 +291,7 @@ private fun BookListPage(
                 }
             }
         } else
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().headerFade(GohoTheme.colors.background),
-                contentPadding = PaddingValues(bottom = bottomPadding),
-            ) {
-                // Books has no section labels, so the list starts below the header fade. The gap
-                // is an item, so a row arriving first while the list is at the top shows rather
-                // than lands above it.
-                item("top", contentType = "top") {
-                    Spacer(Modifier.height(GohoSpacing.headerFadeHeight))
-                }
+            FlatList(listState, bottomPadding) {
                 if (!state.hasLoaded && state.loading)
                     item("loading", contentType = "loading") {
                         SkeletonScope(loading = true) {
@@ -313,11 +302,7 @@ private fun BookListPage(
                                     .loadingSemantics(true, stringResource(R.string.books_loading)),
                             ) {
                                 repeat(4) { index ->
-                                    if (index > 0)
-                                        ListDivider(
-                                            GohoSpacing.bookDividerStart,
-                                            GohoSpacing.textInset,
-                                        )
+                                    if (index > 0) FlatListDivider(GohoSpacing.coverWidth)
                                     BookRow(
                                         null,
                                         rows.now,
@@ -340,8 +325,7 @@ private fun BookListPage(
                     contentType = { _, _ -> "book" },
                 ) { index, entry ->
                     Column(Modifier.listRowMotion(this, reduced, fadeIn = fadeIn)) {
-                        if (index > 0)
-                            ListDivider(GohoSpacing.bookDividerStart, GohoSpacing.textInset)
+                        if (index > 0) FlatListDivider(GohoSpacing.coverWidth)
                         BookRow(
                             entry,
                             rows.now,

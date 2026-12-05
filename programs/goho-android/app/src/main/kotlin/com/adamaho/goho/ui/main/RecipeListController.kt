@@ -141,13 +141,13 @@ internal class RecipeListController(
         }
 
     /**
-     * Keeps loaded gallery photos across section switches, and compressed copies of more, so
-     * scrolling back decodes them again without fetching; only recipes with a photo request one.
-     * The options-sheet header and the details hero preview reuse the decoded ones.
+     * Keeps loaded row photos across section switches, and compressed copies of more, so scrolling
+     * back decodes them again without fetching; only recipes with a photo request one. The
+     * options-sheet header and the details hero preview reuse the decoded ones.
      */
     val thumbnails =
         ThumbnailCache(
-            recipeGalleryPhotoBox(),
+            recipePhotoBox,
             ::decodeRecipeThumbnail,
             keepCompressed = true,
             ::loadImage,

@@ -70,7 +70,7 @@ internal fun BookSummary(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BookCover(entry, covers, liftCover)
-        Spacer(Modifier.width(GohoSpacing.bookCoverToText))
+        Spacer(Modifier.width(GohoSpacing.flatRowGap))
         Column(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(GohoSpacing.lineGap),

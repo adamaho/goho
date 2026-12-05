@@ -1,10 +1,16 @@
 # Mockups
 
-## Recipe gallery (native implementation)
+## Recipe Index (native implementation)
 
-December 2026: Recipes is one two-column gallery directly on the page background, with the saved-recipe count beside the title, compact failed-import rows first, reading tiles leading the gallery, then saved recipes A–Z ([screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details)). It supersedes the All / Needs attention tabs and card rows in `recipes-list-light.png` and `recipes-reading-light.png` below.
+December 2026, approved from the revised “Recipe Index” mockup (no title wrapping): Recipes is one single-column flat list directly on the page background, built from the same `FlatList`, `FlatListRow` and `FlatListDivider` as Books, with the saved-recipe count beside the title, failed imports first with no heading, reading rows with a neutral shimmering square, then saved recipes A–Z with a 58dp rounded square photo on the left and a one-line ellipsized title on the right, the total time below only when known ([screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details)). It supersedes the gallery captures below and the All / Needs attention tabs and card rows in `recipes-list-light.png` and `recipes-reading-light.png`.
 
-- [Light](recipe-gallery-native/light.png) and [dark](recipe-gallery-native/dark.png): native Pixel 9 emulator captures with seven sample recipes, one failed import above the gallery and one reading tile beside the first saved recipe.
+- [Light](recipe-list-native/light.png) and [dark](recipe-list-native/dark.png): native Pixel 9 emulator captures with a failed import, a reading row, and seven sample recipes. The single-line names are centered beside the photos when no total time is available.
+
+## Recipe gallery (native implementation, historical)
+
+Superseded by the [Recipe Index](#recipe-index-native-implementation) the same month. December 2026: Recipes was briefly one two-column gallery directly on the page background, with the saved-recipe count beside the title, compact failed-import rows first, reading tiles leading the gallery, then saved recipes A–Z.
+
+- [Light](recipe-gallery-native/light.png) and [dark](recipe-gallery-native/dark.png) (historical): native Pixel 9 emulator captures with seven sample recipes, one failed import above the gallery and one reading tile beside the first saved recipe.
 
 ## Flat Books list (native implementation)
 
@@ -17,14 +23,14 @@ Goho Dev on a Pixel 9 API 36 emulator, 720×1600px at 280dpi, using ten disposab
 
 Design renders from the Goho art-boards canvas (“Recipes”) at 296dp width and 2×, light unless named dark. They are design references, not native captures (Recipes, including Add recipe and deletion, is now built natively); recipes, sites and times are sample data, and the food photo is a placeholder (the board's review photo isn't committed). The [section 12 spec](../../references/screens.md#12-recipes-list-add-from-a-link-details) wins where they differ.
 
-- `recipes-list-light.png` (historical, superseded by the [gallery](#recipe-gallery-native-implementation)): Recipes All, rows with photo placeholders, title and “time · site”, A–Z.
+- `recipes-list-light.png` (historical, superseded by the [Recipe Index](#recipe-index-native-implementation)): Recipes All, rows with photo placeholders, title and “time · site”, A–Z.
 - `recipes-add-menu-light.png`: the shared Add menu with Add recipe above Scan book and Scan receipt.
 - `recipes-add-link-sheet-light.png`: the paste-a-link sheet.
-- `recipes-reading-light.png` (historical, superseded by the [gallery](#recipe-gallery-native-implementation)): a link reading inline at the top of All, a failed “No recipe found” row, and the plain-text Needs attention count.
+- `recipes-reading-light.png` (historical, superseded by the [Recipe Index](#recipe-index-native-implementation)): a link reading inline at the top of All, a failed “No recipe found” row, and the plain-text Needs attention count.
 - `recipe-details-light.png`, `recipe-details-dark.png`: details with the photo hero, sheet, stat row, Ingredients, Steps with inline ingredient marks (historical mono pill marks; since November 16, 2026 marks are SemiBold `textPrimary` text with no fill), and Details.
 - `recipe-details-no-photo-light.png`: the no-photo hero, with only the stats the page gives.
 
-Recipes is now implemented natively: the gallery (December 2026) and details, Add recipe with its link sheet and optimistic “Reading recipe…” tile, Delete recipe and Delete import, Copy recipe (November 15, 2026) and Share recipe (November 17, 2026; no render or capture shows either, so the renders' Recipe options menus are historical), and Add recipe photo (November 12, 2026), whose round plus replaces the utensils mark in `recipe-details-no-photo-light.png`, which is kept unchanged as a historical reference. Apart from the [gallery captures](#recipe-gallery-native-implementation), **native captures are pending** for details, Add recipe and the options sheets, so these renders are not evidence of the native look. The add-link sheet render also differs from the native sheet: the native field shows a reason below it when a link can't be sent, which the render doesn't show. The renders' “No recipe found” tag is superseded by the two-word failure labels in [screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details) (“No recipe” for a page without one), and their tinted list placeholders by the neutral utensils; the list itself is now the gallery.
+Recipes is now implemented natively: the Recipe Index list (December 2026) and details, Add recipe with its link sheet and optimistic “Reading recipe…” row, Delete recipe and Delete import, Copy recipe (November 15, 2026) and Share recipe (November 17, 2026; no render or capture shows either, so the renders' Recipe options menus are historical), and Add recipe photo (November 12, 2026), whose round plus replaces the utensils mark in `recipe-details-no-photo-light.png`, which is kept unchanged as a historical reference. Apart from the [Recipe Index captures](#recipe-index-native-implementation), **native captures are pending** for details, Add recipe and the options sheets, so these renders are not evidence of the native look. The add-link sheet render also differs from the native sheet: the native field shows a reason below it when a link can't be sent, which the render doesn't show. The renders' “No recipe found” tag is superseded by the two-word failure labels in [screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details) (“No recipe” for a page without one), and their tinted list placeholders by the neutral utensils; the list itself is now the Recipe Index.
 
 Updated renders are pending for the [accepted November 11, 2026 clarifications](../../references/screens.md#12-recipes-list-add-from-a-link-details); these renders are kept unchanged and the spec wins. Where they differ: the stat row shows Total only, ingredient names keep their full wording with no tertiary prep note (“2 cloves garlic, minced”), amounts in words read “salt (to taste)”, and empty Recipes is text-only.
 
