@@ -504,7 +504,7 @@ recording it on the upload:
   handler exits.
 
 A graceful shutdown releases the attempt for redelivery instead. Each worker's
-recovery pass runs at startup and every 30 seconds. It marks queued or
+recovery pass runs at startup and every 24 hours. It marks queued or
 processing uploads whose job failed in their own queue as `failed` with
 `internal_error`, so they can be deleted. Pending or active jobs, succeeded
 uploads and existing failure codes stay unchanged. A failed pass is logged and
