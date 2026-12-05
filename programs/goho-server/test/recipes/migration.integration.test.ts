@@ -386,7 +386,7 @@ it.effect("upgrades saved recipes and imports unchanged to key each recipe by it
         }),
       ),
     );
-    expect((yield* recipes.list).map(({ id, source }) => ({ id, source }))).toEqual([
+    expect((yield* recipes.list("")).map(({ id, source }) => ({ id, source }))).toEqual([
       { id: imported, source },
       { id: direct, source: null },
     ]);

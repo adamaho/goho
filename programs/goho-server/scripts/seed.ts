@@ -285,7 +285,7 @@ Effect.gen(function* () {
   // Titles are not unique, so a fixture is skipped when a recipe with its exact
   // title already exists, whoever saved it. Nothing is ever deleted.
   const seedRecipes = Effect.gen(function* () {
-    const existing = yield* client.recipes.list();
+    const existing = yield* client.recipes.list({ query: {} });
     const titles = new Set(existing.data.map(({ title }) => title));
     for (const payload of recipes) {
       if (titles.has(payload.title)) {

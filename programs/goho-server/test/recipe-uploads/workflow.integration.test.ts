@@ -477,7 +477,7 @@ it.effect("links a later import of a saved page without fetching it again", () =
     expect(yield* recipes.get(recipeId)).toEqual(saved);
     expect(saved.source).toEqual(source);
     expect(yield* storedFiles).toEqual(files);
-    expect((yield* recipes.list).map(({ id }) => id)).toEqual([recipeId]);
+    expect((yield* recipes.list(undefined)).map(({ id }) => id)).toEqual([recipeId]);
   }).pipe(Effect.provide(TestLive)),
 );
 
@@ -544,7 +544,7 @@ it.effect("saves a recipe directly without an import, job or source", () =>
     // Titles are not identities, so the same recipe saved again is another one.
     const repeated = yield* recipes.create(request);
     expect(repeated.id).not.toBe(saved.id);
-    expect((yield* recipes.list).map(({ id }) => id)).toEqual([repeated.id, saved.id]);
+    expect((yield* recipes.list(undefined)).map(({ id }) => id)).toEqual([repeated.id, saved.id]);
     expect(yield* RecipeUploadRepository.Service.use((repo) => repo.list)).toEqual([]);
     expect(yield* jobStates).toEqual([]);
     expect(yield* Fakes.use((fakes) => Ref.get(fakes.modelCalls))).toBe(0);
@@ -709,7 +709,7 @@ it.effect("imports, serves, and deletes recipes over HTTP", () =>
     const { data: again } = yield* client.recipes.create({ payload: direct });
     expect(again).toMatchObject({ ...direct, source: null, hasImage: false });
     expect(yield* jobStates).toHaveLength(2);
-    const { data: summaries } = yield* client.recipes.list();
+    const { data: summaries } = yield* client.recipes.list({ query: {} });
     expect(summaries.map(({ title, source }) => [title, source])).toEqual([
       ["apple toast", null],
       ["apple toast", null],
@@ -790,7 +790,7 @@ it.live(
       yield* queue.take(Worker.process);
       const {
         data: [imported],
-      } = yield* client.recipes.list();
+      } = yield* client.recipes.list({ query: {} });
       const recipeId = Option.getOrThrow(Option.fromNullishOr(imported?.id));
       const path = `/recipes/${recipeId}/image`;
       const put = (form: FormData, to = path) =>

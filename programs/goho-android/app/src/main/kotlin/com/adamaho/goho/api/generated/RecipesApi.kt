@@ -104,16 +104,17 @@ interface RecipesApi {
     /**
      * GET recipes
      * List recipes
-     * Pulls every saved recipe&#39;s headline details by title, without ingredients, steps or yield. Get a recipe for the full play.
+     * Pulls every saved recipe&#39;s headline details by title, without ingredients, steps or yield. Add &#x60;search&#x60; to find title matches. Get a recipe for the full play.
      * Responses:
      *  - 200: Success
      *  - 400: Bad Request
      *  - 500: The server could not pull the recipes off the bench. | Internal Server Error
      *
+     * @param search  (optional)
      * @return [RecipesList200Response]
      */
     @GET("recipes")
-    suspend fun recipesList(): Response<RecipesList200Response>
+    suspend fun recipesList(@Query("search") search: kotlin.String? = null): Response<RecipesList200Response>
 
     /**
      * PUT recipes/{recipeId}/image
