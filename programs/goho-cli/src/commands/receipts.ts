@@ -8,6 +8,7 @@ import { DeleteResult } from "#src/response.ts";
 import { createCommand } from "./receipt-create.ts";
 import { imageCommand } from "./receipt-image.ts";
 import { patchCommand, patchItemCommand } from "./receipt-patch.ts";
+import { searchCommand } from "./receipt-search.ts";
 import { uploadsCommand } from "./receipt-uploads.ts";
 
 const listCommand = Command.make("list").pipe(
@@ -71,6 +72,7 @@ export const receiptsCommand = Command.make("receipts").pipe(
   Command.withDescription("Manage receipts"),
   Command.withSubcommands([
     listCommand,
+    searchCommand,
     viewCommand,
     imageCommand,
     createCommand,

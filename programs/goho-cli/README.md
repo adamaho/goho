@@ -1,6 +1,6 @@
 # @goho/goho-cli
 
-Calls the Goho server to check its status; to upload, inspect, list, patch, and delete receipts and
+Calls the Goho server to check its status; to upload, inspect, list, search, patch, and delete receipts and
 books; to add receipts, books, and recipes by hand; to list, view, download photos for, and delete
 recipes; and to import recipes from web pages. OpenAI credentials belong only to the [server](../goho-server/README.md).
 
@@ -99,6 +99,17 @@ pnpm --filter @goho/goho-cli start receipts list
 
 The command prints a JSON array containing every persisted receipt and its
 ordered items, newest first. An empty database prints `[]`.
+
+## Search receipts
+
+```bash
+pnpm --filter @goho/goho-cli start receipts search "market"
+```
+
+Search text is required and must be nonblank. The command prints a JSON array of
+complete receipts whose store name contains the text, ignoring case and extra spaces,
+newest first; punctuation matches literally and no matches prints `[]`. Quote search
+text that contains spaces. `receipts list` always lists every receipt.
 
 ## Upload a receipt
 
