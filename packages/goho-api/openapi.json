@@ -1768,7 +1768,18 @@
       "get": {
         "tags": ["recipes"],
         "operationId": "recipes.list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Text to find in a title, ignoring case and extra spaces. Punctuation matches literally; blank lists every recipe.",
+              "examples": ["pancakes"]
+            },
+            "required": false
+          }
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -1783,7 +1794,7 @@
                       "items": {
                         "$ref": "#/components/schemas/RecipeSummary"
                       },
-                      "description": "Recipe headlines by title A to Z, ignoring case, then newest first; empty when none exist."
+                      "description": "Matching recipe headlines by title A to Z, ignoring case, then newest first; empty when none match."
                     }
                   },
                   "required": ["data"],
@@ -1820,7 +1831,7 @@
             }
           }
         },
-        "description": "Pulls every saved recipe's headline details by title, without ingredients, steps or yield. Get a recipe for the full play.",
+        "description": "Pulls every saved recipe's headline details by title, without ingredients, steps or yield. Add `search` to find title matches. Get a recipe for the full play.",
         "summary": "List recipes"
       },
       "post": {

@@ -129,7 +129,7 @@ const testLayer = (
           Recipes.Service,
           Recipes.Service.of({
             create: record<[CreateRecipeRequest], Recipe>("create", recipe),
-            list: record<[], ReadonlyArray<RecipeSummary>>("list", [summary])(),
+            list: record<[string | undefined], ReadonlyArray<RecipeSummary>>("list", [summary]),
             get: record<[RecipeId], Recipe>("get", recipe),
             getPdf: record<[RecipeId], { readonly title: string; readonly bytes: Uint8Array }>(
               "getPdf",
@@ -189,7 +189,9 @@ it.effect("creates, lists, gets, and deletes recipes through the typed client", 
     expect(created.status).toBe(200);
     expect(yield* created.json).toEqual({ data: recipe });
     expect(yield* client.recipes.create({ payload: pancakes })).toEqual({ data: recipe });
-    expect(yield* client.recipes.list()).toEqual({ data: [summary] });
+    expect(yield* client.recipes.list({ query: {} })).toEqual({ data: [summary] });
+    yield* client.recipes.list({ query: { search: " 100%_pan cakes? " } });
+    expect((yield* HttpClient.get("/recipes")).status).toBe(200);
     expect(yield* client.recipes.get({ params: { recipeId: recipe.id } })).toEqual({
       data: recipe,
     });
@@ -200,7 +202,10 @@ it.effect("creates, lists, gets, and deletes recipes through the typed client", 
     expect(calls).toEqual([
       ["create", { ...pancakes, yield: null }],
       ["create", pancakes],
-      ["list"],
+      // An omitted search lists everything; given text passes through untouched.
+      ["list", undefined],
+      ["list", " 100%_pan cakes? "],
+      ["list", undefined],
       ["get", recipe.id],
       ["delete", recipe.id],
       ["delete", "9223372036854775807"],
@@ -545,6 +550,8 @@ it.effect("rejects invalid recipes, imports, and IDs before the services", () =>
     for (const request of [
       HttpClient.get("/recipe-uploads/not-a-uuid"),
       HttpClient.del("/recipe-uploads/5"),
+      // A search sent twice decodes as a list, not text.
+      HttpClient.get("/recipes?search=pancakes&search=waffles"),
     ]) {
       const response = yield* request;
       expect(response.status).toBe(400);
@@ -611,9 +618,9 @@ const problemCases: ReadonlyArray<{
 }> = [
   {
     name: "list recipes: unavailable",
-    fixture: testLayer({ list: Effect.fail(new RecipesUnavailable()) }),
+    fixture: testLayer({ list: () => Effect.fail(new RecipesUnavailable()) }),
     expected: recipesUnavailable,
-    call: (client) => client.recipes.list(),
+    call: (client) => client.recipes.list({ query: {} }),
   },
   {
     name: "create recipe: unavailable",

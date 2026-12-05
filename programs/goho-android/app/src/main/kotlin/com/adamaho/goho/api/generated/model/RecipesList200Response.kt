@@ -30,13 +30,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * @param `data` Recipe headlines by title A to Z, ignoring case, then newest first; empty when none exist.
+ * @param `data` Matching recipe headlines by title A to Z, ignoring case, then newest first; empty when none match.
  */
 @Serializable
 
 data class RecipesList200Response (
 
-    /* Recipe headlines by title A to Z, ignoring case, then newest first; empty when none exist. */
+    /* Matching recipe headlines by title A to Z, ignoring case, then newest first; empty when none match. */
     @SerialName(value = "data")
     val `data`: kotlin.collections.List<RecipeSummary>
 

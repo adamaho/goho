@@ -33,7 +33,7 @@ export const tool = Tool.make("list_recipes", {
 export const handle = Effect.fn("@goho/ListRecipes.handle")(function* () {
   const client = yield* GohoServerClient.Service;
   const response = yield* client.recipes
-    .list()
+    .list({ query: {} })
     .pipe(Effect.mapError((cause) => apiFailure("list recipes", cause)));
   return { recipes: response.data };
 });

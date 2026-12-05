@@ -209,7 +209,7 @@ const RecipesLive = HttpApiBuilder.group(api, "recipes", (handlers) =>
         }),
       )
       .handle("deleteImage", ({ params }) => recipes.deleteImage(params.recipeId))
-      .handle("list", () => recipes.list.pipe(Effect.map(withData)))
+      .handle("list", ({ query }) => recipes.list(query.search).pipe(Effect.map(withData)))
       .handle("get", ({ params, request }) =>
         Effect.gen(function* () {
           yield* varyOnAccept;

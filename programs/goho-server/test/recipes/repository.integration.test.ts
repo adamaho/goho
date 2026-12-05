@@ -229,7 +229,7 @@ it.effect("lists each recipe once by title, ignoring case, with its first source
     yield* processing(uploads, uploadIds[1], samePageUrl);
     yield* importPage(sql, recipes, uploads, uploadIds[1], samePageUrl, recipeTitled("Other"));
 
-    const listed = yield* recipes.list;
+    const listed = yield* recipes.list("");
     expect(listed.map(({ id }) => id)).toEqual([
       newerApple.id,
       olderApple.id,
@@ -250,6 +250,39 @@ it.effect("lists each recipe once by title, ignoring case, with its first source
     const source = { kind: "url", url: pancakesUrl };
     expect(listed[3]).toMatchObject({ source, hasImage: true, totalTimeSeconds: 1800 });
     expect(yield* recipes.findById(imports.id)).toEqual(Option.some(imports));
+  }).pipe(Effect.provide(DatabaseLive)),
+);
+
+it.effect("finds title matches literally, in list order", () =>
+  Effect.gen(function* () {
+    const recipes = yield* RecipeRepository.Service;
+    const save = (title: string) =>
+      recipes.create(recipeTitled(title)).pipe(Effect.map((recipe) => recipe.id));
+    const percent = yield* save("100% Rye  Bread");
+    const underscore = yield* save("bread_pudding");
+    const question = yield* save("What? Pancakes!");
+    const olderBanana = yield* save("Banana Bread");
+    const newerBanana = yield* save("banana bread");
+    const search = (text: string) =>
+      recipes.list(text).pipe(Effect.map((found) => found.map(({ id }) => id)));
+
+    const everything = [percent, newerBanana, olderBanana, underscore, question];
+    expect(yield* search("")).toEqual(everything);
+    expect(yield* search("   ")).toEqual(everything);
+    // Matches keep the A to Z, then newest first, order.
+    expect(yield* search("BREAD")).toEqual([percent, newerBanana, olderBanana, underscore]);
+    expect(yield* search(" rye bread ")).toEqual([percent]);
+    expect(yield* search("Banana\t Bread")).toEqual([newerBanana, olderBanana]);
+    expect(yield* search("%")).toEqual([percent]);
+    expect(yield* search("_")).toEqual([underscore]);
+    expect(yield* search("d_p")).toEqual([underscore]);
+    expect(yield* search("?")).toEqual([question]);
+    expect(yield* search("\\")).toEqual([]);
+    expect(yield* search("zzz")).toEqual([]);
+    // Listed summaries are the same as the full listing's.
+    expect((yield* recipes.list("pancakes"))[0]).toEqual(
+      (yield* recipes.list("")).find(({ id }) => id === question),
+    );
   }).pipe(Effect.provide(DatabaseLive)),
 );
 
@@ -333,7 +366,7 @@ it.effect("fails to read stored recipes that no longer decode", () =>
       operation: "findById",
     });
     // The summary does not read the body, so the listing still works.
-    expect((yield* recipes.list).map(({ id }) => id)).toEqual([saved.id]);
+    expect((yield* recipes.list("")).map(({ id }) => id)).toEqual([saved.id]);
   }).pipe(Effect.provide(DatabaseLive)),
 );
 
