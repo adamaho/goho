@@ -30,15 +30,19 @@ import com.adamaho.goho.api.generated.model.RecipeUploadStatus
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * A recipe import and how its processing is going.
  *
  * @param id The recipe import's version 4 UUID; use it to check on this upload.
  * @param source The page this import pulls from.
- * @param status 
+ * @param status
  * @param recipeId The recipe this import saved, once it succeeds.
- * @param failureCode 
+ * @param failureCode
  * @param createdAt When the import came off the bench.
  * @param updatedAt When the import's status last changed.
  */

@@ -87,7 +87,7 @@ fun receiptListEntries(
             }
     // Stable ties preserve the server's newest-created-first order for manual receipts.
     return (saved + unfinished).sortedWith(
-        compareByDescending<ReceiptListEntry> { it.date }.thenByDescending { it.uploadedAt }
+        compareByDescending<ReceiptListEntry> { it.date }.thenByDescending { it.uploadedAt },
     )
 }
 

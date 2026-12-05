@@ -29,8 +29,13 @@ const unavailable = (message: string) => (error: unknown) =>
 export interface Interface {
   /** Saves a complete recipe directly, without an upload or AI; it has no source or photo. */
   readonly create: (recipe: CreateRecipeRequest) => Effect.Effect<Recipe, RecipesUnavailable>;
-  /** Recipe summaries by title A to Z ignoring case, then newest first. */
-  readonly list: Effect.Effect<ReadonlyArray<RecipeSummary>, RecipesUnavailable>;
+  /**
+   * Recipe summaries by title A to Z ignoring case, then newest first, filtered
+   * by title when `search` is supplied.
+   */
+  readonly list: (
+    search: string | undefined,
+  ) => Effect.Effect<ReadonlyArray<RecipeSummary>, RecipesUnavailable>;
   readonly get: (recipeId: RecipeId) => Effect.Effect<Recipe, RecipeNotFound | RecipesUnavailable>;
   /**
    * Draws the saved recipe as a printable PDF, with its photo when it has one,
@@ -104,12 +109,12 @@ export const layer = Layer.effect(
       ),
     );
 
-    const list = repository.list.pipe(
+    const list = Effect.fn("@goho/Recipes.list")(
+      (search: string | undefined) => repository.list(search ?? ""),
       Effect.catchTag(
         "GohoServer.RecipeRepository.PersistenceError",
         unavailable("Recipe listing failed"),
       ),
-      Effect.withSpan("@goho/Recipes.list"),
     );
 
     const get = Effect.fn("@goho/Recipes.get")(

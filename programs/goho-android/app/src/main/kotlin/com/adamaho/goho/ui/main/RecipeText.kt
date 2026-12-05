@@ -149,7 +149,7 @@ internal fun recipePlainText(recipe: Recipe, resources: Resources): String {
                                 number.format(index + 1),
                                 stepParts(step, byId, resources).joinToString("") { it.text },
                             )
-                        }
+                        },
                     )
                     .joinToString("\n")
             }

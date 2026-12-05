@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Recipes_unavailable
  */
 @Serializable

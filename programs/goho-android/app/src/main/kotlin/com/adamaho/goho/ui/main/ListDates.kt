@@ -37,6 +37,6 @@ internal fun relativeDate(date: LocalDate, today: LocalDate, locale: Locale): St
                         if (date.year == today.year) "EEEMMMd" else "EEEMMMdy",
                     ),
                     locale,
-                )
+                ),
             )
     }

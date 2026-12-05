@@ -1,6 +1,5 @@
 package com.adamaho.goho.ui.main
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,10 +37,12 @@ import java.util.Locale
  * same layout for skeleton loading. Saved books show no category tag here, so their text takes the
  * full width; only the book overlay shows the category. A scan's upload tag sits at the bottom end,
  * past a wider gap than the cover's; [expanded] moves it below the text for large fonts and narrow
- * screens. Titles always stay on one line. Only rows set [liftCover], so the sheet header never
- * registers a second shared cover for the book overlay. A saved book's metadata is its author, or a
- * dash without one, then the reading level unless rows clear [showReadingLevel]. Both rows and the
- * sheet header are display-only.
+ * screens. Saved titles wrap; scan labels and skeleton rows stay on one line. Only rows set
+ * [liftCover], so the sheet header never registers a second shared cover for the book overlay. A
+ * saved book's metadata is its author, or a dash without one, then the reading level unless rows
+ * clear [showReadingLevel]; saved list rows keep the author on one line at any size, while sheet
+ * headers and scan timestamps wrap when [expanded]. Both rows and the sheet header are
+ * display-only.
  */
 @Composable
 internal fun BookSummary(
@@ -69,7 +70,7 @@ internal fun BookSummary(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BookCover(entry, covers, liftCover)
-        Spacer(Modifier.width(GohoSpacing.thumbToText))
+        Spacer(Modifier.width(GohoSpacing.flatRowGap))
         Column(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(GohoSpacing.lineGap),
@@ -79,7 +80,7 @@ internal fun BookSummary(
                 modifier = Modifier.fillMaxWidth().skeleton(fraction = 0.8f),
                 style = GohoTheme.type.rowTitle,
                 color = if (entry is BookListEntry.Saved) c.textPrimary else c.textSecondary,
-                maxLines = 1,
+                maxLines = if (entry is BookListEntry.Saved) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             BookMetadata(entry, now, zone, locale, expanded, showReadingLevel)
@@ -127,7 +128,7 @@ private fun BookMetadata(
                 Modifier.fillMaxWidth(0.55f)
                     .height(GohoSpacing.skeletonHeight)
                     .clip(GohoShapes.pill)
-                    .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer))
+                    .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer)),
             )
         }
         return
@@ -140,7 +141,7 @@ private fun BookMetadata(
                 val level = entry.book.readingLevel?.takeIf { showReadingLevel }
                 AnnotatedString(
                     if (level == null) author
-                    else stringResource(R.string.book_author_level, author, level)
+                    else stringResource(R.string.book_author_level, author, level),
                 )
             }
             is BookListEntry.Scan -> uploadTime(entry.uploadedAt, now, zone, locale)
@@ -150,7 +151,9 @@ private fun BookMetadata(
         modifier = Modifier.fillMaxWidth().skeleton(fraction = 0.55f),
         style = style,
         color = c.textTertiary,
-        maxLines = if (expanded) Int.MAX_VALUE else 1,
+        maxLines =
+            if (expanded && (entry !is BookListEntry.Saved || showReadingLevel)) Int.MAX_VALUE
+            else 1,
         overflow = TextOverflow.Ellipsis,
     )
 }
@@ -170,13 +173,13 @@ private fun uploadTime(
         else relativeDate(uploaded.toLocalDate(), today, locale)
     val timestamp = GohoTheme.type.timestamp.toSpanStyle()
     return buildAnnotatedString {
-        if (uploaded?.toLocalDate() == today) {
+        if (uploaded != null && uploaded.toLocalDate() == today) {
             append("$date, ")
             withStyle(timestamp) {
                 append(
                     uploaded.format(
-                        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
-                    )
+                        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale),
+                    ),
                 )
             }
         } else append(date)
@@ -194,10 +197,12 @@ private fun BookCover(entry: BookListEntry?, covers: ThumbnailCache, lift: Boole
     val book = (entry as? BookListEntry.Saved)?.book
     val bookId = book?.takeIf { it.hasImage }?.id
     var visible by remember { mutableStateOf(false) }
-    // A cover still loading keeps the neutral placeholder rather than flashing the generated one.
-    var loading by remember(bookId) { mutableStateOf(bookId != null) }
+    // A cover already loaded shows at once, so a row composed as it scrolls in doesn't flash the
+    // placeholder. One still loading keeps the neutral placeholder rather than the generated one.
+    val cached = remember(bookId, covers) { bookId?.let(covers::peek) }
+    var loading by remember(bookId) { mutableStateOf(bookId != null && cached == null) }
     val bitmap by
-        produceState<Bitmap?>(null, bookId, visible, covers) {
+        produceState(cached, bookId, visible, covers) {
             // Keep a loaded cover while off screen so it doesn't flash the generated one on return.
             if (bookId == null) value = null
             else if (visible) value = covers.get(bookId).also { loading = false }
@@ -206,14 +211,16 @@ private fun BookCover(entry: BookListEntry?, covers: ThumbnailCache, lift: Boole
     @Composable
     fun Cover(modifier: Modifier) {
         when {
-            image != null ->
+            image != null -> {
+                val ratio = image.width.toFloat() / image.height
+                val width = minOf(GohoSpacing.coverWidth, GohoSpacing.coverHeight * ratio)
                 Image(
-                    image.asImageBitmap(),
+                    remember(image) { image.asImageBitmap() },
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier =
                         modifier
-                            .fillMaxSize()
+                            .size(width, width / ratio)
                             .clip(GohoShapes.thumb)
                             .border(
                                 GohoSpacing.hairline,
@@ -221,16 +228,19 @@ private fun BookCover(entry: BookListEntry?, covers: ThumbnailCache, lift: Boole
                                 GohoShapes.thumb,
                             ),
                 )
+            }
             book != null && !loading -> GeneratedBookCover(book, BookCoverSize.Small, modifier)
             else -> CoverPlaceholder(entry, modifier)
         }
     }
-    // The slot keeps its size while a lifted cover is away in the book overlay.
+    // The slot keeps its size while a lifted cover is away in the book overlay; photo covers
+    // size to their own aspect ratio inside it so corners and shared lift bounds match the art.
     Box(
         Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .size(GohoSpacing.coverWidth, GohoSpacing.coverHeight)
-            .clip(GohoShapes.thumb)
-            .skeleton(block = true)
+            .then(if (entry == null) Modifier.clip(GohoShapes.thumb) else Modifier)
+            .skeleton(block = true),
+        contentAlignment = Alignment.Center,
     ) {
         if (book != null && lift)
             LiftableBookCover(book.id, onScreen = visible, photo = image != null) { Cover(it) }
@@ -253,14 +263,14 @@ private fun CoverPlaceholder(entry: BookListEntry?, modifier: Modifier = Modifie
                     processing -> c.accentContainer
                     failed -> c.attentionContainer
                     else -> c.surfaceMuted
-                }
+                },
             )
             .border(GohoSpacing.hairline, c.outline, shape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painterResource(
-                if (processing) R.drawable.ic_tag_processing else R.drawable.ic_add_book
+                if (processing) R.drawable.ic_processing else R.drawable.ic_book,
             ),
             contentDescription = null,
             tint =
@@ -276,7 +286,7 @@ private fun CoverPlaceholder(entry: BookListEntry?, modifier: Modifier = Modifie
                 Modifier.align(Alignment.BottomEnd)
                     .padding(GohoSpacing.coverDotInset)
                     .size(GohoSpacing.coverDot)
-                    .background(c.attention, GohoShapes.pill)
+                    .background(c.attention, GohoShapes.pill),
             )
     }
 }

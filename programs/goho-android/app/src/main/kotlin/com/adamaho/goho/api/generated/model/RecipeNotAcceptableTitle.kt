@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Recipe_not_acceptable
  */
 @Serializable

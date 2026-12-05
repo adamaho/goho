@@ -5,17 +5,15 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import kotlinx.coroutines.delay
 
@@ -47,35 +45,29 @@ fun LoadingIcon(
                     targetValue = 360f,
                     animationSpec =
                         infiniteRepeatable(
-                            tween(GohoMotion.LOADING_SPIN_MILLIS, easing = LinearEasing)
+                            tween(GohoMotion.LOADING_SPIN_MILLIS, easing = LinearEasing),
                         ),
                     label = "Loading rotation",
                 )
             angle
         }
-    Canvas(
-        modifier
-            .size(GohoSpacing.loadingIcon)
-            .then(
-                if (description != null)
-                    Modifier.semantics {
-                        contentDescription = description
-                        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-                        liveRegion = LiveRegionMode.Polite
-                    }
-                else Modifier
-            )
-            .rotate(rotation)
-    ) {
-        val stroke = GohoSpacing.iconStroke.toPx()
-        drawArc(
-            color = color,
-            startAngle = -90f,
-            sweepAngle = 270f,
-            useCenter = false,
-            topLeft = Offset(stroke / 2f, stroke / 2f),
-            size = Size(size.width - stroke, size.height - stroke),
-            style = Stroke(stroke, cap = StrokeCap.Round),
-        )
-    }
+    // The loader turns in place; reduced motion leaves it still.
+    Icon(
+        painterResource(R.drawable.ic_loader),
+        contentDescription = null,
+        tint = color,
+        modifier =
+            modifier
+                .size(GohoSpacing.loadingIcon)
+                .then(
+                    if (description != null)
+                        Modifier.semantics {
+                            contentDescription = description
+                            progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    else Modifier,
+                )
+                .rotate(rotation),
+    )
 }

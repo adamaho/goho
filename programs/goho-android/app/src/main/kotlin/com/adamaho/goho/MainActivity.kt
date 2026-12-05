@@ -29,15 +29,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -74,6 +73,7 @@ import com.adamaho.goho.ui.main.DeletionKey
 import com.adamaho.goho.ui.main.DeletionKind
 import com.adamaho.goho.ui.main.Feedback
 import com.adamaho.goho.ui.main.FeedbackMessage
+import com.adamaho.goho.ui.main.HomeOverview
 import com.adamaho.goho.ui.main.PendingDeletions
 import com.adamaho.goho.ui.main.RECIPE_PDF_DIRECTORY
 import com.adamaho.goho.ui.main.ReceiptDetailScreen
@@ -96,7 +96,6 @@ import com.adamaho.goho.ui.main.ThumbnailCache
 import com.adamaho.goho.ui.main.UploadStatus
 import com.adamaho.goho.ui.main.deleteAndConfirm
 import com.adamaho.goho.ui.main.filePart
-import com.adamaho.goho.ui.main.receiptListEntries
 import com.adamaho.goho.ui.main.recipePageUrl
 import com.adamaho.goho.ui.main.recipePlainText
 import com.adamaho.goho.ui.main.rememberClock
@@ -147,10 +146,10 @@ class MainActivity : ComponentActivity() {
     private var overviewState by mutableStateOf(ReceiptOverviewState())
     private var receiptUploadToReveal by mutableStateOf<String?>(null)
     private var bookUploadToReveal by mutableStateOf<UUID?>(null)
-    private var section by mutableStateOf(Section.Receipts)
+    private var section by mutableStateOf(Section.Home)
     private var authorRequest by mutableStateOf<AuthorRequest?>(null)
     private var addRecipeOpen by mutableStateOf(false)
-    /** Shows Recipes All at the top once, after a link is sent from Add recipe or Try again. */
+    /** Shows the new link's row at the top of Recipes, after Add recipe or Try again sends it. */
     private var revealRecipes by mutableStateOf(false)
     /** The open book overlay's fixed actions, which the snackbar clears while Add is hidden. */
     private var overlayActionsHeight by mutableStateOf(0.dp)
@@ -160,7 +159,10 @@ class MainActivity : ComponentActivity() {
 
     private val receiptUploadsApi by lazy { service<ReceiptUploadsApi>() }
     private val receiptsApi by lazy { service<ReceiptsApi>() }
-    private val receiptThumbnails = ThumbnailCache { loadReceiptImage(it) }
+    private val receiptThumbnails =
+        ThumbnailCache(DpSize(GohoSpacing.thumbWidth, GohoSpacing.thumbHeight)) {
+            loadReceiptImage(it)
+        }
     private val feedback = Feedback()
     private val deletions by lazy { PendingDeletions(lifecycleScope, feedback) }
     private val books by lazy {
@@ -186,7 +188,6 @@ class MainActivity : ComponentActivity() {
             contentResolver,
         )
     }
-    private val preferences by lazy { getSharedPreferences("goho", MODE_PRIVATE) }
 
     private inline fun <reified T> service(): T =
         ApiClient(
@@ -225,12 +226,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
+        window.isNavigationBarContrastEnforced = false
         scannerKind = savedInstanceState?.getString(SCANNER_KIND_KEY)?.let(ScanKind::valueOf)
         photoPickerRecipeId = savedInstanceState?.getString(PHOTO_PICKER_RECIPE_KEY)
+        // Every launch lands on Home; only a recreated activity returns to its section.
         section =
-            preferences.getString(SECTION_KEY, null)?.let { saved ->
+            savedInstanceState?.getString(SECTION_KEY)?.let { saved ->
                 Section.entries.find { it.name == saved }
-            } ?: Section.Receipts
+            } ?: Section.Home
         setContent {
             val backStack = rememberNavBackStack(SectionRoute)
             GohoTheme {
@@ -260,18 +263,8 @@ class MainActivity : ComponentActivity() {
                                     SectionRoute ->
                                         NavEntry(route) {
                                             val receiptState = visibleReceiptState
-                                            val receiptCount =
-                                                remember(receiptState) {
-                                                    if (receiptState.hasLoaded)
-                                                        receiptListEntries(
-                                                                receiptState.receipts,
-                                                                receiptState.uploads,
-                                                                ZoneId.systemDefault(),
-                                                            )
-                                                            .size
-                                                    else null
-                                                }
                                             val bookState = books.visibleState
+                                            val recipeState = recipes.visibleState
                                             val bookSearch =
                                                 rememberSectionSearch(
                                                     R.string.books_search,
@@ -288,22 +281,28 @@ class MainActivity : ComponentActivity() {
                                                 SectionScreen(
                                                     section = section,
                                                     onSectionChange = ::selectSection,
-                                                    receiptCount = receiptCount,
-                                                    bookCount =
-                                                        if (bookState.hasLoaded)
-                                                            bookState.books.size
-                                                        else null,
-                                                    recipeCount =
-                                                        recipes.visibleState
-                                                            .takeIf { it.hasLoaded }
-                                                            ?.recipes
-                                                            ?.size,
                                                     isOpeningScanner = isOpeningScanner,
                                                     onAddRecipe = { addRecipeOpen = true },
                                                     onScanBook = { openScanner(ScanKind.Book) },
                                                     onScanReceipt = {
                                                         openScanner(ScanKind.Receipt)
                                                     },
+                                                    titleCount =
+                                                        when (section) {
+                                                            Section.Books ->
+                                                                bookState.books.size.takeIf {
+                                                                    bookState.hasLoaded &&
+                                                                        !bookState.error
+                                                                }
+                                                            // Saved recipes only, without
+                                                            // imports or links being sent.
+                                                            Section.Recipes ->
+                                                                recipeState.recipes.size.takeIf {
+                                                                    recipeState.hasLoaded &&
+                                                                        !recipeState.error
+                                                                }
+                                                            else -> null
+                                                        },
                                                     addAlpha = actionAlpha,
                                                     search =
                                                         bookSearch.takeIf {
@@ -314,6 +313,7 @@ class MainActivity : ComponentActivity() {
                                                             bookState.books.isNotEmpty(),
                                                 ) { menuOpen ->
                                                     when (section) {
+                                                        Section.Home -> HomeOverview()
                                                         Section.Receipts ->
                                                             ReceiptOverview(
                                                                 state = receiptState,
@@ -328,12 +328,12 @@ class MainActivity : ComponentActivity() {
                                                                 onRetryClick = { refreshHistory() },
                                                                 onRefresh = {
                                                                     refreshHistory(
-                                                                        userInitiated = true
+                                                                        userInitiated = true,
                                                                     )
                                                                 },
                                                                 onReceiptClick = {
                                                                     backStack.add(
-                                                                        ReceiptDetailRoute(it)
+                                                                        ReceiptDetailRoute(it),
                                                                     )
                                                                 },
                                                             )
@@ -345,7 +345,7 @@ class MainActivity : ComponentActivity() {
                                                                 onRetryClick = { books.refresh() },
                                                                 onRefresh = {
                                                                     books.refresh(
-                                                                        userInitiated = true
+                                                                        userInitiated = true,
                                                                     )
                                                                 },
                                                                 onBookClick = openBook,
@@ -361,7 +361,7 @@ class MainActivity : ComponentActivity() {
                                                             )
                                                         Section.Recipes ->
                                                             RecipeOverview(
-                                                                state = recipes.visibleState,
+                                                                state = recipeState,
                                                                 adding = recipes.adding,
                                                                 menuOpen = menuOpen,
                                                                 thumbnails = recipes.thumbnails,
@@ -370,12 +370,12 @@ class MainActivity : ComponentActivity() {
                                                                 },
                                                                 onRefresh = {
                                                                     recipes.refresh(
-                                                                        userInitiated = true
+                                                                        userInitiated = true,
                                                                     )
                                                                 },
                                                                 onRecipeClick = {
                                                                     backStack.add(
-                                                                        RecipeDetailRoute(it)
+                                                                        RecipeDetailRoute(it),
                                                                     )
                                                                 },
                                                                 deleteEntry = recipes::delete,
@@ -473,10 +473,10 @@ class MainActivity : ComponentActivity() {
                                                 backStack.lastOrNull() == SectionRoute
                                         )
                                             maxOf(
-                                                GohoSpacing.fabBottom + GohoSpacing.addButton,
+                                                GohoSpacing.navBarBottom + GohoSpacing.addButton,
                                                 overlayActionsHeight,
                                             ) + GohoSpacing.contentGap
-                                        else GohoSpacing.screenMargin
+                                        else GohoSpacing.screenMargin,
                                 )
                                 .wrapContentSize(Alignment.BottomCenter),
                     )
@@ -489,6 +489,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(SCANNER_KIND_KEY, scannerKind?.name)
         outState.putString(PHOTO_PICKER_RECIPE_KEY, photoPickerRecipeId)
+        outState.putString(SECTION_KEY, section.name)
     }
 
     override fun onStart() {
@@ -568,7 +569,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Sends a checked recipe link, then shows Recipes All at the top, where the link is already
+     * Sends a checked recipe link, then shows the top of Recipes, where the link is already
      * reading, without waiting for the server.
      */
     private fun addRecipe(url: String) {
@@ -592,7 +593,7 @@ class MainActivity : ComponentActivity() {
         val page = recipePageUrl(url) ?: return
         try {
             startActivity(
-                Intent(Intent.ACTION_VIEW, page.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+                Intent(Intent.ACTION_VIEW, page.toUri()).addCategory(Intent.CATEGORY_BROWSABLE),
             )
         } catch (error: ActivityNotFoundException) {
             Log.w("GohoRecipes", "No app can open the recipe page", error)
@@ -624,8 +625,8 @@ class MainActivity : ComponentActivity() {
                         feedback.send(
                             FeedbackMessage.RecipeCopyFailed(
                                 if (isOffline()) RecipeActionProblem.Offline
-                                else RecipeActionProblem.Failed
-                            )
+                                else RecipeActionProblem.Failed,
+                            ),
                         )
                         return
                     }
@@ -674,8 +675,8 @@ class MainActivity : ComponentActivity() {
                     feedback.send(
                         FeedbackMessage.RecipeShareFailed(
                             if (isOffline()) RecipeActionProblem.Offline
-                            else RecipeActionProblem.Failed
-                        )
+                            else RecipeActionProblem.Failed,
+                        ),
                     )
                     return
                 }
@@ -711,13 +712,12 @@ class MainActivity : ComponentActivity() {
         if (photoPickerRecipeId != null) return
         photoPickerRecipeId = recipeId
         photoPicker.launch(
-            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
         )
     }
 
     private fun selectSection(next: Section) {
         section = next
-        preferences.edit { putString(SECTION_KEY, next.name) }
     }
 
     private suspend fun loadReceipt(receiptId: String): Receipt? =
@@ -759,7 +759,7 @@ class MainActivity : ComponentActivity() {
                 uploads =
                     overviewState.uploads.filterNot {
                         deletions.contains(
-                            DeletionKey(DeletionKind.ReceiptUpload, it.id.toString())
+                            DeletionKey(DeletionKind.ReceiptUpload, it.id.toString()),
                         ) ||
                             (it.receiptId?.let { id ->
                                 deletions.contains(DeletionKey(DeletionKind.Receipt, id))
@@ -941,7 +941,7 @@ class MainActivity : ComponentActivity() {
             false
         }
 
-    /** Books lists an accepted scan right away, then reveals it at the top of All. */
+    /** Books lists an accepted scan right away, then reveals it at the top of the Books list. */
     private suspend fun uploadBook(imageUri: Uri): Boolean {
         val uploadId = books.upload(jpegPart(imageUri, "book.jpg")) ?: return false
         bookUploadToReveal = uploadId

@@ -1,92 +1,51 @@
 package com.adamaho.goho.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.*
-import com.adamaho.goho.R
-import com.adamaho.goho.theme.*
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import com.adamaho.goho.theme.GohoSpacing
+import com.adamaho.goho.theme.GohoTheme
+import java.text.NumberFormat
 
-/** Section heading and menu trigger. Section switching is supplied by the screen. */
+/**
+ * Plain section heading at the top of every section root. When [count] is provided, it follows the
+ * title on the same baseline in `textSecondary`, formatted for the current locale.
+ */
 @Composable
-fun SectionTitle(
-    title: String,
-    open: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = GohoTheme.colors
-    val reduced = rememberReducedMotion()
-    val rotation by
-        animateFloatAsState(
-            if (open) 180f else 0f,
-            tween(
-                if (reduced) 0
-                else if (open) GohoMotion.SECTION_MENU_ENTER_MILLIS
-                else GohoMotion.SECTION_MENU_EXIT_MILLIS
-            ),
-            label = "Section chevron",
-        )
-    val interaction = remember { MutableInteractionSource() }
-    val press by pressProgress(interaction)
-    val description = stringResource(R.string.section_title_description, title)
-    val state =
-        stringResource(
-            if (open) R.string.section_menu_expanded else R.string.section_menu_collapsed
-        )
-    Row(
-        modifier
-            .heightIn(min = GohoSpacing.headerHeight)
-            .pressFeedback { press }
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) {
-                heading()
-                contentDescription = description
-                stateDescription = state
-            },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = GohoTheme.type.screenTitle,
-            color = colors.textPrimary,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Box(
-            Modifier.padding(start = GohoSpacing.sectionChevronGap)
-                .size(GohoSpacing.sectionChevronSlot),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(
-                Modifier.size(GohoSpacing.sectionChevron).graphicsLayer { rotationZ = rotation }
-            ) {
-                val stroke = GohoSpacing.iconStroke.toPx()
-                drawLine(
-                    colors.textSecondary,
-                    Offset(size.width * 0.2f, size.height * 0.35f),
-                    Offset(size.width * 0.5f, size.height * 0.65f),
-                    stroke,
-                    StrokeCap.Round,
-                )
-                drawLine(
-                    colors.textSecondary,
-                    Offset(size.width * 0.5f, size.height * 0.65f),
-                    Offset(size.width * 0.8f, size.height * 0.35f),
-                    stroke,
-                    StrokeCap.Round,
-                )
+fun SectionTitle(title: String, modifier: Modifier = Modifier, count: Int? = null) {
+    val c = GohoTheme.colors
+    val locale = LocalConfiguration.current.locales[0]
+    val formattedCount =
+        remember(count, locale) { count?.let(NumberFormat.getIntegerInstance(locale)::format) }
+    val headingText =
+        remember(title, formattedCount, c.textSecondary) {
+            buildAnnotatedString {
+                append(title)
+                if (formattedCount != null) {
+                    append(' ')
+                    withStyle(SpanStyle(color = c.textSecondary)) { append(formattedCount) }
+                }
             }
         }
+    Box(
+        modifier.heightIn(min = GohoSpacing.headerHeight),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            headingText,
+            style = GohoTheme.type.screenTitle,
+            color = c.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
     }
 }

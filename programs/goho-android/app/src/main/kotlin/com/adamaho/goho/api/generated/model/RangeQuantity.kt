@@ -29,13 +29,17 @@ import com.adamaho.goho.api.generated.model.RangeQuantityKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * An amount from min up to max.
  *
- * @param kind 
- * @param min 
- * @param max 
+ * @param kind
+ * @param min
+ * @param max
  */
 @Serializable
 

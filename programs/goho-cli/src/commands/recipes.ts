@@ -8,6 +8,7 @@ import { DeleteResult } from "#src/response.ts";
 
 import { createCommand } from "./recipe-create.ts";
 import { imageCommand } from "./recipe-image.ts";
+import { searchCommand } from "./recipe-search.ts";
 import { uploadsCommand } from "./recipe-uploads.ts";
 
 const listCommand = Command.make("list").pipe(
@@ -15,7 +16,7 @@ const listCommand = Command.make("list").pipe(
   Command.withHandler(() =>
     Effect.gen(function* () {
       const client = yield* GohoServer.Service;
-      const response = yield* client.recipes.list();
+      const response = yield* client.recipes.list({ query: {} });
       yield* Console.log(JSON.stringify(response.data, null, 2));
     }),
   ),
@@ -28,7 +29,7 @@ const viewCommand = Command.make("view", {
     Argument.withDescription("Positive integer ID of the persisted recipe to view."),
   ),
 }).pipe(
-  Command.withDescription("View one persisted recipe with its ingredients and steps."),
+  Command.withDescription("View one persisted recipe with its ingredients and step sections."),
   Command.withHandler(({ recipeId }) =>
     Effect.gen(function* () {
       const client = yield* GohoServer.Service;
@@ -40,10 +41,7 @@ const viewCommand = Command.make("view", {
           detail: "The server sent a PDF instead of the recipe's JSON. Check the server version.",
         });
       }
-      // Sections' steps print as one flat list, in order and without titles.
-      const { sections, yield: makes, ...recipe } = response.data;
-      const view = { ...recipe, steps: sections.flatMap((section) => section.steps), yield: makes };
-      yield* Console.log(JSON.stringify(view, null, 2));
+      yield* Console.log(JSON.stringify(response.data, null, 2));
     }),
   ),
   Command.provide(GohoServer.layer),
@@ -72,7 +70,7 @@ const deleteCommand = Command.make("delete", {
 );
 
 /**
- * Command group for recipe retrieval, photo downloads, direct creation, deletion, and imports
+ * Command group for recipe retrieval, title search, photo downloads, direct creation, deletion, and imports
  * from web pages.
  *
  * @category commands
@@ -82,6 +80,7 @@ export const recipesCommand = Command.make("recipes").pipe(
   Command.withDescription("Manage recipes"),
   Command.withSubcommands([
     listCommand,
+    searchCommand,
     viewCommand,
     imageCommand,
     createCommand,

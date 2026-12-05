@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Receipt_upload_not_found
  */
 @Serializable

@@ -1,17 +1,36 @@
 # Mockups
 
+## Recipe Index (native implementation)
+
+December 2026, approved from the revised “Recipe Index” mockup (no title wrapping): Recipes is one single-column flat list directly on the page background, built from the same `FlatList`, `FlatListRow` and `FlatListDivider` as Books, with the saved-recipe count beside the title, failed imports first with no heading, reading rows with a neutral shimmering square, then saved recipes A–Z with a 58dp rounded square photo on the left and a one-line ellipsized title on the right, the total time below only when known ([screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details)). It supersedes the gallery captures below and the All / Needs attention tabs and card rows in `recipes-list-light.png` and `recipes-reading-light.png`.
+
+- [Light](recipe-list-native/light.png) and [dark](recipe-list-native/dark.png): native Pixel 9 emulator captures with a failed import, a reading row, and seven sample recipes. The single-line names are centered beside the photos when no total time is available.
+
+## Recipe gallery (native implementation, historical)
+
+Superseded by the [Recipe Index](#recipe-index-native-implementation) the same month. December 2026: Recipes was briefly one two-column gallery directly on the page background, with the saved-recipe count beside the title, compact failed-import rows first, reading tiles leading the gallery, then saved recipes A–Z.
+
+- [Light](recipe-gallery-native/light.png) and [dark](recipe-gallery-native/dark.png) (historical): native Pixel 9 emulator captures with seven sample recipes, one failed import above the gallery and one reading tile beside the first saved recipe.
+
+## Flat Books list (native implementation)
+
+Goho Dev on a Pixel 9 API 36 emulator, 720×1600px at 280dpi, using ten disposable sample books. Earlier captures on this page show the previous Books card and filter tabs.
+
+- [Light](flat-books-native/light.png) and [dark](flat-books-native/dark.png): the saved-book count sits beside the title; rounded portrait and landscape covers, a generated cover and a wrapped long title appear in the same list.
+- [After pulling to refresh](flat-books-native/scans.png): one failed scan and one processing scan appear before the ten saved books. The heading still reads “Books 10”.
+
 ## Recipes (November 8, 2026, approved design)
 
 Design renders from the Goho art-boards canvas (“Recipes”) at 296dp width and 2×, light unless named dark. They are design references, not native captures (Recipes, including Add recipe and deletion, is now built natively); recipes, sites and times are sample data, and the food photo is a placeholder (the board's review photo isn't committed). The [section 12 spec](../../references/screens.md#12-recipes-list-add-from-a-link-details) wins where they differ.
 
-- `recipes-list-light.png`: Recipes All, rows with photo placeholders, title and “time · site”, A–Z.
+- `recipes-list-light.png` (historical, superseded by the [Recipe Index](#recipe-index-native-implementation)): Recipes All, rows with photo placeholders, title and “time · site”, A–Z.
 - `recipes-add-menu-light.png`: the shared Add menu with Add recipe above Scan book and Scan receipt.
 - `recipes-add-link-sheet-light.png`: the paste-a-link sheet.
-- `recipes-reading-light.png`: a link reading inline at the top of All, a failed “No recipe found” row, and the plain-text Needs attention count.
+- `recipes-reading-light.png` (historical, superseded by the [Recipe Index](#recipe-index-native-implementation)): a link reading inline at the top of All, a failed “No recipe found” row, and the plain-text Needs attention count.
 - `recipe-details-light.png`, `recipe-details-dark.png`: details with the photo hero, sheet, stat row, Ingredients, Steps with inline ingredient marks (historical mono pill marks; since November 16, 2026 marks are SemiBold `textPrimary` text with no fill), and Details.
 - `recipe-details-no-photo-light.png`: the no-photo hero, with only the stats the page gives.
 
-Recipes is now implemented natively: the list and details, Add recipe with its link sheet and optimistic “Reading recipe…” row, Delete recipe and Delete import, Copy recipe (November 15, 2026) and Share recipe (November 17, 2026; no render or capture shows either, so the renders' Recipe options menus are historical), and Add recipe photo (November 12, 2026), whose round plus replaces the utensils mark in `recipe-details-no-photo-light.png`, which is kept unchanged as a historical reference. **Native captures are pending**, since no device or emulator was used for these builds, so these renders are not evidence of the native look. The add-link sheet render also differs from the native sheet: the native field shows a reason below it when a link can't be sent, which the render doesn't show. The renders' “No recipe found” tag is superseded by the two-word failure labels in [screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details) (“No recipe” for a page without one), and their tinted list placeholders by the neutral utensils.
+Recipes is now implemented natively: the Recipe Index list (December 2026) and details, Add recipe with its link sheet and optimistic “Reading recipe…” row, Delete recipe and Delete import, Copy recipe (November 15, 2026) and Share recipe (November 17, 2026; no render or capture shows either, so the renders' Recipe options menus are historical), and Add recipe photo (November 12, 2026), whose round plus replaces the utensils mark in `recipe-details-no-photo-light.png`, which is kept unchanged as a historical reference. Apart from the [Recipe Index captures](#recipe-index-native-implementation), **native captures are pending** for details, Add recipe and the options sheets, so these renders are not evidence of the native look. The add-link sheet render also differs from the native sheet: the native field shows a reason below it when a link can't be sent, which the render doesn't show. The renders' “No recipe found” tag is superseded by the two-word failure labels in [screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details) (“No recipe” for a page without one), and their tinted list placeholders by the neutral utensils; the list itself is now the Recipe Index.
 
 Updated renders are pending for the [accepted November 11, 2026 clarifications](../../references/screens.md#12-recipes-list-add-from-a-link-details); these renders are kept unchanged and the spec wins. Where they differ: the stat row shows Total only, ingredient names keep their full wording with no tertiary prep note (“2 cloves garlic, minced”), amounts in words read “salt (to taste)”, and empty Recipes is text-only.
 
@@ -103,7 +122,7 @@ October 24, 2026: unedited captures from the built Goho Dev APK on the Pixel 9 A
 
 The October 24 manual checks covered generated and photo covers, both themes, photo viewing, cancellation, failure and successful retry. In that historical behavior, while deletion was pending, Back, Close, frost taps, swipe-down, Cancel and repeated Delete taps could not dismiss or duplicate the action. Success removed only the selected book and its linked scan and cover; deleting the last book showed Bram. Captured motion frames confirmed that the cover fades in place without a return flight, and Add returns after the footer leaves. Android build, lint and Kotlin formatting passed; an independent Claude Opus 5.5 source review approved the implementation. No automated Android tests or harnesses were added or run.
 
-Native source mirrors: `BookOverlay.kt`, `BookOverlayFooter.kt`, `BookOverview.kt`, `SectionScreen.kt`, `ActionButton.kt`, `TrashIcon.kt` and `Spacing.kt` in `assets/compose/`. The [overlay spec](../../references/screens.md#9-book-overlay-lifted-book) remains the behavior reference.
+Native source mirrors: `BookOverlay.kt`, `BookOverlayFooter.kt`, `BookOverview.kt`, `SectionScreen.kt`, `ActionButton.kt` and `Spacing.kt` in `assets/compose/`. The [overlay spec](../../references/screens.md#9-book-overlay-lifted-book) remains the behavior reference.
 
 ## Optimistic deletion (native implementation)
 
@@ -121,7 +140,7 @@ The feedback in these captures is historical: on October 31, 2026 the icon-led `
 
 ## Section navigation and add button (October 22, 2026, approved design)
 
-Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kDQ-hD3nW1luifS23GXKKEJ/view), `goho-design-2026-10-22.zip`. Design renders from the Goho brand canvas (“Goho navigation and add button”) at 360dp width and 2× (720×1480px), light and dark. They are approved design references, not emulator captures. The [section 7 spec](../../references/screens.md#7-section-navigation-and-add-button) wins where they differ. List rows are sample data; book rows follow the receipt row patterns and covers are illustrative. The generic Grey category tags in these navigation renders do not replace the server-provided category icons and colours. The title menu, switching sections from it, the Books list with the lifted-book overlay and book scanning are implemented; title swiping remains planned. Native title-menu, Add and Books captures below show the implemented controls; older captures with Scan are historical for that control.
+Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kDQ-hD3nW1luifS23GXKKEJ/view), `goho-design-2026-10-22.zip`. Design renders from the Goho brand canvas (“Goho navigation and add button”) at 360dp width and 2× (720×1480px), light and dark. They are approved design references, not emulator captures. The [section 7 spec](../../references/screens.md#7-section-navigation-and-add-button) wins where they differ. List rows are sample data; book rows follow the receipt row patterns and covers are illustrative. The generic Grey category tags in these navigation renders do not replace the server-provided category icons and colours. The Books list with the lifted-book overlay and book scanning are implemented. Since November 28, 2026 the floating navigation pill (`SectionNavBar`) replaces the title menu and planned title swipe, so the title chevron, menu and swipe renders are historical; see [Home and floating navigation](#home-and-floating-navigation-native-implementation) for the current pill. Older captures with Scan are historical for that control.
 
 - `nav-title-light.png`, `nav-title-dark.png`: Receipts with the `SectionTitle` chevron and the round Add button.
 - `nav-menu-receipts-light.png`, `nav-menu-receipts-dark.png`, `nav-menu-books-light.png`, `nav-menu-books-dark.png`: the section menu open from each section, current section tinted, with counts.
@@ -129,9 +148,9 @@ Source: [October 22 design handoff](https://drive.google.com/file/d/1qV_D8jy56kD
 - `nav-add-closed-light.png`, `nav-add-closed-dark.png`: Books with the Add button at rest.
 - `nav-add-menu-books-light.png`, `nav-add-menu-books-dark.png`, `nav-add-menu-receipts-light.png`, `nav-add-menu-receipts-dark.png`: the Add menu open (Scan book, Scan receipt) with the close mark and scrim.
 
-## Title menu (native implementation)
+## Title menu (native implementation, historical)
 
-Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing receipts from the local development server. Standard images are 1080×2424px at 420dpi. These show only the title menu as first implemented, when Books only dismissed with no count; the [Books list captures](#books-list-native-implementation) show the current switching and Books count. The title swipe remains future work.
+Superseded November 28, 2026 by the floating navigation pill. Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing receipts from the local development server. Standard images are 1080×2424px at 420dpi. These show only the title menu as first implemented, when Books only dismissed with no count; the [Books list captures](#books-list-native-implementation) show the later menu with the Books count, also historical.
 
 - `section-title-native-light.png`: the title trigger with its chevron and unchanged filters/content.
 - `section-menu-native-light.png`, `section-menu-native-dark.png`: anchored sheet surface, selected tint, receipt count, icon rows and light scrim above the list and Add.
@@ -139,7 +158,7 @@ Unedited Goho Dev captures from the Pixel 9 API 36 emulator using existing recei
 
 Manual checks cover row, title, outside and Back dismissal; keyboard focus on Receipts and return to the title; large text and reduced motion; and preserving the current filter. The selected row retains an accessibility click action so it can dismiss like Books. The menu hides the underlying receipt/Add semantics and blocks their gestures while open. Build, lint and Kotlin formatting accompany these checks; no automated Android tests or harnesses were added or run.
 
-Canonical source snapshots: `SectionTitle.kt`, `SectionMenu.kt`, `SectionScreen.kt`, `Spacing.kt`, `Shape.kt` and `Motion.kt` in `assets/compose/`. `SectionNavigation.kt` is a future title-swipe sketch, not the implementation.
+The title-menu source snapshots were removed with the menu; `SectionTitle.kt`, `SectionNavBar.kt` and `SectionScreen.kt` in `assets/compose/` mirror the current navigation.
 
 ## Books empty state (native implementation)
 
@@ -187,16 +206,20 @@ Historical captures of the original display-only Books list (before generated co
 
 Canonical source snapshots: `SectionScreen.kt`, `FilterPager.kt`, `ReceiptOverview.kt`, `BookOverview.kt`, `BookRow.kt`, `GeneratedBookCover.kt`, `UploadTags.kt`, `CategoryIcon.kt`, `PullToRefresh.kt` and `Spacing.kt` in `assets/compose/`.
 
-## Add button and menu (native implementation)
+## Home and floating navigation (native implementation)
 
-Unedited Goho Dev captures from the Pixel 9 API 36 emulator, using the local development server with existing receipts. The standard closed/light/dark captures include the refined 22dp icon. Normal captures are 1080×2424px at 420dpi; the large-text capture is 840×1680px (320×640dp) at 2× font scale.
+`home-navigation-native.png`: three unedited Goho Dev emulator captures side by side, November 28, 2026, with no family records: Home in dark and light with the plain “Home” heading, the “coming soon” placeholder and the floating navigation row (glass pill with Home, Receipts, Books and Recipes, Home selected, then the glass Add), and the Add menu open over Home in dark (Add recipe, Scan book, Scan receipt, with the close mark). Specs: [screens.md section 7](../../references/screens.md#7-section-navigation-and-add-button) and [section 13](../../references/screens.md#13-home).
+
+## Add button and menu (native implementation, historical button)
+
+Updated November 28, 2026: the button in these captures (60dp purple glossy, 24dp from the end and 28dp above the bottom safe area) is historical. The current Add button is 64dp frosted glass at the end of the navigation row, 16dp from the end and 12dp above the bottom safe area ([screens.md section 7](../../references/screens.md#7-section-navigation-and-add-button)). The scrim and the menu's right-aligned action pills remain the reference; these captures show only Scan book and Scan receipt, while the current menu adds Add recipe above them (see [Home and floating navigation](#home-and-floating-navigation-native-implementation)). Motion is specified in screens.md section 7, not shown by these static images. Unedited Goho Dev captures from the Pixel 9 API 36 emulator, using the local development server with existing receipts. The standard closed/light/dark captures include the refined 22dp icon. Normal captures are 1080×2424px at 420dpi; the large-text capture is 840×1680px (320×640dp) at 2× font scale.
 
 - `add-button-native-light.png`: the persistent 60dp glossy Add button with its refined 22dp plus, 24dp from the end and 28dp above the bottom safe area.
-- `add-menu-native-light.png`, `add-menu-native-dark.png`: the scrim, sheet-surface action pills and close icon. Scan book appears above Scan receipt. These Add captures predate the title menu; use the current title captures above for the header.
+- `add-menu-native-light.png`, `add-menu-native-dark.png`: the scrim, sheet-surface action pills and close icon. Scan book appears above Scan receipt. These Add captures predate the title menu and the navigation pill; see screens.md section 7 for the current header and bottom row.
 - `add-menu-native-large-dark.png`: earlier layout verification (before the 22dp icon refinement); both action names and icons remain visible at 2× text, while Add stays fixed at the bottom.
 - `add-button-native-loading-light.png`: earlier layout verification (before the 22dp icon refinement); the existing loading preview shows the same skeleton components and exactly the same Add bounds as the populated list.
 
-Add stays visibly pressed while the menu is open, with the shared 97% scale, 1dp lowering, darker fill and faded shadow. Purple glossy buttons use a violet lower shade (`#30266F` at 28%) in the face and inset reflection.
+At capture time, Add stayed visibly pressed while the menu was open, with the shared 97% scale, 1dp lowering, darker fill and faded shadow, and its purple glossy face used a violet lower shade (`#30266F` at 28%). The current glass Add keeps only the 97% scale and 1dp lowering.
 
 The screen overlay fades linearly over 240ms in and 180ms out, independent of the item animation; reduced motion snaps it. These static captures show its final opacity.
 
@@ -204,7 +227,7 @@ The menu now springs from 0.92 scale and rises 8dp with 45ms between entries, ne
 
 Scan receipt calls the existing document scanner. At the time of these captures, Scan book deliberately only closed the menu; it now opens the scanner and book upload (see [screens.md section 4](../../references/screens.md#4-scan-preview)). Manual checks covered menu dismissal, the book no-op, scanner handoff, both themes, large text, reduced motion and loading placement. The emulator’s Google scanner returned a Play services error after handoff, so a complete capture/upload was not verified. Build, lint, Kotlin formatting and repository checks passed; no automated Android tests or harnesses were added or run.
 
-Native source references: `assets/compose/AddButton.kt`, `AddMenu.kt`, `ReceiptOverview.kt`, `Spacing.kt` and `Motion.kt`. Menu icon vectors are in `assets/icons/navigation/`.
+Native source references: `assets/compose/AddButton.kt`, `AddMenu.kt`, `ReceiptOverview.kt`, `Spacing.kt` and `Motion.kt`. Menu icons come from `packages/icons`.
 
 ## Item category tags (October 21, 2026, approved design)
 
@@ -264,7 +287,7 @@ These unedited native Goho Dev screenshots come from the Pixel 9 API 36 emulator
 - `receipt-tags-large-text-dark.png`, `receipt-tags-long-large-text-dark.png`: 320×640dp, 2× font scale, animations disabled (840×1680px). Labels wrap, icons remain present and rows scroll. The amount and tag stay right-aligned in the stacked layout. Processing-tag pixels were unchanged across two captures with animations disabled.
 - `receipt-tags-loading-light.png`: Existing list rows and their tag elements under the shared skeleton scope, with real server reads temporarily delayed. Scan remains at the fixed bottom/end inset.
 
-These captures use the labelled `Tag`: a display-only primitive requiring a Painter, label and one of nine `TagColor` values. The current API also provides an icon-only overload with a required content description. Category and receipt-upload wrappers supply their existing labels and icon/colour mappings. See `references/components.md`, `references/tokens.md`, the mirrored Compose sources and `assets/icons/tags/README.md` for the API, measurements, palette and Lucide attribution. Scan preview's existing upload status copy also uses the component; that capture/upload interaction was not exercised in this screenshot session.
+These captures use the labelled `Tag`: a display-only primitive requiring a Painter, label and one of nine `TagColor` values. The current API also provides an icon-only overload with a required content description. Category and receipt-upload wrappers supply their existing labels and icon/colour mappings. See `references/components.md`, `references/tokens.md`, the mirrored Compose sources and `assets/icons/tags/README.md` for the API, measurements, palette and icon mapping. These captures predate the November 28, 2026 move to Central Icons. Scan preview's existing upload status copy also uses the component; that capture/upload interaction was not exercised in this screenshot session.
 
 Manual checks covered both palettes, all category colours, long/unknown and blank categories, tag-area navigation, failed-row options, narrow/large-text layout, static reduced-motion tags and initial skeleton loading. Android build, lint and Kotlin formatting passed. Older captures remain references for their named interactions or artwork; this section is the current upload-tag reference, and its category tags are historical.
 
@@ -367,7 +390,7 @@ The remaining files were rendered from the older design canvas, usually at 824×
 
 Written specs win over any older image. Preserve proportional figures, compact fixed filters, the shared inset row press fill with its 0.98 hold scale (older list-hold images show scale only), no bottom gradient, no separate photo expand button, no item count, and no confirmation heading. Keep the sheet header mounted and reveal confirmation content together without stagger or bounce. The ready scan preview has no status line.
 
-## Section menu closing frames (October 22, 2026)
+## Section menu closing frames (October 22, 2026, historical)
 
 - `section-menu-close-native-light.png`: selected frames from a normal-speed native recording, cropped to the header and top rows. The outgoing Books title, selected menu row and page remain stable until the popup finishes closing; Receipts appears afterward.
 - `section-menu-close-native-dark.png`: the same close in dark mode, captured with Android animator duration temporarily set to 4× to inspect the fade. The menu face, rows and shadow fade together. Normal animation speed was restored after capture.

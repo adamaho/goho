@@ -122,7 +122,7 @@ fun AddMenu(
                     indication = null,
                     onClick = onDismiss,
                 )
-                .clearAndSetSemantics {}
+                .clearAndSetSemantics {},
         )
         val title = stringResource(R.string.add_menu_title)
         Column(
@@ -130,10 +130,10 @@ fun AddMenu(
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .padding(
                     start = GohoSpacing.screenMargin,
-                    end = GohoSpacing.fabMarginEnd,
+                    end = GohoSpacing.navBarMargin,
                     top = GohoSpacing.screenMargin,
                     bottom =
-                        GohoSpacing.fabBottom +
+                        GohoSpacing.navBarBottom +
                             GohoSpacing.addButton +
                             GohoSpacing.addMenuButtonGap - GohoSpacing.addMenuShadowPadding,
                 )
@@ -143,7 +143,7 @@ fun AddMenu(
                             paneTitle = title
                             isTraversalGroup = true
                         }
-                    else Modifier.clearAndSetSemantics {}
+                    else Modifier.clearAndSetSemantics {},
                 )
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = GohoSpacing.addMenuShadowPadding),
@@ -179,7 +179,7 @@ fun AddMenu(
                                 }
                                 .then(
                                     if (index == 0) Modifier.focusRequester(firstActionFocus)
-                                    else Modifier
+                                    else Modifier,
                                 ),
                     )
                 }

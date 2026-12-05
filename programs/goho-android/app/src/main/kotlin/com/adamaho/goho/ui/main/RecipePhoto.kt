@@ -7,7 +7,10 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.scale
+import com.adamaho.goho.theme.GohoSpacing
 import java.io.IOException
 import java.nio.ByteBuffer
 import kotlinx.coroutines.CancellationException
@@ -62,42 +65,67 @@ internal suspend fun ContentResolver.recipePhotoType(uri: Uri): String? =
 
 /**
  * Decodes [source] upright by its EXIF orientation, mirrored ones included, as a software bitmap
- * sampled by [sampleSize] from the stored size. Recipe photos are stored as sent, so every recipe
- * decode goes through here to look the same as the picked photo did. Null when it can't be read.
+ * sized by [resize] from the stored size. Recipe photos are stored as sent, so every recipe decode
+ * goes through here to look the same as the picked photo did. Null when it can't be read.
  */
-private fun decodeUpright(source: ImageDecoder.Source, sampleSize: (Int, Int) -> Int): Bitmap? =
+private fun decodeUpright(
+    source: ImageDecoder.Source,
+    resize: ImageDecoder.(width: Int, height: Int) -> Unit,
+): Bitmap? =
     try {
         ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            decoder.setTargetSampleSize(sampleSize(info.size.width, info.size.height))
+            decoder.resize(info.size.width, info.size.height)
         }
     } catch (error: Exception) {
         null
     }
 
+/** Samples a details photo within [photoSampleSize]'s 4096px and 8MP. */
+private fun ImageDecoder.photoSize(width: Int, height: Int) =
+    setTargetSampleSize(photoSampleSize(width, height))
+
 /** A picked photo for the details hero, within [photoSampleSize]'s 4096px and 8MP. */
 internal suspend fun ContentResolver.decodeRecipePhoto(uri: Uri): Bitmap? =
     withContext(Dispatchers.IO) {
-        decodeUpright(ImageDecoder.createSource(this@decodeRecipePhoto, uri), ::photoSampleSize)
+        decodeUpright(
+            ImageDecoder.createSource(this@decodeRecipePhoto, uri),
+            ImageDecoder::photoSize,
+        )
     }
 
 /** A fetched recipe photo for the details hero, bounded as [decodeRecipePhoto]. */
 internal suspend fun decodeRecipePhoto(bytes: ByteArray): ImageBitmap? =
     withContext(Dispatchers.Default) {
-        decodeUpright(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), ::photoSampleSize)
+        decodeUpright(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), ImageDecoder::photoSize)
             ?.asImageBitmap()
     }
 
-/** A fetched recipe photo for its row, sampled as [ThumbnailCache] samples other thumbnails. */
-internal fun decodeRecipeThumbnail(bytes: ByteArray): Bitmap? =
-    decodeUpright(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), ::thumbnailSampleSize)
+/**
+ * The square a recipe photo is decoded to cover: twice a flat Recipes row's photo, so the details
+ * hero preview isn't too soft until the full photo loads.
+ */
+internal val recipePhotoBox = DpSize(GohoSpacing.recipeRowPhoto * 2, GohoSpacing.recipeRowPhoto * 2)
 
-/** A list-sized copy of a decoded photo, sampled as [ThumbnailCache] samples fetched ones. */
-internal suspend fun recipeThumbnail(photo: Bitmap): Bitmap =
+/**
+ * A recipe photo's decoded size: it covers the square [target] without enlarging, as rows crop to
+ * fill, so photos up to 2:1 stay sharp; wider panoramas are capped at twice the square's side.
+ */
+private fun recipeThumbnailSize(width: Int, height: Int, target: IntSize): IntSize =
+    thumbnailSize(width, height, target, maxEdge = 2 * maxOf(target.width, target.height))
+
+/** A fetched recipe photo for its row at [recipeThumbnailSize]. */
+internal fun decodeRecipeThumbnail(bytes: ByteArray, target: IntSize): Bitmap? =
+    decodeUpright(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { width, height ->
+        val size = recipeThumbnailSize(width, height, target)
+        setTargetSize(size.width, size.height)
+    }
+
+/** A row-sized copy of a decoded photo, the same size [decodeRecipeThumbnail] decodes. */
+internal suspend fun recipeThumbnail(photo: Bitmap, target: IntSize): Bitmap =
     withContext(Dispatchers.Default) {
-        val sample = thumbnailSampleSize(photo.width, photo.height)
-        if (sample == 1) photo
-        else photo.scale(maxOf(1, photo.width / sample), maxOf(1, photo.height / sample))
+        val size = recipeThumbnailSize(photo.width, photo.height, target)
+        photo.scale(size.width, size.height)
     }
 
 /**

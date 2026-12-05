@@ -138,6 +138,17 @@ layer(McpFixture.layer(routes), McpFixture.moduleOptions)("MCP protocol", (it) =
         expect(record?.outputSchema).toBeDefined();
         expect(image?.inputSchema).toEqual(record?.inputSchema);
       }
+      // Recipe search takes the same optional text as book search.
+      const listRecipes = discovered.tools.find((tool) => tool.name === "list_recipes");
+      expect(listRecipes?.inputSchema).toEqual(
+        discovered.tools.find((tool) => tool.name === "list_books")?.inputSchema,
+      );
+      expect(listRecipes?.inputSchema).toMatchObject({
+        type: "object",
+        properties: { search: { type: "string" } },
+      });
+      expect(listRecipes?.inputSchema).not.toHaveProperty("required");
+      expect(listRecipes?.outputSchema).toBeDefined();
       // Creating an upload leads the API to fetch a page outside Goho.
       expect(annotationsOf("create_recipe_upload")).toEqual({
         readOnlyHint: false,

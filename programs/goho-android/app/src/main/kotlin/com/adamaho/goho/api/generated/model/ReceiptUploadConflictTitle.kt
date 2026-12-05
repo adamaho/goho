@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: Receipt_upload_cannot_be_deleted
  */
 @Serializable

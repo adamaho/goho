@@ -590,10 +590,19 @@ export const api = HttpApi.make("goho-server")
       )
       .add(
         HttpApiEndpoint.get("list", "/recipes", {
+          query: {
+            search: Schema.optionalKey(
+              Schema.String.annotate({
+                description:
+                  "Text to find in a title, ignoring case and extra spaces. Punctuation matches literally; blank lists every recipe.",
+                examples: ["pancakes"],
+              }),
+            ),
+          },
           success: DataResponse(
             Schema.Array(RecipeSummary).annotate({
               description:
-                "Recipe headlines by title A to Z, ignoring case, then newest first; empty when none exist.",
+                "Matching recipe headlines by title A to Z, ignoring case, then newest first; empty when none match.",
             }),
           ),
           error: [
@@ -605,7 +614,7 @@ export const api = HttpApi.make("goho-server")
           .annotate(OpenApi.Summary, "List recipes")
           .annotate(
             OpenApi.Description,
-            "Pulls every saved recipe's headline details by title, without ingredients, steps or yield. Get a recipe for the full play.",
+            "Pulls every saved recipe's headline details by title, without ingredients, steps or yield. Add `search` to find title matches. Get a recipe for the full play.",
           ),
       )
       .add(

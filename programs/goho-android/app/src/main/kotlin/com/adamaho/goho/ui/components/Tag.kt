@@ -55,7 +55,7 @@ fun Tag(
                                 shimmerBrush(
                                     palette.content,
                                     lerp(palette.content, palette.container, 0.04f),
-                                )
+                                ),
                         )
                     else GohoTheme.type.label,
                 color = if (shimmer) Color.Unspecified else palette.content,

@@ -119,7 +119,7 @@ private fun CategoryBreakdownRow(
                     Modifier.fillMaxWidth()
                         .height(GohoSpacing.breakdownBarHeight)
                         .skeleton(block = true)
-                        .background(c.divider, GohoShapes.pill)
+                        .background(c.divider, GohoShapes.pill),
                 ) {
                     val share = summary?.share?.toFloat() ?: 0f
                     Box(
@@ -128,7 +128,7 @@ private fun CategoryBreakdownRow(
                             .background(
                                 category.tagColor.palette(c.isDark).content,
                                 GohoShapes.pill,
-                            )
+                            ),
                     )
                 }
             }

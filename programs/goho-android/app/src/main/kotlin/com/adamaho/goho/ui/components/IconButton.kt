@@ -24,12 +24,11 @@ fun IconButton(
     color: ButtonColor = ButtonColor.Grey,
     enabled: Boolean = true,
     opacity: () -> Float = { 1f },
-    pressed: Boolean = false,
     icon: @Composable () -> Unit,
 ) {
     val colors = GohoTheme.colors
     val interaction = remember { MutableInteractionSource() }
-    val progress by pressProgress(interaction, pressed = pressed && enabled)
+    val progress by pressProgress(interaction)
     val p = if (enabled) progress.coerceIn(0f, 1f) else 0f
     // Keep the touch target and TalkBack node present while photo controls fade visually.
     Box(
@@ -43,7 +42,7 @@ fun IconButton(
                 onClickLabel = contentDescription,
                 onClick = onClick,
             )
-            .semantics { this.contentDescription = contentDescription }
+            .semantics { this.contentDescription = contentDescription },
     ) {
         Box(
             Modifier.fillMaxSize()
@@ -54,7 +53,7 @@ fun IconButton(
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides colors.buttonPalette(color).content
+                LocalContentColor provides colors.buttonPalette(color).content,
             ) {
                 icon()
             }

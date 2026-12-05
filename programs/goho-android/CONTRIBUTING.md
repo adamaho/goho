@@ -8,7 +8,7 @@ one running on port 3000.
 ## Prerequisites
 
 - Install [Android Studio](https://developer.android.com/studio) and use its SDK
-  Manager to install Android SDK Platform 37 and the Android SDK Build-Tools.
+  Manager to install Android SDK Platform 37.1 and the Android SDK Build-Tools.
 - Install a JDK 17 or newer to run Gradle. The project requests a Java 17
   toolchain, and the checked-in Gradle wrapper supplies Gradle itself.
 - Create an [Android Virtual Device](https://developer.android.com/studio/run/managing-avds)
@@ -69,6 +69,29 @@ Both debug variants support installation over an already paired wireless ADB
 connection. Development uses `adb reverse tcp:3000 tcp:3000` for the local
 server; run it again after reconnecting. The loopback HTTP exception applies
 only to `developmentDebug`; production uses HTTPS.
+
+For everyday use, build the faster production release variant instead:
+
+```bash
+./gradlew :app:assembleProductionRelease -PgohoProductionServerUrl=https://your-server
+adb install -r app/build/outputs/apk/production/release/app-production-release.apk
+```
+
+Release builds aren't debuggable. R8 removes unused code and resources and
+optimizes what's left, but doesn't rename anything, so logcat crash traces stay
+readable. Libraries bring their own R8 rules; `app/proguard-rules.pro` holds only
+the few the app needs, each with its reason. A Retrofit call whose response body
+the app never reads loses its model class, so add that model there. R8 reports
+what it kept, removed and was configured with in
+`app/build/outputs/mapping/<variant>/`: `seeds.txt`, `usage.txt` and
+`configuration.txt`, plus `missing_rules.txt` when classes are missing.
+
+Release builds are signed with your
+local debug key (`~/.android/debug.keystore`), so the release APK installs over
+a production debug build from the same machine as an update and keeps its data.
+The manifest marks the app profileable from the shell, so frame and trace tools
+still work. A development release build blocks HTTP, so pass an HTTPS
+`gohoServerUrl` to use it.
 
 ## Launcher artwork
 

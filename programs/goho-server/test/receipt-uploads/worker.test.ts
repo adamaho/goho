@@ -327,7 +327,9 @@ it.effect("keeps recovering abandoned uploads after a failed pass while the queu
     );
 
     yield* Queue.take(passes);
-    yield* TestClock.adjust("30 seconds");
+    yield* TestClock.adjust("23 hours");
+    expect(yield* Queue.size(passes)).toBe(0);
+    yield* TestClock.adjust("1 hour");
     yield* Queue.take(passes);
   }),
 );

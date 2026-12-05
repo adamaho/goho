@@ -33,6 +33,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
@@ -97,7 +99,7 @@ internal class BookOverlayState(val shared: SharedTransitionScope) {
 
     /**
      * The book deleted from the overlay: the overlay fades out without the cover flying home, and
-     * its row keeps the empty cover slot while it folds away.
+     * its row keeps the empty cover slot while it fades out.
      */
     var deletedId by mutableStateOf<String?>(null)
         private set
@@ -240,7 +242,7 @@ internal fun BookOverlayHost(
                         reduced -> GohoMotion.BOOK_OVERLAY_REDUCED_MILLIS
                         state.open -> GohoMotion.BOOK_OVERLAY_FROST_MILLIS
                         else -> GohoMotion.BOOK_OVERLAY_CLOSE_MILLIS
-                    }
+                    },
                 ),
                 label = "Book overlay blur",
             )
@@ -253,11 +255,11 @@ internal fun BookOverlayHost(
                     Modifier.fillMaxSize()
                         .then(
                             if (blur > 0f) Modifier.blur(GohoSpacing.bookOverlayBlur * blur)
-                            else Modifier
+                            else Modifier,
                         )
                         .focusProperties { onEnter = { if (state.open) cancelFocusChange() } }
                         .focusGroup()
-                        .then(if (state.open) Modifier.clearAndSetSemantics {} else Modifier)
+                        .then(if (state.open) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     content(state::open) { actionAlpha }
                 }
@@ -329,7 +331,7 @@ internal fun LiftableBookCover(
                         boundsTransform = state.coverBounds,
                         resizeMode = coverResize(photo),
                     )
-                else Modifier
+                else Modifier,
             )
         }
     }
@@ -457,7 +459,7 @@ private fun BookOverlay(
                                     GohoMotion.BOOK_OVERLAY_DETAIL_MILLIS,
                                     delay,
                                     GohoMotion.emphasizedDecelerate,
-                                )
+                                ),
                             ) {
                                 -rise
                             },
@@ -470,7 +472,7 @@ private fun BookOverlay(
         Modifier.fillMaxSize().semantics {
             paneTitle = book.title
             isTraversalGroup = true
-        }
+        },
     ) {
         // Frost: the theme background over the blurred screen, or more opaque without blur.
         Box(
@@ -483,7 +485,7 @@ private fun BookOverlay(
                                 enter = fadeIn(tween(GohoMotion.BOOK_OVERLAY_FROST_MILLIS)),
                                 exit = fadeOut(tween(GohoMotion.BOOK_OVERLAY_CLOSE_MILLIS)),
                             )
-                    }
+                    },
                 )
                 .graphicsLayer {
                     alpha = 1f - GohoMotion.BOOK_OVERLAY_DRAG_FROST_FADE * dragFraction()
@@ -492,15 +494,15 @@ private fun BookOverlay(
                     c.background.copy(
                         alpha =
                             if (canBlur) GohoMotion.BOOK_OVERLAY_FROST_ALPHA
-                            else GohoMotion.BOOK_OVERLAY_FROST_FALLBACK_ALPHA
-                    )
-                )
+                            else GohoMotion.BOOK_OVERLAY_FROST_FALLBACK_ALPHA,
+                    ),
+                ),
         )
         Column(
             Modifier.fillMaxSize()
                 // Taps on the frost close; the cover, text and footer swallow theirs.
                 .pointerInput(state) { detectTapGestures { state.close() } }
-                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             // The cover starts 76dp below the top inset. When the cover and text are taller than
             // the space above the footer they scroll, while Close and the footer stay fixed.
@@ -537,7 +539,7 @@ private fun BookOverlay(
                             scaleY = scaleX
                         }
                         // A generated or still-loading cover isn't tappable and doesn't close.
-                        .pointerInput(Unit) { detectTapGestures {} }
+                        .pointerInput(Unit) { detectTapGestures {} },
                 ) {
                     if (image != null)
                         PhotoCover(image, full, !state.deleting, coverModifier) {
@@ -582,7 +584,11 @@ private fun BookOverlay(
                     )
                     .focusRequester(closeFocus),
         ) {
-            CloseIcon()
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = null,
+                modifier = Modifier.size(GohoSpacing.photoCloseIcon),
+            )
         }
     }
     full?.let { photo ->
@@ -627,12 +633,12 @@ private fun PhotoCover(
                             onClick = onOpen,
                         )
                         .semantics { contentDescription = description }
-                else Modifier.clearAndSetSemantics {}
+                else Modifier.clearAndSetSemantics {},
             )
             .bookCoverShadow(c, shape)
             .size(width, width / ratio)
             .clip(shape)
-            .border(GohoSpacing.hairline, c.outline, shape)
+            .border(GohoSpacing.hairline, c.outline, shape),
     ) {
         Crossfade(
             image,
@@ -699,7 +705,12 @@ private fun BookOverlayText(
                         enabled = addAuthorEnabled,
                         style = GohoTheme.type.rowTitle,
                         icon = {
-                            PlusIcon(Modifier.size(GohoSpacing.buttonIcon), c.onAccentContainer)
+                            Icon(
+                                painterResource(R.drawable.ic_plus),
+                                contentDescription = null,
+                                tint = c.onAccentContainer,
+                                modifier = Modifier.size(GohoSpacing.buttonIcon),
+                            )
                         },
                     )
                     // The dot sits as far from the level as Add author's padding puts it from

@@ -30,8 +30,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
- *
  * @param `data` Complete receipts, newest off the bench first; empty when none exist.
  */
 @Serializable

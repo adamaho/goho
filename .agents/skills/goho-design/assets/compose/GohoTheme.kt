@@ -65,6 +65,9 @@ data class GohoColors(
     val glassSheen: Color,
     val glassEdgeHighlight: Color,
     val glassInnerRing: Color,
+    val glass: Color, // frosted navigation tint over the blurred backdrop
+    val glassRing: Color,
+    val glassSelected: Color, // selected navigation tab
     val buttonEdgeHighlight: Color,
     val buttonSecondary: Color,
     val buttonSecondaryPressed: Color,
@@ -146,6 +149,9 @@ val GohoDarkColors =
         glassSheen = Color.White.copy(alpha = 0.01f),
         glassEdgeHighlight = Color(0xFF44434D),
         glassInnerRing = Color(0xFF0F0E16),
+        glass = Color(0xFF15141D).copy(alpha = 0.55f),
+        glassRing = Color.White.copy(alpha = 0.1f),
+        glassSelected = Color.White.copy(alpha = 0.12f),
         buttonEdgeHighlight = Color.White.copy(alpha = 0.62f),
         buttonSecondary = Color(0xFF1F1E27).copy(alpha = 0.94f),
         buttonSecondaryPressed = Color(0xFF191820).copy(alpha = 0.98f),
@@ -212,6 +218,9 @@ val GohoLightColors =
         glassSheen = Color.White.copy(alpha = 0.06f),
         glassEdgeHighlight = Color.White.copy(alpha = 0.85f),
         glassInnerRing = Color.White.copy(alpha = 0.65f),
+        glass = Color.White.copy(alpha = 0.6f),
+        glassRing = Color(0xFF26233A).copy(alpha = 0.06f),
+        glassSelected = Color(0xFF26233A).copy(alpha = 0.07f),
         buttonEdgeHighlight = Color.White.copy(alpha = 0.85f),
         buttonSecondary = Color(0xFFFAF8FD).copy(alpha = 0.96f),
         buttonSecondaryPressed = Color(0xFFF0ECF6).copy(alpha = 0.98f),
@@ -307,7 +316,6 @@ val GohoType = GohoTypography(
 // ---------- Shape ----------
 
 object GohoShapes {
-    val sectionMenu = RoundedCornerShape(20.dp)
     val statusCard = RoundedCornerShape(32.dp)
     val thumb = RoundedCornerShape(8.dp)
     val button = RoundedCornerShape(20.dp)
@@ -316,6 +324,7 @@ object GohoShapes {
     val sheet = RoundedCornerShape(28.dp)
     val tag = RoundedCornerShape(4.dp)
     val pill = RoundedCornerShape(percent = 50)
+    val navBar = RoundedCornerShape(percent = 50) // Section navigation pill and its highlight.
 }
 
 // ---------- Spacing ----------
@@ -396,7 +405,8 @@ object GohoSpacing {
     val detailRowHeight = 47.dp
     val sectionTop = 24.dp
     val sectionLabelBottom = 8.dp
-    val fabMarginEnd = 24.dp
+    val navBarMargin = 16.dp
+    val navBarBottom = 12.dp
     val fabBottom = 28.dp
     val hairline = 1.dp
     val headerHeight = 44.dp
@@ -418,7 +428,7 @@ object GohoSpacing {
     val skeletonTitleWidth = 144.dp
     val skeletonDateWidth = 196.dp
     val skeletonHeroWidth = 208.dp
-    val listBottom = 112.dp
+    val listBottom = 100.dp
     val fabHeight = 56.dp
     val fabStart = 18.dp
     val fabEnd = 22.dp

@@ -1,0 +1,34 @@
+{
+  "name": "@goho/icons",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Central Icons used by Goho and the generator for each app's icon resources.",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "scripts": {
+    "clean": "rimraf node_modules dist build .turbo coverage",
+    "lint": "oxlint .",
+    "tsc": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "icons:generate": "node scripts/icons.ts",
+    "icons:check": "node scripts/icons.ts --check"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@adamaho/nopeus-oxlint-config": "catalog:",
+    "@adamaho/nopeus-oxlint-plugin": "catalog:",
+    "@goho/tool-tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "rimraf": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

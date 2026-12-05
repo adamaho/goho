@@ -30,16 +30,20 @@ import com.adamaho.goho.api.generated.model.BookUploadStatus
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * A cover scan and how its processing is going.
  *
  * @param id The cover scan's version 4 UUID; use it to check on this upload.
  * @param fileName File name the scan arrived with.
- * @param contentType 
- * @param status 
+ * @param contentType
+ * @param status
  * @param bookId The book this scan saved or matched, once it succeeds; several scans can land on one book.
- * @param failureCode 
+ * @param failureCode
  * @param createdAt When the scan came off the bench.
  * @param updatedAt When the scan's status last changed.
  */

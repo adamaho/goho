@@ -29,8 +29,6 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * 
- *
  * Values: queued,processing,succeeded,failed
  */
 @Serializable

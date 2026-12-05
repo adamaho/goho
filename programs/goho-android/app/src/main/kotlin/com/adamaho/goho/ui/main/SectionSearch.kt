@@ -8,36 +8,30 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.*
 
 /**
- * A section's search, shared by the header that edits it and the content that shows its results:
- * whether it is open, its [query] and the [focus] of its field. [label] names the search button and
+ * A section's search, shared by the header that edits it and the content that it filters: whether
+ * it is open, its [query] and the [focus] of its field. [label] names the search button and
  * [placeholder] fills the empty field.
  */
 @Stable
@@ -52,7 +46,7 @@ class SectionSearch(
 
     val focus = FocusRequester()
 
-    /** Each search starts empty; closing keeps the query so outgoing results don't change. */
+    /** Each search starts empty; closing keeps the query so the outgoing field doesn't change. */
     fun open() {
         query.clearText()
         open = true
@@ -89,7 +83,7 @@ fun rememberSectionSearch(@StringRes label: Int, @StringRes placeholder: Int): S
                         TextFieldState(it[1] as String),
                     )
                 },
-            )
+            ),
     ) {
         SectionSearch(label, placeholder)
     }
@@ -106,7 +100,14 @@ internal fun SearchHeader(search: SectionSearch, modifier: Modifier) {
             .padding(top = GohoSpacing.headerTop),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(stringResource(R.string.search_close), search::close) { BackChevron() }
+        IconButton(stringResource(R.string.search_close), search::close) {
+            // The drawable mirrors itself in right-to-left layouts.
+            Icon(
+                painterResource(R.drawable.ic_chevron_left),
+                contentDescription = null,
+                modifier = Modifier.size(GohoSpacing.detailBackIcon),
+            )
+        }
         SearchField(
             state = search.query,
             placeholder = stringResource(search.placeholder),
@@ -115,19 +116,6 @@ internal fun SearchHeader(search: SectionSearch, modifier: Modifier) {
             focusRequester = search.focus,
             modifier = Modifier.weight(1f).padding(start = GohoSpacing.searchCloseGap),
         )
-    }
-}
-
-@Composable
-private fun BackChevron() {
-    val tint = LocalContentColor.current
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(Modifier.size(GohoSpacing.detailBackIcon)) {
-        fun point(x: Float, y: Float) =
-            Offset(size.width * (if (rtl) 1f - x else x), size.height * y)
-        val stroke = GohoSpacing.iconStroke.toPx()
-        drawLine(tint, point(0.62f, 0.2f), point(0.32f, 0.5f), stroke, StrokeCap.Round)
-        drawLine(tint, point(0.32f, 0.5f), point(0.62f, 0.8f), stroke, StrokeCap.Round)
     }
 }
 
@@ -157,29 +145,4 @@ internal fun searchHeaderTransform(
             slideOutHorizontally(tween<IntOffset>(exit, easing = GohoMotion.emphasizedAccelerate)) {
                 toward
             })
-}
-
-/**
- * The content beneath the header crossfades between the filter pages and the results, both drifting
- * [shift] pixels the same way (up while opening, down while closing) so rows stay roughly in
- * register instead of jumping.
- */
-internal fun searchContentTransform(
-    opening: Boolean,
-    shift: Int,
-    reduced: Boolean,
-): ContentTransform {
-    if (reduced) return EnterTransition.None togetherWith ExitTransition.None
-    val toward = if (opening) -shift else shift
-    val exit =
-        if (opening) GohoMotion.SEARCH_CONTENT_OPEN_EXIT_MILLIS else GohoMotion.SEARCH_EXIT_MILLIS
-    val exitEasing = if (opening) GohoMotion.standard else GohoMotion.emphasizedAccelerate
-    val enter = GohoMotion.SEARCH_CONTENT_ENTER_MILLIS
-    val delay = GohoMotion.SEARCH_CONTENT_ENTER_DELAY_MILLIS
-    return (fadeIn(tween(enter, delay, GohoMotion.emphasizedDecelerate)) +
-        slideInVertically(tween(enter, delay, GohoMotion.emphasizedDecelerate)) {
-            -toward
-        }) togetherWith
-        (fadeOut(tween(exit, easing = exitEasing)) +
-            slideOutVertically(tween<IntOffset>(exit, easing = exitEasing)) { toward })
 }

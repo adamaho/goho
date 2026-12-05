@@ -40,7 +40,7 @@ internal fun ReceiptSummary(
             entry.merchant
                 ?: stringResource(
                     if (entry?.status == ReceiptListStatus.Processing) R.string.receipt_new
-                    else R.string.receipt_unknown
+                    else R.string.receipt_unknown,
                 )
     val today = now.atZone(zone).toLocalDate()
     val date =
@@ -70,8 +70,8 @@ internal fun ReceiptSummary(
                             .atZone(zone)
                             .format(
                                 DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                                    .withLocale(locale)
-                            )
+                                    .withLocale(locale),
+                            ),
                     )
                 }
             }
@@ -148,7 +148,7 @@ private fun ReceiptEntryTag(entry: ReceiptListEntry?, modifier: Modifier = Modif
         entry == null ->
             Tag(
                 label = "",
-                icon = painterResource(R.drawable.ic_tag_other),
+                icon = painterResource(R.drawable.ic_other),
                 color = TagColor.Grey,
                 modifier = modifier.skeleton(GohoSpacing.skeletonWidth, block = true),
             )
@@ -164,7 +164,7 @@ private fun ReceiptRowAmount(entry: ReceiptListEntry?, locale: Locale) {
         Box(
             Modifier.size(GohoSpacing.skeletonWidth, GohoSpacing.skeletonHeight)
                 .clip(GohoShapes.pill)
-                .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer))
+                .background(shimmerBrush(c.skeletonBase, c.skeletonShimmer)),
         )
     } else {
         Text(

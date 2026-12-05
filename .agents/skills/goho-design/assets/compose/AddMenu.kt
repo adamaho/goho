@@ -130,10 +130,10 @@ fun AddMenu(
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .padding(
                     start = GohoSpacing.screenMargin,
-                    end = GohoSpacing.fabMarginEnd,
+                    end = GohoSpacing.navBarMargin,
                     top = GohoSpacing.screenMargin,
                     bottom =
-                        GohoSpacing.fabBottom +
+                        GohoSpacing.navBarBottom +
                             GohoSpacing.addButton +
                             GohoSpacing.addMenuButtonGap - GohoSpacing.addMenuShadowPadding,
                 )

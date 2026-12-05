@@ -5,15 +5,16 @@ import android.content.res.Configuration
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
 import androidx.core.view.WindowCompat
 import com.adamaho.goho.api.generated.model.*
 import com.adamaho.goho.api.generated.model.CategoryColor
 import com.adamaho.goho.api.generated.model.ReceiptUploadContentType
 import com.adamaho.goho.api.generated.model.ReceiptUploadFailureCode
 import com.adamaho.goho.api.generated.model.ReceiptUploadStatus
+import com.adamaho.goho.theme.GohoSpacing
 import com.adamaho.goho.theme.GohoTheme
 import java.time.Instant
-import java.time.ZoneId
 import java.util.UUID
 
 private val previewTime = Instant.parse("2026-09-30T12:00:00Z")
@@ -89,18 +90,15 @@ private fun ListPreview(state: ReceiptOverviewState) {
     }
 }
 
-/** The Receipts section with its shared title and Add button, without server images. */
+/**
+ * The Receipts section with its shared title, navigation pill and Add button, without server
+ * images.
+ */
 @Composable
 internal fun ReceiptsPreviewScreen(state: ReceiptOverviewState, previewTime: Instant? = null) {
     SectionScreen(
         section = Section.Receipts,
         onSectionChange = {},
-        receiptCount =
-            if (state.hasLoaded)
-                receiptListEntries(state.receipts, state.uploads, ZoneId.systemDefault()).size
-            else null,
-        bookCount = null,
-        recipeCount = null,
         isOpeningScanner = false,
         onAddRecipe = {},
         onScanBook = {},
@@ -110,7 +108,9 @@ internal fun ReceiptsPreviewScreen(state: ReceiptOverviewState, previewTime: Ins
             state,
             {},
             {},
-            remember { ThumbnailCache { null } },
+            remember {
+                ThumbnailCache(DpSize(GohoSpacing.thumbWidth, GohoSpacing.thumbHeight)) { null }
+            },
             menuOpen = menuOpen,
             previewTime = previewTime,
         )

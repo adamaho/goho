@@ -146,7 +146,11 @@ export const DeleteUploadResult = Schema.Struct({
  * @category testing
  * @since 0.1.0
  */
-export const toolError = (text: string) => ({ isError: true, content: [{ type: "text", text }] });
+export const toolError = (text: string) => ({
+  isError: true,
+  content: [{ type: "text", text }],
+  _meta: { "website.effect/toolError": { kind: "failure", tag: "ToolFailure" } },
+});
 
 /**
  * The complete MCP result of a saved image: one native image block with the bytes in base64, and

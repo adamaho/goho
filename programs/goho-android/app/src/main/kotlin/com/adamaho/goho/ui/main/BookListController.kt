@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.DpSize
 import com.adamaho.goho.api.generated.BookUploadsApi
 import com.adamaho.goho.api.generated.BooksApi
 import com.adamaho.goho.api.generated.model.Book
@@ -16,6 +17,7 @@ import com.adamaho.goho.api.generated.model.BookUploadNotFound
 import com.adamaho.goho.api.generated.model.BookUploadStatus
 import com.adamaho.goho.api.generated.model.PatchBookRequest
 import com.adamaho.goho.api.isNotFound
+import com.adamaho.goho.theme.GohoSpacing
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -64,7 +66,7 @@ internal class BookListController(
                 uploads =
                     state.uploads.filterNot {
                         deletions.contains(
-                            DeletionKey(DeletionKind.BookUpload, it.id.toString())
+                            DeletionKey(DeletionKind.BookUpload, it.id.toString()),
                         ) ||
                             (it.status == BookUploadStatus.succeeded &&
                                 it.bookId?.let { id ->
@@ -78,7 +80,11 @@ internal class BookListController(
     private var changeRevision = 0L
 
     /** Keeps loaded covers across section switches; only books with a cover request one. */
-    val covers = ThumbnailCache(loadImage = ::loadCover)
+    val covers =
+        ThumbnailCache(
+            DpSize(GohoSpacing.coverWidth, GohoSpacing.coverHeight),
+            loadImage = ::loadCover,
+        )
 
     fun refresh(userInitiated: Boolean = false) {
         if (state.loading) {
@@ -156,7 +162,7 @@ internal class BookListController(
                     state =
                         state.copy(
                             uploads =
-                                listOf(upload) + state.uploads.filterNot { it.id == upload.id }
+                                listOf(upload) + state.uploads.filterNot { it.id == upload.id },
                         )
                 refresh()
                 upload.id
@@ -223,7 +229,7 @@ internal class BookListController(
                     changeRevision++
                     state =
                         state.copy(
-                            books = state.books.map { if (it.id == bookId) outcome.book else it }
+                            books = state.books.map { if (it.id == bookId) outcome.book else it },
                         )
                 }
                 AuthorOutcome.Missing -> removeBook(bookId)
@@ -235,7 +241,7 @@ internal class BookListController(
                             bookId,
                             name,
                             offline = outcome.unanswered && isOffline(),
-                        )
+                        ),
                     )
                     refresh()
                 }

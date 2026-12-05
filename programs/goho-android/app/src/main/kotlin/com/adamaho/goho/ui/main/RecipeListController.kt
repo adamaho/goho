@@ -105,7 +105,7 @@ internal class RecipeListController(
                 uploads =
                     state.uploads.filterNot {
                         deletions.contains(
-                            DeletionKey(DeletionKind.RecipeUpload, it.id.toString())
+                            DeletionKey(DeletionKind.RecipeUpload, it.id.toString()),
                         ) ||
                             (it.status == RecipeUploadStatus.succeeded &&
                                 it.recipeId?.let { id ->
@@ -140,8 +140,18 @@ internal class RecipeListController(
                 .map { RecipeListEntry.Adding(it.attempt, it.url) }
         }
 
-    /** Keeps loaded row photos across section switches; only recipes with a photo request one. */
-    val thumbnails = ThumbnailCache(::decodeRecipeThumbnail, ::loadImage)
+    /**
+     * Keeps loaded row photos across section switches, and compressed copies of more, so scrolling
+     * back decodes them again without fetching; only recipes with a photo request one. The
+     * options-sheet header and the details hero preview reuse the decoded ones.
+     */
+    val thumbnails =
+        ThumbnailCache(
+            recipePhotoBox,
+            ::decodeRecipeThumbnail,
+            keepCompressed = true,
+            ::loadImage,
+        )
 
     fun refresh(userInitiated: Boolean = false) {
         if (state.loading) {
@@ -231,7 +241,7 @@ internal class RecipeListController(
                                 submission.attempt,
                                 url,
                                 offline = !sent.answered && isOffline(),
-                            )
+                            ),
                         )
                         refresh()
                     }
@@ -255,7 +265,7 @@ internal class RecipeListController(
         try {
             val response =
                 uploadsApi.recipeUploadsCreate(
-                    CreateRecipeUploadRequest(RecipeSource(RecipeSourceKind.url, url))
+                    CreateRecipeUploadRequest(RecipeSource(RecipeSourceKind.url, url)),
                 )
             val upload = response.body()?.data
             if (response.code() == 202 && upload != null) Sent.Accepted(upload)
@@ -462,13 +472,13 @@ internal class RecipeListController(
      * so it can't take the photo away again. A recipe deleted meanwhile isn't listed again.
      */
     private suspend fun photoAdded(recipeId: String, photo: Bitmap) {
-        thumbnails.put(recipeId, recipeThumbnail(photo))
+        thumbnails.put(recipeId, recipeThumbnail(photo, thumbnails.target))
         changeRevision++
         photosAdded = photosAdded + recipeId
         state =
             state.copy(
                 recipes =
-                    state.recipes.map { if (it.id == recipeId) it.copy(hasImage = true) else it }
+                    state.recipes.map { if (it.id == recipeId) it.copy(hasImage = true) else it },
             )
         refresh()
     }

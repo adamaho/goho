@@ -160,7 +160,9 @@ a nullable `reading_level` set only by hand, and an optional cover.
   follows PostgreSQL's locale, so some Unicode spaces, such as an internal
   non-breaking space, can stay distinct. Generated `title_key` and
   `author_key` columns store it under the `books_identity_key` unique constraint,
-  which enforces uniqueness for concurrent saves.
+  which enforces uniqueness for concurrent saves. Book and recipe searches
+  normalize titles and search text with the same function, so changing it
+  changes both.
 - A null author is unknown, never a placeholder string. Its `author_key` is
   null, and the constraint is `NULLS NOT DISTINCT`, so each title has at most
   one book without an author, separate from that title by any known author.
@@ -504,7 +506,7 @@ recording it on the upload:
   handler exits.
 
 A graceful shutdown releases the attempt for redelivery instead. Each worker's
-recovery pass runs at startup and every 30 seconds. It marks queued or
+recovery pass runs at startup and every 24 hours. It marks queued or
 processing uploads whose job failed in their own queue as `failed` with
 `internal_error`, so they can be deleted. Pending or active jobs, succeeded
 uploads and existing failure codes stay unchanged. A failed pass is logged and

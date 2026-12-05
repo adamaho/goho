@@ -45,8 +45,8 @@ openApiGenerate {
     schemaMappings.set(
         mapOf(
             "BadRequestProblemEncoded_errors_inner_path_inner" to
-                "kotlinx.serialization.json.JsonPrimitive"
-        )
+                "kotlinx.serialization.json.JsonPrimitive",
+        ),
     )
     // Top-level enums decode numeric statuses as numbers, without lenient Json.
     inlineSchemaOptions.set(mapOf("RESOLVE_INLINE_ENUMS" to "true"))
@@ -110,7 +110,7 @@ openApiGenerate {
                 "TextKind" to listOf("TextMark_kind", "TextQuantity_kind", "TextSegment_kind"),
             )
             .flatMap { (name, keys) -> keys.map { it to name } }
-            .toMap()
+            .toMap(),
     )
     configOptions.set(
         mapOf(
@@ -118,7 +118,7 @@ openApiGenerate {
             "generateOneOfAnyOfWrappers" to "true",
             "serializationLibrary" to "kotlinx_serialization",
             "useCoroutines" to "true",
-        )
+        ),
     )
     globalProperties.set(
         mapOf(
@@ -126,13 +126,14 @@ openApiGenerate {
             "modelDocs" to "false",
             "apiTests" to "false",
             "modelTests" to "false",
-        )
+        ),
     )
 }
 
 android {
     namespace = "com.adamaho.goho"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.adamaho.goho"
@@ -140,6 +141,20 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            // Uses the local debug key so release installs over an existing debug build.
+            signingConfig = signingConfigs.getByName("debug")
+            // R8 shrinks and optimizes but keeps names, so crash traces in logcat stay readable.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
     }
 
     flavorDimensions += "environment"

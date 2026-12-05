@@ -1,0 +1,29 @@
+# Nightly Goho backup, started only by goho-backup.timer. Opt in on the host by
+# following infra/backup/README.md; deploys never install or enable it.
+[Unit]
+Description=Goho backup of Postgres and receipt uploads to restic
+Documentation=https://github.com/adamaho/goho/blob/dev/infra/backup/README.md
+Wants=network-online.target
+After=network-online.target
+OnFailure=goho-backup-alert.service
+
+[Service]
+Type=oneshot
+User=production
+Group=production
+UMask=0077
+NoNewPrivileges=yes
+# Private work directory for the dump and lock: /var/cache/goho-backup.
+CacheDirectory=goho-backup
+CacheDirectoryMode=0700
+WorkingDirectory=/opt/goho/backup/infra/backup
+# mise shims provide node, restic and rclone; docker and flock come from the OS.
+Environment=PATH=/home/production/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/etc/goho/backup/backup.env
+ExecStart=/home/production/.local/share/mise/shims/node src/main.ts
+# The first run uploads every receipt photo; later runs upload only changes.
+TimeoutStartSec=12h
+# On stop or timeout, SIGTERM the job so it stops restic and removes the dump,
+# then SIGKILL anything still running after the grace period.
+KillMode=mixed
+TimeoutStopSec=2min

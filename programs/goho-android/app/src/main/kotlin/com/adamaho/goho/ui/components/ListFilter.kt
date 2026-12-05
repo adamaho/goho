@@ -27,7 +27,7 @@ import java.util.Locale
 
 /**
  * All and Needs attention tabs with their counts. Needs attention shows its count in the orange
- * badge, or as plain text like All's when [attentionBadge] is false; a zero count is left out.
+ * badge, left out at zero.
  */
 @Composable
 fun ListFilter(
@@ -37,7 +37,6 @@ fun ListFilter(
     onSelect: (Boolean) -> Unit,
     locale: Locale,
     modifier: Modifier = Modifier,
-    attentionBadge: Boolean = true,
 ) {
     val c = GohoTheme.colors
     Row(
@@ -63,13 +62,7 @@ fun ListFilter(
                 modifier = Modifier.weight(1f, fill = false),
                 style = GohoTheme.type.segment,
             )
-            if (attention > 0 && !attentionBadge)
-                Text(
-                    NumberFormat.getIntegerInstance(locale).format(attention),
-                    style = GohoTheme.type.segment,
-                    color = c.textSecondary,
-                )
-            else if (attention > 0)
+            if (attention > 0)
                 Box(
                     Modifier.sizeIn(
                             minWidth = GohoSpacing.badgeSize,
@@ -115,7 +108,7 @@ private fun FilterSegment(
     val elevation = GohoSpacing.hairline * colorProgress * (1f - press)
     CompositionLocalProvider(
         androidx.compose.material3.LocalContentColor provides
-            lerp(c.textSecondary, c.textPrimary, colorProgress)
+            lerp(c.textSecondary, c.textPrimary, colorProgress),
     ) {
         // The visible tab is compact; its surrounding space remains tappable.
         Box(
@@ -154,10 +147,10 @@ private fun FilterSegment(
                         .then(
                             if (c.isDark)
                                 Modifier.topHighlight(
-                                    Color.White.copy(alpha = 0.06f * colorProgress)
+                                    Color.White.copy(alpha = 0.06f * colorProgress),
                                 )
-                            else Modifier
-                        )
+                            else Modifier,
+                        ),
                 )
                 Row(
                     Modifier.heightIn(min = GohoSpacing.filterVisualHeight)

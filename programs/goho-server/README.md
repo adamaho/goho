@@ -346,7 +346,10 @@ and steps, which the page import follows.
   Invalid recipes, such as a step mark naming no ingredient, two sections
   without titles, or unsupported fields, return HTTP 400.
 - `GET /recipes` lists summaries without ingredients, sections or yield, by title
-  A to Z ignoring case, then newest first.
+  A to Z ignoring case, then newest first. `?search=` keeps recipes whose title
+  contains the text, ignoring case and extra whitespace; punctuation matches
+  literally, and a blank search lists every recipe. Sending `search` more than
+  once returns HTTP 400.
 - `GET /recipes/:recipeId` returns one full recipe as JSON, or as a printable
   PDF for `Accept: application/pdf`. The [`Accept`](#recipe-pdfs) header picks
   between them, so the response carries `Vary: Accept`.

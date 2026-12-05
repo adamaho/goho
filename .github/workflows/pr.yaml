@@ -38,8 +38,8 @@ jobs:
       - name: Setup pnpm and install
         uses: ./.github/actions/setup-pnpm
 
-      - name: Lint and OpenAPI contract check
-        run: pnpm turbo run lint openapi:check
+      - name: Lint, OpenAPI contract and icon checks
+        run: pnpm turbo run lint openapi:check icons:check
 
   fmt:
     name: fmt

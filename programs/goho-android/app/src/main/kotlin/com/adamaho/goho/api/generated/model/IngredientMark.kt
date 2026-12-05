@@ -29,11 +29,15 @@ import com.adamaho.goho.api.generated.model.IngredientMarkKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * Part of one ingredient.
  *
- * @param kind 
+ * @param kind
  * @param ingredientId The ingredient's ID within this recipe; step marks use it to point at the ingredient.
  * @param portion Share of the ingredient's quantity this step uses, up to 1/1 for all of it.
  */

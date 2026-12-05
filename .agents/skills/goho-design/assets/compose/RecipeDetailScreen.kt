@@ -129,7 +129,7 @@ internal fun RecipeDetailScreen(
                     Text(
                         stringResource(
                             if (missing) R.string.recipe_detail_missing
-                            else R.string.recipe_detail_load_failed
+                            else R.string.recipe_detail_load_failed,
                         ),
                         style = GohoTheme.type.meta,
                         color = c.textSecondary,
@@ -162,8 +162,8 @@ internal fun RecipeDetailScreen(
                 .fillMaxWidth()
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(
-                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-                    )
+                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+                    ),
                 )
                 .heightIn(min = GohoSpacing.detailTopBarHeight)
                 .padding(horizontal = GohoSpacing.screenMargin),
@@ -187,7 +187,7 @@ internal fun RecipeDetailScreen(
                         hasImage = hasImage,
                         createdAt = recipe.createdAt,
                         updatedAt = recipe.updatedAt,
-                    )
+                    ),
                 )
             }
         RecipeOptions(
@@ -265,7 +265,7 @@ private fun RecipeContent(
                         .background(c.background, GohoShapes.recipeSheet)
                         .then(sides)
                         .padding(horizontal = GohoSpacing.screenMargin)
-                        .padding(top = GohoSpacing.recipeTitleTop)
+                        .padding(top = GohoSpacing.recipeTitleTop),
                 ) {
                     Text(
                         recipe?.title.orEmpty(),
@@ -279,8 +279,8 @@ private fun RecipeContent(
                     if (loading || total != null)
                         Column(
                             Modifier.padding(top = GohoSpacing.recipeStatTop).semantics(
-                                mergeDescendants = true
-                            ) {}
+                                mergeDescendants = true,
+                            ) {},
                         ) {
                             Text(
                                 total.orEmpty(),
@@ -336,7 +336,7 @@ private fun RecipeContent(
                                 .padding(horizontal = GohoSpacing.textInset)
                                 .then(
                                     if (index > 0) Modifier.padding(top = GohoSpacing.stepGap)
-                                    else Modifier
+                                    else Modifier,
                                 ),
                         )
                     }
@@ -389,7 +389,7 @@ private fun RecipeHero(
     val adding = stringResource(R.string.recipe_photo_adding)
     Box(
         Modifier.fillMaxWidth()
-            .height(GohoSpacing.recipeHeroHeight - GohoSpacing.recipeSheetOverlap)
+            .height(GohoSpacing.recipeHeroHeight - GohoSpacing.recipeSheetOverlap),
     ) {
         Box(
             Modifier.fillMaxWidth()
@@ -404,7 +404,7 @@ private fun RecipeHero(
                             contentDescription = adding
                             liveRegion = LiveRegionMode.Polite
                         }
-                    else Modifier
+                    else Modifier,
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -417,11 +417,15 @@ private fun RecipeHero(
                 )
             else if (onAddPhoto != null)
                 IconButton(stringResource(R.string.recipe_photo_add), onAddPhoto) {
-                    PlusIcon(Modifier.size(GohoSpacing.detailBackIcon))
+                    Icon(
+                        painterResource(R.drawable.ic_plus),
+                        contentDescription = null,
+                        modifier = Modifier.size(GohoSpacing.detailBackIcon),
+                    )
                 }
             else if (showIcon)
                 Icon(
-                    painterResource(R.drawable.ic_tag_meals),
+                    painterResource(R.drawable.ic_meals),
                     contentDescription = null,
                     tint = c.accent,
                     modifier = Modifier.size(GohoSpacing.recipeHeroIcon),
@@ -509,11 +513,11 @@ private fun IngredientRow(line: IngredientLine?, modifier: Modifier) {
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Box(
             Modifier.padding(
-                    top = ((lineHeight - GohoSpacing.ingredientDot) / 2).coerceAtLeast(0.dp)
+                    top = ((lineHeight - GohoSpacing.ingredientDot) / 2).coerceAtLeast(0.dp),
                 )
                 .size(GohoSpacing.ingredientDot)
                 .skeleton(block = true)
-                .background(c.accent, GohoShapes.pill)
+                .background(c.accent, GohoShapes.pill),
         )
         Spacer(Modifier.width(GohoSpacing.ingredientDotGap))
         Text(
@@ -589,7 +593,7 @@ private fun SourceRow(url: String, stacked: Boolean, onOpen: (String) -> Unit) {
                 )
                 .listRowPressFeedback(interaction, held = false)
                 .semantics { contentDescription = label }
-        else Modifier
+        else Modifier,
     ) {
         Box(if (openable) Modifier.clearAndSetSemantics {} else Modifier) {
             ReceiptDetailRow(stringResource(R.string.recipe_source), stacked) {

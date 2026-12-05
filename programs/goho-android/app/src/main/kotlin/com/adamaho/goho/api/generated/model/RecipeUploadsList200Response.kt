@@ -30,9 +30,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
- *
- * @param `data` 
+ * @param `data`
  */
 @Serializable
 

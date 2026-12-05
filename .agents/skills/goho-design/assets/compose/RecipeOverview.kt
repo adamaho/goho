@@ -1,20 +1,20 @@
 package com.adamaho.goho.ui.main
 
-import android.graphics.Bitmap
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,34 +24,33 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.adamaho.goho.R
 import com.adamaho.goho.api.generated.model.RecipeSummary
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.*
-import kotlinx.coroutines.delay
 
 /**
- * Recipes content below the section title. Saved rows open their details through [onRecipeClick] on
- * a tap and their options sheet on a hold; failed imports open theirs on a tap or hold.
- * [deleteEntry] returns whether the held recipe's or import's deletion was accepted. A saved
- * recipe's sheet offers Share recipe, which calls [shareRecipe] with its ID and title, and Copy
- * recipe, which calls [copyRecipe] with its ID, as the row's summary has no ingredients or steps to
- * copy; both run in the sheet's scope. Links still being sent ([adding]) lead All, and they and
- * unfinished imports are display-only. Needs attention lists failed imports and shows its count as
- * plain text, not the badge. [reveal] shows All at the top once, as after Add recipe, then calls
- * [onRevealed].
+ * Recipes content below the section title: the shared [FlatList] directly on the page background,
+ * with no filters or cards. Failed imports lead, newest first, with no heading; links being sent
+ * ([adding]) and queued or processing imports follow as reading rows, newest first, then saved
+ * recipes A–Z. Saved rows open their details through [onRecipeClick] on a tap and their options
+ * sheet on a hold; failed imports open theirs on a tap or hold. [deleteEntry] returns whether the
+ * held recipe's or import's deletion was accepted. A saved recipe's sheet offers Share recipe,
+ * which calls [shareRecipe] with its ID and title, and Copy recipe, which calls [copyRecipe] with
+ * its ID, as the summary has no ingredients or steps to copy; both run in the sheet's scope.
+ * Reading rows are display-only. [reveal] scrolls to the top so the newest reading row shows, as
+ * after Add recipe, until the listing settles, then calls [onRevealed].
  */
 @Composable
 internal fun RecipeOverview(
@@ -69,22 +68,38 @@ internal fun RecipeOverview(
     reveal: Boolean = false,
     onRevealed: () -> Unit = {},
 ) {
+    val reduced = rememberReducedMotion()
     val entries =
         remember(adding, state.recipes, state.uploads) {
-            adding + recipeListEntries(state.recipes, state.uploads)
+            val all = adding + recipeListEntries(state.recipes, state.uploads)
+            all.filter { it.needsAttention } + all.filterNot { it.needsAttention }
         }
-    val pages = rememberFilterPagerState()
-    val allListState = rememberLazyListState()
-    val attentionListState = rememberLazyListState()
-    LaunchedEffect(reveal) {
+    val failedCount = remember(entries) { entries.count { it.needsAttention } }
+    val listState = rememberLazyListState()
+    val settled = (state.hasLoaded || state.error) && !state.loading
+    val fadeHeight = with(LocalDensity.current) { GohoSpacing.headerFadeHeight.toPx() }
+    LaunchedEffect(reveal, settled, failedCount) {
         if (!reveal) return@LaunchedEffect
-        // The new link leads All, so showing the top of All shows it; later refreshes keep the
-        // scroll position.
-        pages.select(0, animate = false)
-        allListState.scrollToItem(0)
-        onRevealed()
+        // The new link leads the reading rows, below any failed imports. Show the top, or, when
+        // the failed imports push the link out of view, its row just below the header fade, until
+        // the listing settles; later refreshes keep the scroll position.
+        listState.scrollToItem(0)
+        if (failedCount > 0 && entries.size > failedCount) {
+            // After the list's top gap and the failed imports.
+            val first = 1 + failedCount
+            val info = listState.layoutInfo
+            val row = info.visibleItemsInfo.find { it.index == first }
+            if (
+                row == null ||
+                    row.offset + row.size > info.viewportEndOffset - info.afterContentPadding
+            ) {
+                listState.scrollToItem(first)
+                listState.scrollBy(-fadeHeight)
+            }
+        }
+        if (settled) onRevealed()
     }
-    // The held row's snapshot, so refreshes and its own deletion never change the open sheet.
+    // The held entry's snapshot, so refreshes and its own deletion never change the open sheet.
     var optionsEntry by remember { mutableStateOf<RecipeListEntry?>(null) }
     val optionsKey = optionsEntry?.key
     val rows =
@@ -96,42 +111,38 @@ internal fun RecipeOverview(
                 optionsKey = optionsKey,
             )
         }
-    FilterPager(
-        state = pages,
-        total = entries.size,
-        attention = entries.count { it.needsAttention },
-        showFilters = !state.error && state.hasLoaded,
-        swipeEnabled =
-            state.hasLoaded &&
-                !state.error &&
-                !state.refreshing &&
-                optionsEntry == null &&
-                !menuOpen,
-        error = state.error,
+    val recovery = updateTransition(state.error, label = "List recovery")
+    PullToRefresh(
         refreshing = state.refreshing,
-        refreshFailed = state.refreshError || state.error,
-        refreshEnabled =
+        failed = state.refreshError || state.error,
+        enabled =
             !menuOpen && optionsEntry == null && !state.loading && (state.hasLoaded || state.error),
         onRefresh = onRefresh,
         refreshLabel = stringResource(R.string.recipes_refresh),
-        refreshProgressLabel = stringResource(R.string.recipes_refreshing),
-        modifier = modifier,
-        attentionBadge = false,
-    ) { attentionOnly, error, animateEntrance, pageModifier ->
-        RecipeListPage(
-            state = state,
-            entries =
-                remember(entries, attentionOnly) {
-                    if (attentionOnly) entries.filter { it.needsAttention } else entries
-                },
-            attentionOnly = attentionOnly,
-            error = error,
-            animateEntrance = animateEntrance,
-            rows = rows,
-            listState = if (attentionOnly) attentionListState else allListState,
-            onRetryClick = onRetryClick,
-            modifier = pageModifier,
-        )
+        progressLabel = stringResource(R.string.recipes_refreshing),
+        modifier = modifier.fillMaxSize().padding(top = GohoSpacing.contentGap),
+    ) {
+        recovery.AnimatedContent(
+            transitionSpec = {
+                if (initialState && !targetState && !reduced)
+                    (fadeIn(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)) togetherWith
+                            fadeOut(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)))
+                        .using(null)
+                else (EnterTransition.None togetherWith ExitTransition.None).using(null)
+            },
+        ) { shownError ->
+            RecipeListPage(
+                state = state,
+                entries = entries,
+                error = shownError,
+                animateEntrance = !recovery.currentState,
+                rows = rows,
+                listState = listState,
+                onRetryClick = onRetryClick,
+                modifier =
+                    if (shownError != state.error) Modifier.clearAndSetSemantics {} else Modifier,
+            )
+        }
     }
     optionsEntry?.let { entry ->
         key(entry.key) {
@@ -162,15 +173,16 @@ private data class RecipeRowContext(
 )
 
 /**
- * One page. Links being sent show at once, even before the first listing arrives or after it fails:
- * their card leads, above the loading rows or the load error, which then sits in the list rather
- * than centred.
+ * The flat Recipes list, or the empty or load-error state. Links being sent show at once, even
+ * before the first listing arrives or after it fails: their rows lead, above the loading rows or
+ * the load error, which then sits in the list rather than centred. Only the visible rows compose,
+ * each its own lazy item separated by quiet inset dividers; a removed row fades out and can't be
+ * opened while the rows below slide up, as on Books.
  */
 @Composable
 private fun RecipeListPage(
     state: RecipeListState,
     entries: List<RecipeListEntry>,
-    attentionOnly: Boolean,
     error: Boolean,
     animateEntrance: Boolean,
     rows: RecipeRowContext,
@@ -179,14 +191,10 @@ private fun RecipeListPage(
     modifier: Modifier = Modifier,
 ) {
     val showLoading = rememberLoadingVisible(state.loading)
-    val displayed =
-        rememberRemovingEntries(
-            entries,
-            RecipeListEntry::key,
-            resetKey = attentionOnly,
-            // A link's import replaces its row in place, and a refused link has its snackbar.
-            fold = { it !is RecipeListEntry.Adding },
-        )
+    val reduced = rememberReducedMotion()
+    val empty = rememberEmptyShown(entries.isEmpty())
+    // Rows check the current entries, so a row fading out can't be opened again.
+    val current by rememberUpdatedState(entries)
     val loadError: @Composable () -> Unit = {
         LoadErrorState(
             description = stringResource(R.string.recipes_load_failed_body),
@@ -195,11 +203,10 @@ private fun RecipeListPage(
             showProgress = state.error && showLoading && !state.refreshing,
         )
     }
-    Column(modifier.fillMaxSize()) {
-        if (displayed.isEmpty() && (error || state.hasLoaded)) {
-            BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = GohoSpacing.listBottom)
-            ) {
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
+    Box(modifier.fillMaxSize()) {
+        if (empty && (error || state.hasLoaded)) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
                 Column(
                     Modifier.fillMaxWidth()
                         .verticalScroll(rememberScrollState())
@@ -210,91 +217,145 @@ private fun RecipeListPage(
                         ),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    when {
-                        error -> loadError()
-                        attentionOnly -> NoNeedsAttentionState(animateEntrance = animateEntrance)
-                        else -> NoRecipesState(animateEntrance = animateEntrance)
-                    }
+                    if (error) loadError() else NoRecipesState(animateEntrance = animateEntrance)
                 }
             }
         } else
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().headerFade(GohoTheme.colors.background),
-                // Recipes has no section labels, so start the card below the header fade.
-                contentPadding =
-                    PaddingValues(
-                        start = GohoSpacing.screenMargin,
-                        top = GohoSpacing.headerFadeHeight,
-                        end = GohoSpacing.screenMargin,
-                        bottom = GohoSpacing.listBottom,
-                    ),
-            ) {
-                if (displayed.isNotEmpty())
-                    item("recipes") { RecipeListCard(entries, displayed, rows) }
+            FlatList(listState, bottomPadding) {
+                itemsIndexed(
+                    entries,
+                    key = { _, entry -> entry.key },
+                    contentType = { _, _ -> "recipe" },
+                ) { index, entry ->
+                    // A link's import replaces its row in place, and a refused link has its
+                    // snackbar, so a link being sent doesn't fade.
+                    Column(
+                        Modifier.listRowMotion(
+                            this,
+                            reduced,
+                            fade = entry !is RecipeListEntry.Adding,
+                        ),
+                    ) {
+                        if (index > 0) FlatListDivider(GohoSpacing.recipeRowPhoto)
+                        RecipeRow(entry, rows, leaving = { current.none { it.key == entry.key } })
+                    }
+                }
                 if (!state.hasLoaded && state.loading && !error)
-                    item("loading") {
+                    item("loading", contentType = "loading") {
                         SkeletonScope(loading = true) {
-                            // The card and its dividers wait for the masks, so no empty card shows.
-                            ListCard(
-                                Modifier.then(
-                                        if (displayed.isNotEmpty())
-                                            Modifier.padding(top = GohoSpacing.contentGap)
-                                        else Modifier
-                                    )
+                            // The dividers wait for the masks, so quick loads show no bare rules.
+                            Column(
+                                Modifier.fillMaxWidth()
                                     .skeletonContainer()
                                     .loadingSemantics(
                                         true,
                                         stringResource(R.string.recipes_loading),
-                                    )
+                                    ),
                             ) {
                                 repeat(4) { index ->
-                                    if (index > 0) ListDivider()
+                                    if (index > 0 || entries.isNotEmpty())
+                                        FlatListDivider(GohoSpacing.recipeRowPhoto)
                                     RecipeRow(null, rows)
                                 }
                             }
                         }
                     }
                 if (error)
-                    item("error") {
-                        Box(Modifier.padding(vertical = GohoSpacing.screenMargin)) { loadError() }
+                    item("error", contentType = "error") {
+                        Box(Modifier.padding(GohoSpacing.screenMargin)) { loadError() }
                     }
             }
     }
 }
 
 /**
- * One card of [displayed] rows: those no longer in [entries] fold out and can't be opened, and the
- * card itself folds away with its last row, as on Books.
+ * A flat Recipes row ([FlatListRow]): a 58dp square photo or placeholder, then the text. Saved
+ * recipes show their title on one line, ellipsized at every text size (the row still reads the full
+ * title), with the total time below only when it's known; without it the title sits centred alone.
+ * A saved row opens details on a tap and its options on a hold. Failed imports show their orange
+ * link mark, the page's domain and the failure's short tag, and open their options on a tap or
+ * hold. Links being sent and queued or processing imports show the shared shimmering mask in the
+ * photo's place, the domain and “Reading recipe…”, and take no input. A null [entry] keeps the
+ * layout for skeleton loading.
  */
 @Composable
-private fun RecipeListCard(
-    entries: List<RecipeListEntry>,
-    displayed: List<RecipeListEntry>,
+private fun RecipeRow(
+    entry: RecipeListEntry?,
     rows: RecipeRowContext,
+    leaving: () -> Boolean = { false },
 ) {
-    val reduced = rememberReducedMotion()
-    val removalDuration = if (reduced) 0 else GohoMotion.SHEET_CONTENT_MILLIS
-    val removal =
-        fadeOut(tween(removalDuration)) +
-            shrinkVertically(tween(removalDuration), shrinkTowards = Alignment.Top)
-    val visibleKeys = entries.mapTo(HashSet()) { it.key }
-    AnimatedVisibility(entries.isNotEmpty(), enter = EnterTransition.None, exit = removal) {
-        ListCard {
-            displayed.forEachIndexed { index, entry ->
-                key(entry.key) {
-                    val visible = entry.key in visibleKeys
-                    AnimatedVisibility(visible, enter = EnterTransition.None, exit = removal) {
-                        Column {
-                            RecipeRow(
-                                entry,
-                                rows,
-                                // A row folding away can't be opened again.
-                                active = visible,
-                            )
-                            if (displayed.drop(index + 1).any { it.key in visibleKeys })
-                                ListDivider()
-                        }
+    val c = GohoTheme.colors
+    val recipe = (entry as? RecipeListEntry.Saved)?.recipe
+    val import = entry as? RecipeListEntry.Import
+    val failed = import?.failed == true
+    val link =
+        when (entry) {
+            is RecipeListEntry.Import -> entry.url
+            is RecipeListEntry.Adding -> entry.url
+            else -> null
+        }
+    val options: (() -> Unit)? =
+        if (entry != null && (recipe != null || failed)) {
+            { rows.onOptions(entry) }
+        } else null
+    FlatListRow(
+        onClick =
+            if (recipe != null) {
+                { rows.onRecipeClick(recipe.id) }
+            } else options,
+        onLongClick = options,
+        longClickLabel =
+            stringResource(if (failed) R.string.recipe_import_options else R.string.recipe_options),
+        selected = entry != null && entry.key == rows.optionsKey,
+        leaving = leaving,
+    ) { row ->
+        Row(
+            row.semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RecipeThumbnail(
+                entry,
+                rows.thumbnails,
+                Modifier.size(GohoSpacing.recipeRowPhoto),
+                reading = link != null && !failed,
+            )
+            Spacer(Modifier.width(GohoSpacing.flatRowGap))
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(GohoSpacing.lineGap),
+            ) {
+                if (link != null) {
+                    Text(
+                        recipeDomain(link),
+                        modifier = Modifier.fillMaxWidth(),
+                        style = GohoTheme.type.rowTitle,
+                        color = c.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    RecipeUploadTag(
+                        processing = !failed,
+                        failed = recipeFailureLabel(import?.failure),
+                        modifier = Modifier.widthIn(max = GohoSpacing.tagMaxWidth),
+                    )
+                } else {
+                    Text(
+                        recipe?.title.orEmpty(),
+                        modifier = Modifier.fillMaxWidth().skeleton(fraction = 0.8f),
+                        style = GohoTheme.type.rowTitle,
+                        color = c.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    recipeTime(recipe)?.let {
+                        Text(
+                            it,
+                            modifier = Modifier.fillMaxWidth().skeleton(fraction = 0.55f),
+                            style = GohoTheme.type.meta,
+                            color = c.textTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
@@ -303,79 +364,9 @@ private fun RecipeListCard(
 }
 
 /**
- * Recipes row around [RecipeEntrySummary]. Saved recipes open their details on a tap and, on a
- * hold, their options sheet; failed imports open theirs on a tap or hold, with the shared row press
- * and hold feedback. Unfinished imports, links being sent and skeleton rows take no input. Focus
- * returns to the row when its options sheet closes, unless the row is leaving.
- */
-@Composable
-private fun RecipeRow(entry: RecipeListEntry?, rows: RecipeRowContext, active: Boolean = false) {
-    val recipe = (entry as? RecipeListEntry.Saved)?.recipe
-    val failedImport = entry?.needsAttention == true
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    var held by remember { mutableStateOf(false) }
-    LaunchedEffect(pressed) {
-        held = false
-        if (pressed) {
-            delay(GohoMotion.HOLD_DELAY_MILLIS)
-            held = true
-        }
-    }
-    val focus = remember { FocusRequester() }
-    val optionsOpen = entry != null && entry.key == rows.optionsKey
-    var wasOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(optionsOpen) {
-        if (wasOpen && !optionsOpen && active) focus.requestFocus()
-        wasOpen = optionsOpen
-    }
-    val open: (() -> Unit)? =
-        when {
-            !active || entry == null -> null
-            recipe != null -> { ->
-                rows.onRecipeClick(recipe.id)
-            }
-            failedImport -> { ->
-                rows.onOptions(entry)
-            }
-            else -> null
-        }
-    val clickable =
-        if (entry != null && open != null)
-            Modifier.focusRequester(focus)
-                .combinedClickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    role = Role.Button,
-                    onClick = open,
-                    onLongClickLabel =
-                        stringResource(
-                            if (failedImport) R.string.recipe_import_options
-                            else R.string.recipe_options
-                        ),
-                    // combinedClickable supplies exactly one platform long-press haptic.
-                    onLongClick = {
-                        held = false
-                        rows.onOptions(entry)
-                    },
-                )
-                .listRowPressFeedback(interaction, held)
-        else Modifier
-    RecipeEntrySummary(
-        entry,
-        rows.thumbnails,
-        Modifier.fillMaxWidth()
-            .then(clickable)
-            .heightIn(min = GohoSpacing.rowMinHeight)
-            .padding(horizontal = GohoSpacing.cardPadding, vertical = GohoSpacing.rowVertical),
-    )
-}
-
-/**
- * A Recipes row's content, for rows and the display-only options-sheet header: a 40dp square photo
- * or placeholder, the one-line title, then the total time (“25 min”), left out when it's unknown,
- * or an import's upload tag. A link being sent shows as reading. A null [entry] keeps the same
- * layout for skeleton loading.
+ * A Recipes entry's summary for the display-only options-sheet header: a 40dp square photo or
+ * placeholder, the one-line title, then the total time (“25 min”), left out when it's unknown, or
+ * an import's upload tag. A link being sent shows as reading.
  */
 @Composable
 internal fun RecipeEntrySummary(
@@ -397,7 +388,7 @@ internal fun RecipeEntrySummary(
         horizontalArrangement = Arrangement.spacedBy(GohoSpacing.thumbToText),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RecipeThumbnail(entry, thumbnails)
+        RecipeThumbnail(entry, thumbnails, Modifier.size(GohoSpacing.recipeThumb))
         Column(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(GohoSpacing.lineGap),
@@ -446,53 +437,75 @@ private fun recipeTime(recipe: RecipeSummary?): String? {
 }
 
 /**
- * A saved recipe's photo once visible, or the neutral utensils placeholder without one or when it
- * fails to load (the plain fill stands in while it loads); imports and links being sent show a
- * lavender link while reading and an orange one when failed. Decorative: the row text and tag
- * describe the state.
+ * A saved recipe's photo once visible, cropped to fill [modifier]'s square, or the neutral utensils
+ * placeholder without one or when it fails to load (the plain fill stands in while it loads).
+ * Failed imports show an orange link. A [reading] row shows the shared shimmering skeleton mask
+ * instead (static with reduced motion); the sheet header shows a lavender link for a link still
+ * reading. Decorative: the text and tag describe the state.
  */
 @Composable
-private fun RecipeThumbnail(entry: RecipeListEntry?, thumbnails: ThumbnailCache) {
+private fun RecipeThumbnail(
+    entry: RecipeListEntry?,
+    thumbnails: ThumbnailCache,
+    modifier: Modifier,
+    reading: Boolean = false,
+) {
     val c = GohoTheme.colors
-    val shape = GohoShapes.thumb
     val recipeId = (entry as? RecipeListEntry.Saved)?.recipe?.takeIf { it.hasImage }?.id
     val import = entry as? RecipeListEntry.Import
     val link = import != null || entry is RecipeListEntry.Adding
+    val shape = GohoShapes.thumb
     var visible by remember { mutableStateOf(false) }
-    // A photo still loading keeps the plain fill rather than flashing the utensils.
-    var loading by remember(recipeId) { mutableStateOf(recipeId != null) }
+    // A photo already loaded shows at once, so a row composed as it scrolls in doesn't flash the
+    // placeholder. One still loading keeps the plain fill rather than flashing the utensils.
+    val cached = remember(recipeId, thumbnails) { recipeId?.let(thumbnails::peek) }
+    var loading by remember(recipeId) { mutableStateOf(recipeId != null && cached == null) }
     val bitmap by
-        produceState<Bitmap?>(null, recipeId, visible, thumbnails) {
+        produceState(cached, recipeId, visible, thumbnails) {
             // Keep a loaded photo while off screen so it doesn't flash the placeholder on return.
-            if (recipeId == null) value = null
-            else if (visible) value = thumbnails.get(recipeId).also { loading = false }
+            value =
+                when {
+                    recipeId == null -> null
+                    cached != null -> cached
+                    visible -> thumbnails.get(recipeId).also { loading = false }
+                    else -> value
+                }
         }
     val image = bitmap
-    Box(
-        Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
-            .size(GohoSpacing.recipeThumb)
-            .clip(shape)
-            .skeleton(block = true)
-            .background(
+    val fill =
+        if (reading) Modifier.background(shimmerBrush(c.skeletonBase, c.skeletonShimmer))
+        else
+            Modifier.background(
                 when {
                     !link -> c.surfaceMuted
                     import?.failed == true -> c.attentionContainer
                     else -> c.accentContainer
-                }
+                },
             )
+    Box(
+        // Only a photo still to load watches whether it's on screen.
+        modifier
+            .then(
+                if (recipeId != null && image == null)
+                    Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
+                else Modifier,
+            )
+            .clip(shape)
+            .skeleton(block = true)
+            .then(fill)
             .border(GohoSpacing.hairline, c.outline, shape),
         contentAlignment = Alignment.Center,
     ) {
         if (image != null)
             Image(
-                image.asImageBitmap(),
+                remember(image) { image.asImageBitmap() },
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
             )
-        else if (entry != null && !loading)
+        else if (entry != null && !loading && !reading)
             Icon(
-                painterResource(if (link) R.drawable.ic_link else R.drawable.ic_tag_meals),
+                painterResource(if (link) R.drawable.ic_link else R.drawable.ic_meals),
                 contentDescription = null,
                 tint =
                     when {

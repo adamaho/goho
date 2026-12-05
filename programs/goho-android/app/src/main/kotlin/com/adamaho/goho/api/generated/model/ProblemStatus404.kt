@@ -37,8 +37,6 @@ import kotlinx.serialization.encoding.Encoder
 
 
 /**
- * 
- *
  * Values: _404
  */
 @Serializable(with = ProblemStatus404Serializer::class)

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Goho backup nightly at 03:00 host-local time
+Documentation=https://github.com/adamaho/goho/blob/dev/infra/backup/README.md
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+# A run missed while the host was off is skipped, not caught up at boot.
+Persistent=false
+
+[Install]
+WantedBy=timers.target

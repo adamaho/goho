@@ -24,7 +24,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -125,7 +127,7 @@ internal fun OptionsSheet(
         Box(
             Modifier.fillMaxWidth()
                 .padding(horizontal = GohoSpacing.sheetPadding)
-                .padding(top = GohoSpacing.sheetHeaderTop)
+                .padding(top = GohoSpacing.sheetHeaderTop),
         ) {
             header()
         }
@@ -139,10 +141,10 @@ internal fun OptionsSheet(
                             if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_IN_MILLIS,
                             delayMillis =
                                 if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS,
-                        )
+                        ),
                     ) togetherWith
                         fadeOut(
-                            tween(if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS)
+                            tween(if (reduced) 0 else GohoMotion.SHEET_CONTENT_FADE_OUT_MILLIS),
                         ))
                     .using(
                         SizeTransform { _, _ ->
@@ -150,7 +152,7 @@ internal fun OptionsSheet(
                                 if (reduced) 0 else GohoMotion.SHEET_CONTENT_MILLIS,
                                 easing = FastOutSlowInEasing,
                             )
-                        }
+                        },
                     )
             },
             label = "Options sheet content",
@@ -162,7 +164,7 @@ internal fun OptionsSheet(
                         Modifier.fillMaxWidth()
                             .padding(horizontal = GohoSpacing.sheetPadding)
                             .height(GohoSpacing.hairline)
-                            .background(c.divider)
+                            .background(c.divider),
                     )
                     Spacer(Modifier.height(GohoSpacing.sheetMenuTop))
                     val enabled = pane == OptionsPane.Menu && acting == null
@@ -208,7 +210,9 @@ internal fun OptionsSheet(
                     OptionsMenuItem(
                         deleteLabel,
                         c.onDangerContainer,
-                        { modifier, color -> TrashIcon(modifier, color) },
+                        { modifier, color ->
+                            Icon(painterResource(R.drawable.ic_trash), null, modifier, tint = color)
+                        },
                         enabled,
                     ) {
                         pane = OptionsPane.Delete
@@ -221,7 +225,7 @@ internal fun OptionsSheet(
                 Column(
                     Modifier.fillMaxWidth()
                         .padding(horizontal = GohoSpacing.sheetPadding)
-                        .padding(bottom = GohoSpacing.sheetPadding)
+                        .padding(bottom = GohoSpacing.sheetPadding),
                 ) {
                     if (failed) {
                         Text(
@@ -317,14 +321,14 @@ internal fun Sheet(
                 .clip(GohoShapes.sheet)
                 .background(c.sheet)
                 .verticalScroll(rememberScrollState())
-                .semantics { this.paneTitle = paneTitle }
+                .semantics { this.paneTitle = paneTitle },
         ) {
             Box(
                 Modifier.align(Alignment.CenterHorizontally)
                     .padding(top = GohoSpacing.sheetInset)
                     .size(GohoSpacing.sheetGrabberWidth, GohoSpacing.sheetGrabberHeight)
                     .clip(GohoShapes.pill)
-                    .background(c.grabber)
+                    .background(c.grabber),
             )
             content()
         }
@@ -352,7 +356,7 @@ private fun OptionsMenuItem(
                     c.sheet,
                     if (c.isDark) c.surfaceMutedPressed else c.surfacePressed,
                     progress.coerceIn(0f, 1f),
-                )
+                ),
             )
             .clickable(
                 interaction,

@@ -29,6 +29,10 @@ import com.adamaho.goho.api.generated.model.CategoryKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * A category on the shared roster. New names suit up with the `other` icon and `grey` colour.
@@ -36,7 +40,7 @@ import kotlinx.serialization.Contextual
  * @param id The category's roster number.
  * @param name Trimmed lowercase category name.
  * @param icon Icon identifier for showing the category. Any string can suit up, so pick a fallback for ones you don't know.
- * @param color 
+ * @param color
  * @param kinds Each lineup the category plays for, once. Using a category for receipts or books adds it here.
  */
 @Serializable

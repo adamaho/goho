@@ -1,0 +1,7 @@
+{
+  "extends": "@goho/tool-tsconfig/program",
+  "compilerOptions": {
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"]
+}

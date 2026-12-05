@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "pnpm fmt:check && turbo run lint tsc test:unit openapi:check",
+    "check": "pnpm fmt:check && turbo run lint tsc test:unit openapi:check icons:check",
     "build": "turbo run build",
     "clean": "turbo run clean && rimraf node_modules",
     "dev": "turbo run dev --ui=tui",
@@ -24,8 +24,8 @@
     "turbo": "catalog:"
   },
   "engines": {
-    "node": "^26.12.1",
-    "pnpm": "^12.18.0"
+    "node": "^26.14.0",
+    "pnpm": "^12.26.0"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.26.0"
 }

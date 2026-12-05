@@ -31,8 +31,8 @@ import kotlinx.serialization.Contextual
 /**
  * An exact positive fraction; 4 is 4/1 and a half is 1/2, bud.
  *
- * @param numerator 
- * @param denominator 
+ * @param numerator
+ * @param denominator
  */
 @Serializable
 

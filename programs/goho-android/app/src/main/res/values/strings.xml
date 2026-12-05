@@ -1,5 +1,8 @@
 <resources>
     <string name="books_title">Books</string>
+    <string name="home_title">Home</string>
+    <string name="home_empty_title">Your overview is coming soon</string>
+    <string name="home_empty_body">Spending, books read and recipes added will show up here.</string>
     <string name="books_loading">Loading books…</string>
     <string name="books_load_failed_body">We couldn’t load your books. Let’s try again.</string>
     <string name="books_empty_title">No books yet</string>
@@ -36,10 +39,6 @@
     <string name="scan_options">Scan options</string>
     <string name="scan_delete">Delete scan</string>
     <string name="scan_delete_failed">Couldn’t delete this scan. Try again.</string>
-    <string name="section_title_description">Section: %1$s</string>
-    <string name="section_menu_title">Sections</string>
-    <string name="section_menu_expanded">Menu expanded</string>
-    <string name="section_menu_collapsed">Menu collapsed</string>
     <string name="app_name">Goho</string>
     <string name="add">Add</string>
     <string name="add_menu_title">Add</string>

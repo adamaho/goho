@@ -66,10 +66,11 @@ export interface Interface {
   /** The saved recipe with this ID; none when no recipe has it. */
   readonly findById: (recipeId: RecipeId) => Effect.Effect<Option.Option<Recipe>, PersistenceError>;
   /**
-   * Every recipe without its ingredients, sections or yield, by title A to Z
-   * ignoring case, then newest first.
+   * Recipes without their ingredients, sections or yield, by title A to Z
+   * ignoring case, then newest first, whose title contains `search` literally,
+   * ignoring case and extra whitespace; every recipe for blank `search`.
    */
-  readonly list: Effect.Effect<ReadonlyArray<RecipeSummary>, PersistenceError>;
+  readonly list: (search: string) => Effect.Effect<ReadonlyArray<RecipeSummary>, PersistenceError>;
   /** The stored file and MIME type of the recipe's photo; none without one or a recipe. */
   readonly findImage: (
     recipeId: RecipeId,
@@ -174,10 +175,14 @@ export const layer = Layer.effect(
     });
 
     const selectList = SqlSchema.findAll({
-      Request: Schema.Void,
+      Request: Schema.String,
       Result: RecipeSummary,
-      execute: () => sql`
-        ${selectSummaries} ORDER BY lower(r.title), r.created_at DESC, r.id DESC
+      // Book search's identity text, so both searches normalize alike. strpos
+      // matches literally, so punctuation and LIKE wildcards need no escaping.
+      execute: (search) => sql`
+        ${selectSummaries}
+        WHERE strpos(book_identity_text(r.title), book_identity_text(${search})) > 0
+        ORDER BY lower(r.title), r.created_at DESC, r.id DESC
       `,
     });
 
@@ -286,9 +291,9 @@ export const layer = Layer.effect(
       Effect.mapError((cause) => new PersistenceError({ operation: "findById", cause })),
     );
 
-    const list = selectList(undefined).pipe(
+    const list = Effect.fn("@goho/RecipeRepository.list")(
+      selectList,
       Effect.mapError((cause) => new PersistenceError({ operation: "list", cause })),
-      Effect.withSpan("@goho/RecipeRepository.list"),
     );
 
     const findImage = Effect.fn("@goho/RecipeRepository.findImage")(

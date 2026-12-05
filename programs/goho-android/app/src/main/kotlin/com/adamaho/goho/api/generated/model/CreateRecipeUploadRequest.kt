@@ -32,7 +32,7 @@ import kotlinx.serialization.Contextual
 /**
  * The page to pull a recipe from, bud.
  *
- * @param source 
+ * @param source
  */
 @Serializable
 
