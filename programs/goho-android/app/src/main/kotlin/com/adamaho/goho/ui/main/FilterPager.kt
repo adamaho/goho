@@ -48,8 +48,8 @@ internal fun rememberFilterPagerState(): FilterPagerState {
 /**
  * Filter tabs above a pull-to-refresh pager. Each page receives its filter, the error state to show
  * (outgoing during recovery), whether status content should animate in, and a modifier that hides
- * inactive pages from accessibility. [attentionBadge] chooses the Needs attention count's style.
- * While [searching], the tabs fold away above the pages, and return after the title row.
+ * inactive pages from accessibility. While [searching], the tabs fold away above the pages, and
+ * return after the title row.
  */
 @Composable
 internal fun FilterPager(
@@ -66,7 +66,6 @@ internal fun FilterPager(
     refreshLabel: String,
     refreshProgressLabel: String,
     modifier: Modifier = Modifier,
-    attentionBadge: Boolean = true,
     searching: Boolean = false,
     page:
         @Composable
@@ -116,7 +115,6 @@ internal fun FilterPager(
                                 scope.launch { state.select(if (attentionOnly) 1 else 0, !reduced) }
                         },
                         locale,
-                        attentionBadge = attentionBadge,
                     )
                 }
         }

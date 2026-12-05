@@ -26,6 +26,7 @@ import androidx.core.graphics.scale
 import com.adamaho.goho.R
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.skeleton
+import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -38,10 +39,16 @@ import kotlinx.coroutines.withContext
  * are kept, so a missing, failed or undecodable image is requested again the next time its row
  * needs it. [decode] turns fetched bytes into a bitmap that just covers [box], the row's thumbnail
  * size, on this screen; recipes pass their own, upright by EXIF orientation.
+ *
+ * With [keepCompressed], each fetched thumbnail is also kept as a small lossy WebP (alpha kept,
+ * already upright) within 1/32 of the heap limit, so a thumbnail evicted from the bitmap budget is
+ * decoded again on this device rather than fetched again. Recipes use it for their larger gallery
+ * photos; receipts and books don't.
  */
 internal class ThumbnailCache(
     box: DpSize,
     private val decode: (ByteArray, IntSize) -> Bitmap? = ::decodeThumbnail,
+    keepCompressed: Boolean = false,
     private val loadImage: suspend (String) -> ByteArray?,
 ) {
     /** [box] in this screen's pixels, the size decoded and stored thumbnails cover. */
@@ -55,20 +62,35 @@ internal class ThumbnailCache(
         object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 16).toInt()) {
             override fun sizeOf(key: String, value: Bitmap) = value.byteCount
         }
+    // Compressed copies live on the Java heap, so this budget is what they actually cost.
+    private val compressed =
+        if (keepCompressed)
+            object : LruCache<String, ByteArray>((Runtime.getRuntime().maxMemory() / 32).toInt()) {
+                override fun sizeOf(key: String, value: ByteArray) = value.size
+            }
+        else null
     private val requests = Semaphore(3)
 
     /** An already loaded image, without waiting, so a lifted cover starts from the row's image. */
     fun peek(id: String): Bitmap? = cache.get(id)
 
     /** Stores a photo sent from this device, so its row shows it without fetching it back. */
-    fun put(id: String, bitmap: Bitmap) {
+    suspend fun put(id: String, bitmap: Bitmap) {
         cache.put(id, bitmap)
+        keep(id, bitmap)
     }
 
     suspend fun get(id: String): Bitmap? =
         withContext(Dispatchers.IO) {
             cache.get(id)?.let {
                 return@withContext it
+            }
+            // A thumbnail kept compressed decodes here without waiting for a fetch slot.
+            compressed?.get(id)?.let { bytes ->
+                decode(bytes, target)?.let {
+                    cache.put(id, it)
+                    return@withContext it
+                }
             }
             requests.withPermit {
                 cache.get(id)?.let {
@@ -81,9 +103,26 @@ internal class ThumbnailCache(
                         if (error is CancellationException) throw error
                         null
                     }
-                bitmap?.also { cache.put(id, it) }
+                bitmap?.also {
+                    cache.put(id, it)
+                    keep(id, it)
+                }
             }
         }
+
+    /**
+     * Keeps [bitmap] compressed when this cache does; a copy too large for the budget is skipped.
+     */
+    private suspend fun keep(id: String, bitmap: Bitmap) {
+        val store = compressed ?: return
+        val bytes =
+            withContext(Dispatchers.Default) {
+                ByteArrayOutputStream()
+                    .also { bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, 90, it) }
+                    .toByteArray()
+            }
+        if (bytes.size < store.maxSize()) store.put(id, bytes)
+    }
 }
 
 /**
@@ -107,12 +146,12 @@ private fun decodeThumbnail(bytes: ByteArray, target: IntSize): Bitmap? {
 
 /**
  * The size a [width]×[height] image is decoded to for a row: the smallest that covers [target], as
- * rows crop to fill, never enlarged and never over 384px on its longest side, so a very long
- * receipt stays small.
+ * rows crop to fill, never enlarged and never over [maxEdge] pixels (384 by default) on its longest
+ * side, so a very long receipt stays small.
  */
-internal fun thumbnailSize(width: Int, height: Int, target: IntSize): IntSize {
+internal fun thumbnailSize(width: Int, height: Int, target: IntSize, maxEdge: Int = 384): IntSize {
     val cover = maxOf(target.width.toFloat() / width, target.height.toFloat() / height)
-    val scale = minOf(1f, cover, 384f / maxOf(width, height))
+    val scale = minOf(1f, cover, maxEdge.toFloat() / maxOf(width, height))
     return IntSize(
         (width * scale).roundToInt().coerceAtLeast(1),
         (height * scale).roundToInt().coerceAtLeast(1),

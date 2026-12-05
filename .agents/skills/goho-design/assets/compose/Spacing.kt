@@ -195,7 +195,19 @@ object GohoSpacing {
     val segmentCountGap = 5.dp
     val badgeSize = 20.dp
     val amountMaxWidth = 148.dp
-    val recipeThumb = 40.dp // Square recipe row photo or placeholder, with coverIcon inside.
+    val recipeThumb = 40.dp // Options-sheet header's square photo or placeholder, with coverIcon.
+    // Recipes gallery: two columns of square photos (card shape) with contentGap between them,
+    // directly on the page at screenMargin; captions sit at the textInset.
+    val recipeGalleryRowGap = 22.dp // Below each gallery caption.
+    val recipeGalleryCaptionTop = 10.dp // Photo to its caption.
+    val recipeGalleryCaptionGap = 2.dp // Saved title to its total time.
+    val recipeGalleryTagTop = 6.dp // An import's domain to its Reading tag.
+    val recipeGalleryIcon = 28.dp // Utensils on a saved recipe without a photo.
+    // Failed imports: compact full-width rows above the gallery.
+    val recipeFailedThumb = 44.dp
+    val recipeFailedRowMinHeight = 60.dp
+    val recipeFailedRowVertical = 8.dp
+    val recipeFailedDividerStart = 76.dp // textInset + recipeFailedThumb + thumbToText
     val recipeHeroHeight = 300.dp
     val recipeHeroIcon = 48.dp // Utensils mark on the no-photo hero.
     val recipeSheetOverlap = 24.dp // The page sheet covers the bottom of the hero.
