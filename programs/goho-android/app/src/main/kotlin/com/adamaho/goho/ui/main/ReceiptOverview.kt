@@ -1,6 +1,7 @@
 package com.adamaho.goho.ui.main
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -21,6 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
@@ -29,11 +32,13 @@ import com.adamaho.goho.api.generated.model.Receipt
 import com.adamaho.goho.api.generated.model.ReceiptUploadsList200ResponseDataInner
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.*
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 data class ReceiptOverviewState(
     val uploads: List<ReceiptUploadsList200ResponseDataInner> = emptyList(),
@@ -53,7 +58,10 @@ data class ReceiptOverviewState(
  * hold; failed scans open theirs on a tap or hold, and processing scans are display-only.
  * [thumbnails] outlives section switches so returning to Receipts does not reload photos that
  * already loaded. [uploadToReveal] scrolls to the top, or, when the rows above push it out of view,
- * to that scan's row just below the header fade, until it's listed.
+ * to that scan's row just below the header fade, until it's listed, waiting while [search] is open.
+ * Open [search] filters the list in place by store name once its query has a key, as on Books and
+ * Recipes: only the matching saved receipts stay, under their count and day and week headings, and
+ * the list starts at the top whenever the key changes, including on closing a filtered search.
  */
 @Composable
 internal fun ReceiptOverview(
@@ -61,6 +69,7 @@ internal fun ReceiptOverview(
     onRetryClick: () -> Unit,
     onReceiptClick: (String) -> Unit,
     thumbnails: ThumbnailCache,
+    search: SectionSearch,
     modifier: Modifier = Modifier,
     menuOpen: Boolean = false,
     previewTime: Instant? = null,
@@ -78,14 +87,25 @@ internal fun ReceiptOverview(
         remember(state.receipts, state.uploads, zone) {
             receiptListEntries(state.receipts, state.uploads, zone)
         }
-    val items = remember(entries, today, locale) { receiptListItems(entries, today, locale) }
+    val searchKey = if (search.open) searchKey(search.query.text.toString()) else ""
+    // Saved receipts by store name, newest first; scans have no store name, and so never match.
+    val matches = rememberSearchMatches(entries, searchKey) { listOfNotNull(it.merchant) }
+    val shown = matches ?: entries
+    val filtering = searchKey.isNotEmpty()
+    val items =
+        remember(shown, today, locale, filtering) {
+            receiptListItems(shown, today, locale, counted = filtering)
+        }
     val listState = rememberLazyListState()
     val revealIndex =
         if (uploadToReveal == null) -1
         else items.indexOfFirst { it.key == "upload:$uploadToReveal" }
     val fadeHeight = with(LocalDensity.current) { GohoSpacing.headerFadeHeight.toPx() }
-    LaunchedEffect(uploadToReveal, revealIndex) {
-        if (uploadToReveal == null) return@LaunchedEffect
+    LaunchedEffect(uploadToReveal, revealIndex, search.open) {
+        // A search opened before the scan's row arrived keeps its results and scroll; the reveal
+        // waits until it closes. Then it runs after the closing key's scroll to the top, so it
+        // wins.
+        if (uploadToReveal == null || search.open) return@LaunchedEffect
         // Reset on return, then again when the uploaded row arrives: stable item keys otherwise
         // preserve the old first visible row as rows are inserted above it. When the rows above
         // push it out of view, such as many failed scans, show it, with its heading, just below
@@ -107,19 +127,49 @@ internal fun ReceiptOverview(
     }
     // The held entry's snapshot, so refreshes and its own deletion never change the open sheet.
     var optionsEntry by remember { mutableStateOf<ReceiptListEntry?>(null) }
+    // The options sheet handles Back first while open, including while it deletes.
+    BackHandler(enabled = search.open) { search.close() }
+    // A new key, including closing a filtered search, starts the list at the top in the same
+    // remeasure that applies the new rows, as on Books.
+    val shownKey = remember { arrayOf(searchKey) }
+    SideEffect {
+        if (shownKey[0] != searchKey) {
+            shownKey[0] = searchKey
+            listState.requestScrollToItem(0)
+        }
+    }
     val config = LocalConfiguration.current
     val expanded = config.fontScale >= 1.3f || config.screenWidthDp < GohoSpacing.compactWidth.value
     val optionsKey = optionsEntry?.key
+    val focusManager = LocalFocusManager.current
     val rows =
-        remember(clock, zone, locale, expanded, thumbnails, onReceiptClick, optionsKey) {
+        remember(
+            clock,
+            zone,
+            locale,
+            expanded,
+            thumbnails,
+            onReceiptClick,
+            optionsKey,
+            search,
+            focusManager,
+        ) {
+            // While searching, the keyboard goes away before a receipt's details or options open,
+            // and stays away on returning from details.
             ReceiptRowContext(
                 now = clock,
                 zone = zone,
                 locale = locale,
                 expanded = expanded,
                 thumbnails = thumbnails,
-                onReceiptClick = onReceiptClick,
-                onOptions = { optionsEntry = it },
+                onReceiptClick = {
+                    if (search.open) search.leave(focusManager)
+                    onReceiptClick(it)
+                },
+                onOptions = {
+                    if (search.open) focusManager.clearFocus()
+                    optionsEntry = it
+                },
                 optionsKey = optionsKey,
             )
         }
@@ -128,7 +178,11 @@ internal fun ReceiptOverview(
         refreshing = state.refreshing,
         failed = state.refreshError || state.error,
         enabled =
-            !menuOpen && optionsEntry == null && !state.loading && (state.hasLoaded || state.error),
+            !menuOpen &&
+                optionsEntry == null &&
+                !search.open &&
+                !state.loading &&
+                (state.hasLoaded || state.error),
         onRefresh = onRefresh,
         refreshLabel = stringResource(R.string.receipts_refresh),
         progressLabel = stringResource(R.string.receipts_refreshing),
@@ -151,6 +205,8 @@ internal fun ReceiptOverview(
                 rows = rows,
                 listState = listState,
                 onRetryClick = onRetryClick,
+                search = search.takeIf { it.open },
+                searchKey = searchKey,
                 modifier =
                     if (shownError != state.error) Modifier.clearAndSetSemantics {} else Modifier,
             )
@@ -186,17 +242,21 @@ private sealed interface ReceiptListItem {
     }
 }
 
-/** Unfinished scans with no heading, then saved receipts under their day and week headings. */
+/**
+ * Unfinished scans with no heading, then saved receipts under their day and week headings. When
+ * [counted], a search count line comes first, so the first heading keeps its gap below it.
+ */
 private fun receiptListItems(
     entries: List<ReceiptListEntry>,
     today: LocalDate,
     locale: Locale,
+    counted: Boolean = false,
 ): List<ReceiptListItem> = buildList {
     entries
         .filter { it.status != ReceiptListStatus.Processed }
         .forEachIndexed { index, entry -> add(ReceiptListItem.Row(entry, divider = index > 0)) }
     receiptListSections(entries, today, locale).forEach { section ->
-        add(ReceiptListItem.Heading(section.group, first = isEmpty()))
+        add(ReceiptListItem.Heading(section.group, first = isEmpty() && !counted))
         section.entries.forEachIndexed { index, entry ->
             add(ReceiptListItem.Row(entry, divider = index > 0))
         }
@@ -218,7 +278,10 @@ private data class ReceiptRowContext(
 /**
  * The flat Receipts list, or the empty or load-error state. Only the visible headings and rows
  * compose, each its own lazy item, with quiet inset dividers between rows; a removed row fades out
- * and can't be opened while the rows below slide up, and a heading fades with its last row.
+ * and can't be opened while the rows below slide up, and a heading fades with its last row. While
+ * [search] is open the list pads for the keyboard and dragging it puts the keyboard away; a
+ * non-empty [searchKey] means [items] are its matches, shown under their count, or the no-matches
+ * state. Rows the filter brings back fade in.
  */
 @Composable
 private fun ReceiptListPage(
@@ -230,15 +293,35 @@ private fun ReceiptListPage(
     listState: LazyListState,
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
+    search: SectionSearch? = null,
+    searchKey: String = "",
 ) {
     val showLoading = rememberLoadingVisible(state.loading)
     val reduced = rememberReducedMotion()
-    val empty = rememberEmptyShown(items.isEmpty())
+    val filtering = searchKey.isNotEmpty()
+    // A new key swaps to or from no matches at once; deleting the last match fades its row first.
+    val empty = rememberEmptyShown(items.isEmpty(), resetKey = searchKey)
     // Rows check the current items, so a row fading out can't be opened again.
     val current by rememberUpdatedState(items)
-    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
-    Box(modifier.fillMaxSize()) {
-        if (error || (state.hasLoaded && empty)) {
+    // Rows return with a fade while filtering and as a filtered search closes.
+    var filtered by remember { mutableStateOf(filtering) }
+    LaunchedEffect(filtering) {
+        if (!filtering && !reduced) delay(GohoMotion.SHEET_CONTENT_MILLIS.toLong())
+        filtered = filtering
+    }
+    val fadeIn = filtering || filtered
+    val matchCount = items.count { it is ReceiptListItem.Row }
+    val count =
+        pluralStringResource(
+            R.plurals.receipts_count,
+            matchCount,
+            NumberFormat.getIntegerInstance(rows.locale).format(matchCount),
+        )
+    val noMatches = filtering && empty && !error
+    val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding(excludeIme = search != null)
+    Box(modifier.fillMaxSize().then(if (search != null) Modifier.imePadding() else Modifier)) {
+        if (noMatches && search != null) NoSearchMatches(search)
+        else if (error || (state.hasLoaded && empty)) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
                 Column(
                     Modifier.fillMaxWidth()
@@ -262,6 +345,10 @@ private fun ReceiptListPage(
             }
         } else
             FlatList(listState, bottomPadding) {
+                if (filtering)
+                    item("count", contentType = "count") {
+                        SearchCount(count, Modifier.listRowMotion(this, reduced, fadeIn = true))
+                    }
                 items(
                     items,
                     key = { it.key },
@@ -277,10 +364,10 @@ private fun ReceiptListPage(
                             ReceiptSectionHeading(
                                 sectionTitle(item.group, rows.locale, rows.now, rows.zone),
                                 first = item.first,
-                                modifier = Modifier.listRowMotion(this, reduced),
+                                modifier = Modifier.listRowMotion(this, reduced, fadeIn = fadeIn),
                             )
                         is ReceiptListItem.Row ->
-                            Column(Modifier.listRowMotion(this, reduced)) {
+                            Column(Modifier.listRowMotion(this, reduced, fadeIn = fadeIn)) {
                                 if (item.divider) FlatListDivider(GohoSpacing.thumbWidth)
                                 ReceiptRow(
                                     item.entry,
@@ -311,6 +398,17 @@ private fun ReceiptListPage(
                         }
                     }
             }
+        if (search != null) {
+            DismissKeyboardOnDrag(listState.interactionSource)
+            SearchAnnouncement(
+                when {
+                    noMatches -> noMatchesTitle(search)
+                    filtering -> count
+                    else -> ""
+                },
+                search,
+            )
+        }
     }
 }
 

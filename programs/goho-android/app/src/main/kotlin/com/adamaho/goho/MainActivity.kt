@@ -265,6 +265,13 @@ class MainActivity : ComponentActivity() {
                                             val receiptState = visibleReceiptState
                                             val bookState = books.visibleState
                                             val recipeState = recipes.visibleState
+                                            val receiptSearch =
+                                                rememberSectionSearch(
+                                                    R.string.receipts_search,
+                                                    R.string.receipts_search_placeholder,
+                                                    R.string.receipts_search_empty_title,
+                                                    R.string.receipts_search_empty_body,
+                                                )
                                             val bookSearch =
                                                 rememberSectionSearch(
                                                     R.string.books_search,
@@ -321,12 +328,17 @@ class MainActivity : ComponentActivity() {
                                                     addAlpha = actionAlpha,
                                                     search =
                                                         when (section) {
+                                                            Section.Receipts -> receiptSearch
                                                             Section.Books -> bookSearch
                                                             Section.Recipes -> recipeSearch
                                                             else -> null
                                                         },
                                                     canSearch =
                                                         when (section) {
+                                                            Section.Receipts ->
+                                                                receiptState.hasLoaded &&
+                                                                    receiptState.receipts
+                                                                        .isNotEmpty()
                                                             Section.Books ->
                                                                 bookState.hasLoaded &&
                                                                     bookState.books.isNotEmpty()
@@ -349,6 +361,7 @@ class MainActivity : ComponentActivity() {
                                                                 },
                                                                 deleteReceipt = ::deleteReceipt,
                                                                 thumbnails = receiptThumbnails,
+                                                                search = receiptSearch,
                                                                 onRetryClick = { refreshHistory() },
                                                                 onRefresh = {
                                                                     refreshHistory(
