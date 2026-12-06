@@ -21,7 +21,16 @@ const receipt = {
   total: "11",
   currency: "CAD",
   categories: [groceries],
-  items: [{ id: "7", position: 0, name: "Apples", amount: "11", category: groceries }],
+  items: [
+    {
+      id: "7",
+      position: 0,
+      name: "Apples",
+      originalName: "Apples",
+      amount: "11",
+      category: groceries,
+    },
+  ],
 };
 
 describe("receipts search", () => {

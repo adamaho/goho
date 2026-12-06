@@ -494,6 +494,7 @@ it.effect("upgrades every saved recipe to one untitled section holding its steps
 
     expect(yield* Migrations.run().pipe(Effect.provide(NodeServices.layer))).toEqual([
       [22, "recipe_sections"],
+      [23, "receipt_item_original_names"],
     ]);
 
     // Only the steps moved, into one untitled section; IDs, values and times stay.

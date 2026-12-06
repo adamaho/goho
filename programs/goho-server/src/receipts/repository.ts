@@ -5,7 +5,6 @@ import {
   Receipt as ReceiptSchema,
   ReceiptId,
   ReceiptItemId,
-  type CreateReceiptRequest,
   type PatchReceiptItemRequest,
   type PatchReceiptRequest,
   type Receipt,
@@ -15,6 +14,7 @@ import { Array, Context, Effect, Layer, Option, pipe, Schema } from "effect";
 import { SqlClient, SqlSchema } from "effect/sql";
 
 import * as CategoryRepository from "#src/categories/repository.ts";
+import type { NewReceipt } from "#src/receipts/model.ts";
 import { ReceiptIdFromDatabase, ReceiptItemIdFromDatabase } from "#src/schema.ts";
 import { FileId } from "#src/services/file-storage.ts";
 
@@ -42,7 +42,8 @@ export interface Interface {
   readonly findById: (
     receiptId: ReceiptId,
   ) => Effect.Effect<Option.Option<Receipt>, PersistenceError>;
-  readonly insert: (receipt: CreateReceiptRequest) => Effect.Effect<ReceiptId, PersistenceError>;
+  /** Inserts the receipt; an item without an `originalName` keeps its `name` as one. */
+  readonly insert: (receipt: NewReceipt) => Effect.Effect<ReceiptId, PersistenceError>;
   /**
    * Receipts newest first whose store name contains `search` literally, ignoring
    * case and extra whitespace; every receipt for blank `search`.
@@ -93,15 +94,17 @@ const ItemRow = Schema.Struct({
   id: ReceiptItemIdFromDatabase,
   position: Schema.Int,
   name: Schema.String,
+  originalName: Schema.String,
   amount: DecimalString,
   category: Category,
-});
+}).pipe(Schema.encodeKeys({ originalName: "original_name" }));
 
 const ReceiptListRow = Schema.Struct({
   ...ReceiptRow.fields,
   item_id: Schema.NullOr(ReceiptItemIdFromDatabase),
   item_position: Schema.NullOr(Schema.Int),
   item_name: Schema.NullOr(Schema.String),
+  item_original_name: Schema.NullOr(Schema.String),
   item_amount: Schema.NullOr(DecimalString),
   item_category: Schema.NullOr(Category),
 });
@@ -110,6 +113,7 @@ const ItemInsertRow = Schema.Struct({
   receipt_id: ReceiptId,
   position: Schema.Int,
   name: Schema.String,
+  original_name: Schema.String,
   amount: DecimalString,
   category_id: CategoryId,
 });
@@ -223,7 +227,8 @@ export const layer = Layer.effect(
     });
 
     const selectItems = sql.literal(`
-      SELECT i.id, i.position, i.name, i.amount::text, ${categoryObject} AS category
+      SELECT i.id, i.position, i.name, i.original_name, i.amount::text,
+        ${categoryObject} AS category
       FROM receipt_items i JOIN categories c ON c.id = i.category_id
     `);
 
@@ -275,7 +280,7 @@ export const layer = Layer.effect(
         SELECT r.id, r.store_name, r.receipt_date::text,
           r.subtotal::text, r.tax::text, r.total::text, r.currency,
           i.id AS item_id, i.position AS item_position, i.name AS item_name,
-          i.amount::text AS item_amount,
+          i.original_name AS item_original_name, i.amount::text AS item_amount,
           CASE WHEN i.id IS NOT NULL THEN ${sql.literal(categoryObject)} END AS item_category
         FROM receipts r
         LEFT JOIN (receipt_items i JOIN categories c ON c.id = i.category_id)
@@ -309,7 +314,7 @@ export const layer = Layer.effect(
     // Callers may compose this into a larger transaction, where it becomes a savepoint.
 
     const insert = Effect.fn("@goho/ReceiptRepository.insert")(
-      function* (receipt: CreateReceiptRequest) {
+      function* (receipt: NewReceipt) {
         return yield* sql.withTransaction(
           Effect.gen(function* () {
             const { id } = yield* insertReceiptRow(receipt);
@@ -327,6 +332,7 @@ export const layer = Layer.effect(
                   receipt_id: id,
                   position,
                   name: item.name,
+                  original_name: item.originalName ?? item.name,
                   amount: item.amount,
                   category_id: categoryId,
                 };
@@ -363,6 +369,7 @@ export const layer = Layer.effect(
             row.item_id !== null &&
             row.item_position !== null &&
             row.item_name !== null &&
+            row.item_original_name !== null &&
             row.item_amount !== null &&
             row.item_category !== null
           ) {
@@ -370,6 +377,7 @@ export const layer = Layer.effect(
               id: row.item_id,
               position: row.item_position,
               name: row.item_name,
+              originalName: row.item_original_name,
               amount: row.item_amount,
               category: row.item_category,
             });

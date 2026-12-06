@@ -16,9 +16,20 @@ export const parsedReceipt = ParsedReceipt.make({
   transaction: {
     currency: "CAD",
     items: [
-      { name: "Apples (2)", price: 0.3333333333333333, category: "groceries" },
-      { name: "Apples", price: 0.3333333333333333, category: "groceries" },
-      { name: "Adjustment", price: -1, category: "groceries" },
+      {
+        // A printed pack size stays in the original; only the name drops the quantity.
+        originalName: "EGGS LRG (12)",
+        name: "Large Eggs (2)",
+        price: 0.3333333333333333,
+        category: "groceries",
+      },
+      {
+        originalName: "EGGS LRG (12)",
+        name: "Large Eggs",
+        price: 0.3333333333333333,
+        category: "groceries",
+      },
+      { originalName: "ADJUSTMENT", name: "Adjustment", price: -1, category: "groceries" },
     ],
     subtotal: 10.25,
     tax: 0.75,

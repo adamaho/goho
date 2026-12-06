@@ -12,6 +12,7 @@ const item = {
   id: "9007199254740993",
   position: 0,
   name: "Granny Smith apples",
+  originalName: "Apples",
   amount: "4.5",
   category: { id: "9", name: "snacks", icon: "other", color: "grey", kinds: ["receipt"] },
 };

@@ -29,7 +29,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * Line item details to correct. Send a name, a category, or both; left-out fields stay put, and values are trimmed and stay nonempty.
+ * Line item details to correct. Send a name, a category, or both; left-out fields stay put, and values are trimmed and stay nonempty. A new name changes the display name only; `originalName` stays put and can't be sent.
  *
  * @param name Item name on the receipt.
  * @param category Item category name. It is saved trimmed and lowercase; a name not on the roster yet joins it.

@@ -298,6 +298,7 @@ it.effect("applies migrations from empty and does not reapply completed migratio
       { name: "recipe_url_identity" },
       { name: "book_cover_file" },
       { name: "recipe_sections" },
+      { name: "receipt_item_original_names" },
     ]);
     // The canonical catalog is seeded with its display metadata.
     expect(yield* sql`SELECT name, icon, color FROM categories ORDER BY id`).toEqual([
@@ -327,8 +328,8 @@ it.effect("applies migrations from empty and does not reapply completed migratio
       VALUES ('Example Store', '2026-10-01', 1, 0, 1)
     `;
     yield* sql`
-      INSERT INTO receipt_items (receipt_id, position, name, amount, category_id)
-      SELECT receipts.id, 0, 'Apples', 1, categories.id
+      INSERT INTO receipt_items (receipt_id, position, name, original_name, amount, category_id)
+      SELECT receipts.id, 0, 'Apples', 'APLS', 1, categories.id
       FROM receipts, categories WHERE categories.name = 'groceries'
     `;
     for (const statement of [
@@ -347,6 +348,18 @@ it.effect("applies migrations from empty and does not reapply completed migratio
         SELECT id, 1, 'Pears', 1, 9999 FROM receipts
       `,
       sql`UPDATE receipt_items SET category_id = NULL`,
+      // Every item keeps a nonempty original name; direct SQL must supply one.
+      sql`
+        INSERT INTO receipt_items (receipt_id, position, name, amount, category_id)
+        SELECT receipts.id, 1, 'Pears', 1, categories.id
+        FROM receipts, categories WHERE categories.name = 'groceries'
+      `,
+      sql`
+        INSERT INTO receipt_items (receipt_id, position, name, original_name, amount, category_id)
+        SELECT receipts.id, 1, 'Pears', ' ', 1, categories.id
+        FROM receipts, categories WHERE categories.name = 'groceries'
+      `,
+      sql`UPDATE receipt_items SET original_name = NULL`,
       sql`DELETE FROM categories WHERE name = 'groceries'`,
     ]) {
       expect(Result.isFailure(yield* Effect.result(statement))).toBe(true);
@@ -660,11 +673,46 @@ it.effect("finds one receipt with its distinct item categories and none for a mi
         currency: "CAD",
         categories: [groceries, shopping],
         items: [
-          { id: milk, position: 0, name: "Milk", amount: "4.00", category: groceries },
-          { id: shirt, position: 1, name: "Shirt", amount: "8.00", category: shopping },
-          { id: apples, position: 2, name: "Apples", amount: "0.25", category: groceries },
-          { id: bread, position: 3, name: "Bread", amount: "3.00", category: groceries },
-          { id: socks, position: 4, name: "Socks", amount: "5.00", category: shopping },
+          {
+            id: milk,
+            position: 0,
+            name: "Milk",
+            originalName: "Milk",
+            amount: "4.00",
+            category: groceries,
+          },
+          {
+            id: shirt,
+            position: 1,
+            name: "Shirt",
+            originalName: "Shirt",
+            amount: "8.00",
+            category: shopping,
+          },
+          {
+            id: apples,
+            position: 2,
+            name: "Apples",
+            originalName: "Apples",
+            amount: "0.25",
+            category: groceries,
+          },
+          {
+            id: bread,
+            position: 3,
+            name: "Bread",
+            originalName: "Bread",
+            amount: "3.00",
+            category: groceries,
+          },
+          {
+            id: socks,
+            position: 4,
+            name: "Socks",
+            originalName: "Socks",
+            amount: "5.00",
+            category: shopping,
+          },
         ],
       }),
     );
@@ -759,14 +807,32 @@ it.effect("persists repeated items and exact decimal amounts", () =>
     ]);
     expect(
       yield* sql`
-        SELECT i.position, i.name, i.amount, c.name AS category
+        SELECT i.position, i.name, i.original_name, i.amount, c.name AS category
         FROM receipt_items i JOIN categories c ON c.id = i.category_id
         WHERE i.receipt_id = ${receiptId} ORDER BY i.position
       `,
     ).toEqual([
-      { position: 0, name: "Apples", amount: "0.3333333333333333", category: "groceries" },
-      { position: 1, name: "Apples", amount: "0.3333333333333333", category: "groceries" },
-      { position: 2, name: "Adjustment", amount: "-1", category: "groceries" },
+      {
+        position: 0,
+        name: "Large Eggs",
+        original_name: "EGGS LRG (12)",
+        amount: "0.3333333333333333",
+        category: "groceries",
+      },
+      {
+        position: 1,
+        name: "Large Eggs",
+        original_name: "EGGS LRG (12)",
+        amount: "0.3333333333333333",
+        category: "groceries",
+      },
+      {
+        position: 2,
+        name: "Adjustment",
+        original_name: "ADJUSTMENT",
+        amount: "-1",
+        category: "groceries",
+      },
     ]);
   }).pipe(Effect.provide(DatabaseLive)),
 );
@@ -1117,7 +1183,7 @@ it.effect("gives populated items unique BIGINT IDs without changing their data o
     const renamed = Option.getOrThrow(
       yield* repo.updateItem(ReceiptId.make("1"), ids[1]!, { name: "Pears" }),
     );
-    expect(renamed).toEqual({ ...migrated.items[1], name: "Pears" });
+    expect(renamed).toEqual({ ...migrated.items[1], name: "Pears", originalName: "Apples" });
     const reread = Option.getOrThrow(yield* repo.findById(ReceiptId.make("1")));
     expect(reread.items.map(({ id, name }) => ({ id, name }))).toEqual([
       { id: ids[0], name: "Apples" },
@@ -1125,8 +1191,8 @@ it.effect("gives populated items unique BIGINT IDs without changing their data o
     ]);
 
     const insertItem = (position: number, name: string) => sql<{ id: string }>`
-      INSERT INTO receipt_items (receipt_id, position, name, amount, category_id)
-      SELECT 2, ${position}, ${name}, 1, id FROM categories WHERE name = 'groceries'
+      INSERT INTO receipt_items (receipt_id, position, name, original_name, amount, category_id)
+      SELECT 2, ${position}, ${name}, ${name}, 1, id FROM categories WHERE name = 'groceries'
       RETURNING id::text
     `;
     const [inserted] = yield* insertItem(1, "Pears");
@@ -1196,15 +1262,133 @@ it.effect("keeps item IDs through renames and direct position changes", () =>
         id: apples,
         position: 1,
         name: "Granny Smith apples",
+        // Renames change only the display name.
+        originalName: "Apples",
         amount: "12.00",
         category: groceries,
       }),
     );
     expect(Option.getOrThrow(yield* repo.findById(receiptId)).items).toEqual([
-      { id: adjustment, position: 0, name: "Adjustment", amount: "-1.0", category: groceries },
+      {
+        id: adjustment,
+        position: 0,
+        name: "Adjustment",
+        originalName: "Adjustment",
+        amount: "-1.0",
+        category: groceries,
+      },
       Option.getOrThrow(renamed),
     ]);
   }).pipe(Effect.provide(DatabaseLive)),
+);
+
+it.effect(
+  "snapshots each populated item's current name as its original without other changes",
+  () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql`
+      INSERT INTO receipts (store_name, receipt_date, subtotal, tax, total) VALUES
+        ('Scanned Store', '2026-10-01', 11, 0, 11),
+        ('Manual Store', '2026-10-02', 5, 0, 5)
+    `;
+      yield* sql`
+      INSERT INTO receipt_items (receipt_id, position, name, amount, category_id)
+      SELECT item.receipt_id, item.position, item.name, item.amount, categories.id
+      FROM (VALUES (1, 0, 'GRNY SMTH APL', 10), (1, 1, 'Adjustment', 1), (2, 0, 'Pears', 5))
+        AS item (receipt_id, position, name, amount),
+        categories
+      WHERE categories.name = 'groceries'
+    `;
+      // A version 2 scan's evidence, recorded before items had original names.
+      const { items: _, ...transaction } = parsedReceipt.transaction;
+      const legacyPayload = {
+        ...parsedReceipt,
+        transaction: {
+          ...transaction,
+          items: [{ name: "GRNY SMTH APL", price: 10, category: "groceries" }],
+        },
+      };
+      yield* sql`
+      INSERT INTO receipt_uploads (
+        id, file_id, file_name, content_type, status, receipt_id, extraction_version,
+        extracted_payload
+      ) VALUES (
+        '7d89d8f7-6f0c-4df2-a2a9-94771638ac99', 'stored-photo', 'receipt.png', 'image/png',
+        'succeeded', 1, 2, ${JSON.stringify(legacyPayload)}::jsonb
+      )
+    `;
+      // Corrected before the upgrade, with history; the scan's wording is gone from the row.
+      yield* sql`UPDATE receipt_items SET name = 'Granny Smith apples' WHERE receipt_id = 1 AND position = 0`;
+      yield* sql`UPDATE receipt_items SET name = 'Bosc pears' WHERE receipt_id = 2`;
+      // Earlier, distinct times show the backfill does not touch them.
+      yield* sql`ALTER TABLE receipts DISABLE TRIGGER USER`;
+      yield* sql`ALTER TABLE receipt_items DISABLE TRIGGER USER`;
+      yield* sql`UPDATE receipts SET created_at = '2026-10-01T12:00:00Z', updated_at = '2026-10-03Z'`;
+      yield* sql`
+      UPDATE receipt_items SET created_at = '2026-10-01T12:00:00Z', updated_at = '2026-10-02Z'
+    `;
+      yield* sql`ALTER TABLE receipts ENABLE TRIGGER USER`;
+      yield* sql`ALTER TABLE receipt_items ENABLE TRIGGER USER`;
+      const snapshot = Effect.all([
+        sql`SELECT * FROM receipts ORDER BY id`,
+        sql`SELECT * FROM receipt_items ORDER BY id`,
+        sql`SELECT * FROM receipt_uploads`,
+        catalogRows,
+        historyRows,
+      ]);
+      const [receiptsBefore, itemsBefore, uploadsBefore, catalogBefore, historyBefore] =
+        yield* snapshot;
+      expect(historyBefore[1]).toHaveLength(2);
+
+      expect(yield* Migrations.run().pipe(Effect.provide(NodeServices.layer))).toEqual([
+        [23, "receipt_item_original_names"],
+      ]);
+
+      // Only the new column changed: no timestamps, history, categories or upload evidence.
+      expect(yield* snapshot).toEqual([
+        receiptsBefore,
+        itemsBefore.map((item) => ({ ...item, original_name: item.name })),
+        uploadsBefore,
+        catalogBefore,
+        historyBefore,
+      ]);
+      expect(
+        (yield* sql<{ name: string; original_name: string }>`
+        SELECT name, original_name FROM receipt_items ORDER BY id
+      `).map(({ name, original_name }) => [name, original_name]),
+      ).toEqual([
+        ["Granny Smith apples", "Granny Smith apples"],
+        ["Adjustment", "Adjustment"],
+        ["Bosc pears", "Bosc pears"],
+      ]);
+
+      // Reads return the snapshot; a later rename leaves it in place.
+      const repo = yield* Effect.provide(Repository.Service, RepositoriesLive);
+      const [apples] = yield* itemIds(ReceiptId.make("1"));
+      const renamed = yield* repo.updateItem(ReceiptId.make("1"), apples!, { name: "Apples" });
+      expect(Option.map(renamed, ({ name, originalName }) => ({ name, originalName }))).toEqual(
+        Option.some({ name: "Apples", originalName: "Granny Smith apples" }),
+      );
+      expect(
+        (yield* repo.list("")).map(({ items }) =>
+          items.map(({ name, originalName }) => ({ name, originalName })),
+        ),
+      ).toEqual([
+        [{ name: "Bosc pears", originalName: "Bosc pears" }],
+        [
+          { name: "Apples", originalName: "Granny Smith apples" },
+          { name: "Adjustment", originalName: "Adjustment" },
+        ],
+      ]);
+      expect(yield* Migrations.run().pipe(Effect.provide(NodeServices.layer))).toEqual([]);
+    }).pipe(
+      Effect.provide(
+        migratedDatabase(
+          Object.fromEntries(Object.entries(Migrations.all).filter(([id]) => id < "0023")),
+        ),
+      ),
+    ),
 );
 
 const UploadProcessingLive = Layer.mergeAll(
@@ -1265,12 +1449,38 @@ it.effect("processes uploads into current catalog categories and keeps their evi
     expect(saved.categories).toEqual([groceries, shopping]);
     const ids = yield* itemIds(receiptId);
     expect(new Set(ids).size).toBe(3);
+    // Each item keeps its printed wording, pack size included, beside its readable name,
+    // which drops the purchase quantity as before.
     expect(
-      saved.items.map(({ id, position, name, category }) => ({ id, position, name, category })),
+      saved.items.map(({ id, position, name, originalName, category }) => ({
+        id,
+        position,
+        name,
+        originalName,
+        category,
+      })),
     ).toEqual([
-      { id: ids[0], position: 0, name: "Apples", category: groceries },
-      { id: ids[1], position: 1, name: "Apples", category: groceries },
-      { id: ids[2], position: 2, name: "Adjustment", category: shopping },
+      {
+        id: ids[0],
+        position: 0,
+        name: "Large Eggs",
+        originalName: "EGGS LRG (12)",
+        category: groceries,
+      },
+      {
+        id: ids[1],
+        position: 1,
+        name: "Large Eggs",
+        originalName: "EGGS LRG (12)",
+        category: groceries,
+      },
+      {
+        id: ids[2],
+        position: 2,
+        name: "Adjustment",
+        originalName: "ADJUSTMENT",
+        category: shopping,
+      },
     ]);
 
     // A manually added category is offered to, and accepted from, the next extraction.
@@ -1309,13 +1519,16 @@ it.effect("processes uploads into current catalog categories and keeps their evi
     `;
     const evidence = yield* extraction;
     // The original extraction keeps the categories as the model returned them.
-    expect(evidence).toEqual([{ extraction_version: 2, extracted_payload: mixed }]);
-    yield* repo.updateItem(receiptId, ids[0]!, { name: "Granny Smith apples" });
+    expect(evidence).toEqual([{ extraction_version: 3, extracted_payload: mixed }]);
+    const renamed = yield* repo.updateItem(receiptId, ids[0]!, { name: "Free-range eggs" });
+    expect(Option.map(renamed, ({ name, originalName }) => ({ name, originalName }))).toEqual(
+      Option.some({ name: "Free-range eggs", originalName: "EGGS LRG (12)" }),
+    );
     yield* repo.update(receiptId, { storeName: "Corner Store" });
     expect(yield* extraction).toEqual(evidence);
     expect((yield* history).map(({ field, after_value }) => ({ field, after_value }))).toEqual([
       { field: "category", after_value: "snacks" },
-      { field: "item_name", after_value: "Granny Smith apples" },
+      { field: "item_name", after_value: "Free-range eggs" },
       { field: "store_name", after_value: "Corner Store" },
     ]);
   }).pipe(Effect.provide(UploadProcessingLive)),
@@ -1337,8 +1550,8 @@ it.effect(
         VALUES ('Example Store', '2011-10-26', 10, 1, 11)
       `;
           yield* sql`
-        INSERT INTO receipt_items (receipt_id, position, name, amount, category_id)
-        SELECT receipts.id, 0, 'Apples', 11, categories.id FROM receipts, categories
+        INSERT INTO receipt_items (receipt_id, position, name, original_name, amount, category_id)
+        SELECT receipts.id, 0, 'Apples', 'Apples', 11, categories.id FROM receipts, categories
       `;
           yield* sql`
         INSERT INTO receipt_uploads (id, file_id, file_name, content_type, status)
@@ -1379,8 +1592,8 @@ it.effect("touches only affected parents for item inserts, edits, moves and dele
         ('Unrelated Store', '2026-10-11', 10, 1, 11)
     `;
     const insertApples = sql`
-      INSERT INTO receipt_items (receipt_id, position, name, amount, category_id)
-      SELECT 1, 0, 'Apples', 11, id FROM categories WHERE name = 'groceries'
+      INSERT INTO receipt_items (receipt_id, position, name, original_name, amount, category_id)
+      SELECT 1, 0, 'Apples', 'Apples', 11, id FROM categories WHERE name = 'groceries'
     `;
     const snapshot = sql<{ id: number; created_at: string; updated_at: string }>`
       SELECT id::int, created_at::text, updated_at::text FROM receipts ORDER BY id
@@ -1761,6 +1974,9 @@ it.effect("saves HTTP corrections that GET and list return, and rejects bad ones
       [`/receipts/${receiptId}/items/${first}`, { name: " " }],
       [`/receipts/${receiptId}/items/${first}`, {}],
       [`/receipts/${receiptId}/items/${first}`, { name: "Pears", category: " " }],
+      // The original name is read-only, alone or beside a valid rename.
+      [`/receipts/${receiptId}/items/${first}`, { originalName: "Pears" }],
+      [`/receipts/${receiptId}/items/${first}`, { name: "Pears", originalName: "Pears" }],
       [`/receipts/${receiptId}/items/0${first}`, { name: "Pears" }],
       // Positions are not a fallback lookup.
       [`/receipts/${receiptId}/items/0`, { name: "Pears" }],
@@ -1802,7 +2018,14 @@ it.effect("saves HTTP corrections that GET and list return, and rejects bad ones
     });
     // Exactly the saved item comes back, with no receipt fields alongside it.
     expect(yield* trimmedItem.json).toStrictEqual({
-      data: { id: first, position: 0, name: "Pears", amount: "12.00", category: snacks },
+      data: {
+        id: first,
+        position: 0,
+        name: "Pears",
+        originalName: "Apples",
+        amount: "12.00",
+        category: snacks,
+      },
     });
     const groceries = original.categories[0];
     const renamed = yield* client.receipts.patchItem({
@@ -1810,16 +2033,38 @@ it.effect("saves HTTP corrections that GET and list return, and rejects bad ones
       payload: { name: "Coupon" },
     });
     expect(renamed).toEqual({
-      data: { id: second, position: 1, name: "Coupon", amount: "-1.0", category: groceries },
+      data: {
+        id: second,
+        position: 1,
+        name: "Coupon",
+        originalName: "Adjustment",
+        amount: "-1.0",
+        category: groceries,
+      },
     });
     const saved = {
       ...original,
       storeName: "Corner Store",
       receiptDate: "2024-09-02",
       categories: [snacks, groceries],
+      // Corrections change display names only; GET and list keep the originals.
       items: [
-        { id: first, position: 0, name: "Pears", amount: "12.00", category: snacks },
-        { id: second, position: 1, name: "Coupon", amount: "-1.0", category: groceries },
+        {
+          id: first,
+          position: 0,
+          name: "Pears",
+          originalName: "Apples",
+          amount: "12.00",
+          category: snacks,
+        },
+        {
+          id: second,
+          position: 1,
+          name: "Coupon",
+          originalName: "Adjustment",
+          amount: "-1.0",
+          category: groceries,
+        },
       ],
     };
     expect(yield* client.receipts.get({ params: { receiptId } })).toEqual({ data: saved });
@@ -1924,6 +2169,7 @@ it.effect("adds edit history to populated databases without baselines or changed
       { name: "recipe_url_identity" },
       { name: "book_cover_file" },
       { name: "recipe_sections" },
+      { name: "receipt_item_original_names" },
     ]);
     expect(yield* snapshot).toEqual(before);
     expect(yield* history).toEqual([]);
@@ -2279,7 +2525,13 @@ it.effect("makes populated categories receipt categories without changing data o
 
     yield* Migrations.run().pipe(Effect.provide(NodeServices.layer));
 
-    expect(yield* snapshot).toEqual(before);
+    // Later migrations only add each item's original name.
+    const [receiptsBefore, itemsBefore, historyBefore] = before;
+    expect(yield* snapshot).toEqual([
+      receiptsBefore,
+      itemsBefore.map((item) => ({ ...item, original_name: item.name })),
+      historyBefore,
+    ]);
     // Existing categories keep their IDs, metadata and timestamps; only nonfiction is new.
     const categoriesAfter = yield* categoryRows;
     expect(categoriesAfter.slice(0, -1)).toEqual(categoriesBefore);

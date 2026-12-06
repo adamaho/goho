@@ -4203,8 +4203,13 @@
           },
           "name": {
             "type": "string",
-            "description": "Item name on the receipt.",
-            "examples": ["Apples"]
+            "description": "The item's display name; corrections change it. Show this one, bud.",
+            "examples": ["Granny Smith apples"]
+          },
+          "originalName": {
+            "type": "string",
+            "description": "The item's wording as first saved: the printed text, abbreviations and all, from a scan, or the submitted name otherwise. Read-only; corrections never touch it. Items saved before it suited up carry their name from then.",
+            "examples": ["GRNY SMTH APL"]
           },
           "amount": {
             "allOf": [
@@ -4228,14 +4233,15 @@
             ]
           }
         },
-        "required": ["id", "position", "name", "amount", "category"],
+        "required": ["id", "position", "name", "originalName", "amount", "category"],
         "additionalProperties": false,
         "description": "A saved receipt line item in its original slot.",
         "examples": [
           {
             "id": "7",
             "position": 0,
-            "name": "Apples",
+            "name": "Granny Smith apples",
+            "originalName": "GRNY SMTH APL",
             "amount": "10.25",
             "category": {
               "id": "3",
@@ -4281,7 +4287,7 @@
         },
         "additionalProperties": false,
         "minProperties": 1,
-        "description": "Line item details to correct. Send a name, a category, or both; left-out fields stay put, and values are trimmed and stay nonempty.",
+        "description": "Line item details to correct. Send a name, a category, or both; left-out fields stay put, and values are trimmed and stay nonempty. A new name changes the display name only; `originalName` stays put and can't be sent.",
         "examples": [
           {
             "name": "Granny Smith apples"
@@ -4446,6 +4452,7 @@
                 "id": "7",
                 "position": 0,
                 "name": "Apples",
+                "originalName": "Apples",
                 "amount": "10.25",
                 "category": {
                   "id": "3",

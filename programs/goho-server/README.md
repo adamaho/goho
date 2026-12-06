@@ -143,7 +143,9 @@ with the upload record in PostgreSQL.
 ### Get receipt upload status
 
 `GET /receipt-uploads/:uploadId` returns `queued`, `processing`, `succeeded`, or
-`failed`. A successful upload includes its generated receipt ID. A failed upload
+`failed`. A successful upload includes its generated receipt ID. Each scanned item's
+`originalName` is the item wording as printed, abbreviations and all, and its
+`name` is a readable version of it. A failed upload
 includes a stable failure code; diagnostic details remain in server logs.
 
 A valid UUID with no matching upload returns HTTP 404 with `ReceiptUploadNotFound`.
@@ -187,8 +189,8 @@ Every item names its own `category`. Categories are saved and returned in
 lowercase, so `Groceries` and `groceries` are the same category; an unfamiliar
 name adds a new one with the generic `other` icon and `grey` colour. The complete
 receipt is returned under `data`. Each returned item has a server-generated `id`,
-a decimal string like receipt IDs, its zero-based `position` in the receipt, and
-its `category` object (`id`, `name`, `icon`, `color`, and `kinds`). `icon` is a free-form
+a decimal string like receipt IDs, its zero-based `position` in the receipt, an
+`originalName` equal to the submitted `name`, and its `category` object (`id`, `name`, `icon`, `color`, and `kinds`). `icon` is a free-form
 identifier string, so clients should fall back for ones they don't know; `color`
 is one of the fixed palette keys. `kinds` lists, once each and in a fixed order,
 whether the category is used for `receipt` items, `book`s, or both; books and
@@ -196,8 +198,8 @@ receipts share one catalog. A receipt has no
 category of its own: its `categories` lists each distinct item category once, in
 item order.
 
-Invalid payloads, including unsupported fields on the receipt or any item, return
-HTTP 400 with a validation problem and save nothing. Persistence failures
+Invalid payloads, including unsupported fields on the receipt or any item such as
+`originalName`, return HTTP 400 with a validation problem and save nothing. Persistence failures
 return HTTP 500 with `ReceiptsUnavailable`.
 
 ### Correct a receipt
@@ -208,14 +210,16 @@ receipt under `data`.
 
 `PATCH /receipts/:receiptId/items/:itemId` corrects the `name`, `category`, or
 both of an existing item on that receipt, using its `id`. It returns HTTP 200
-with only the saved item (`id`, `position`, `name`, `amount`, and `category`)
-under `data`; fetch the receipt to see the rest of it, including its updated
+with only the saved item (`id`, `position`, `name`, `originalName`, `amount`,
+and `category`) under `data`; fetch the receipt to see the rest of it, including its updated
 `categories`.
 
 Names and categories are trimmed and must stay nonempty, and categories are
 saved in lowercase as on creation; dates must be real
-`YYYY-MM-DD` dates. Amounts, currency, item positions, the item lineup, the
-upload record, the original photo, and stored extraction data do not change.
+`YYYY-MM-DD` dates. `name` is the item's display name; `originalName` keeps the
+wording the item was saved with and cannot be corrected. Amounts, currency, item
+positions, the item lineup, the upload record, the original photo, and stored
+extraction data do not change.
 Repeating a correction with the same values succeeds, and later corrections win.
 
 Empty bodies, unsupported or null fields, invalid values, malformed receipt IDs,

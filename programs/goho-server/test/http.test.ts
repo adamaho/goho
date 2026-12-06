@@ -66,6 +66,7 @@ const receipt = Receipt.make({
   categories: [groceries],
   items: Array.map(createPayload.items, (item, position) => ({
     ...item,
+    originalName: item.name,
     id: ReceiptItemId.make(String(position + 7)),
     position,
     category: groceries,
@@ -518,6 +519,8 @@ it.effect("rejects unknown receipt and item creation fields before saving anythi
       { ...createPayload, category: "Groceries" },
       { ...createPayload, id: "43" },
       { ...createPayload, items: [{ ...createPayload.items[0], position: 1 }] },
+      // The original name is always the submitted name; it cannot be sent apart.
+      { ...createPayload, items: [{ ...createPayload.items[0], originalName: "APL" }] },
       {
         ...createPayload,
         items: [createPayload.items[0], { ...createPayload.items[0], id: "8" }],
@@ -819,6 +822,8 @@ it.effect("corrects an item by ID through the generated client and returns only 
         id: maxId,
         position: 0,
         name: "Granny Smith apples",
+        // A rename changes only the display name.
+        originalName: "Apples",
         amount: "11",
         category: snacks,
       },
@@ -907,6 +912,10 @@ it.effect(
         { name: "Pears", position: 1 },
         { name: "Pears", id: "8" },
         { name: "Pears", currency: "USD" },
+        // The original name is read-only, alone or beside a valid rename.
+        { originalName: "Pears" },
+        { name: "Pears", originalName: "Pears" },
+        { originalName: null },
         null,
         [],
         "Pears",
