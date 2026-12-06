@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -31,25 +32,47 @@ import com.adamaho.goho.ui.components.*
 
 /**
  * A section's search, shared by the header that edits it and the content that it filters: whether
- * it is open, its [query] and the [focus] of its field. [label] names the search button and
- * [placeholder] fills the empty field.
+ * it is open, its [query] and the [focus] of its field. [label] names the search button,
+ * [placeholder] fills the empty field, and [emptyTitle] (with the query) and [emptyBody] describe
+ * no matches. [focusOnShow] is false from [leave] until the next [open].
  */
 @Stable
 class SectionSearch(
     @StringRes val label: Int,
     @StringRes val placeholder: Int,
+    @StringRes val emptyTitle: Int,
+    @StringRes val emptyBody: Int,
     open: Boolean = false,
     val query: TextFieldState = TextFieldState(),
+    focusOnShow: Boolean = true,
 ) {
     var open by mutableStateOf(open)
         private set
 
     val focus = FocusRequester()
 
+    /**
+     * Whether the field takes focus as the search header appears: on opening, but not after
+     * [leave], however often the header returns, until search opens again. It's saved with the
+     * search, since the screen [leave] opens disposes the header and this state.
+     */
+    internal var focusOnShow = focusOnShow
+        private set
+
     /** Each search starts empty; closing keeps the query so the outgoing field doesn't change. */
     fun open() {
         query.clearText()
+        focusOnShow = true
         open = true
+    }
+
+    /**
+     * Puts the keyboard away before a result opens a screen over the section, which leaves the
+     * header's composition; returning keeps it away, as when a result opens over the list.
+     */
+    fun leave(focusManager: FocusManager) {
+        focusManager.clearFocus()
+        focusOnShow = false
     }
 
     fun close() {
@@ -70,28 +93,40 @@ class SectionSearch(
 
 /** Keeps a [SectionSearch] and its query with the screen's other saveable state. */
 @Composable
-fun rememberSectionSearch(@StringRes label: Int, @StringRes placeholder: Int): SectionSearch =
+fun rememberSectionSearch(
+    @StringRes label: Int,
+    @StringRes placeholder: Int,
+    @StringRes emptyTitle: Int,
+    @StringRes emptyBody: Int,
+): SectionSearch =
     rememberSaveable(
         saver =
             listSaver(
-                save = { listOf(it.open, it.query.text.toString()) },
+                save = { listOf(it.open, it.query.text.toString(), it.focusOnShow) },
                 restore = {
                     SectionSearch(
                         label,
                         placeholder,
+                        emptyTitle,
+                        emptyBody,
                         it[0] as Boolean,
                         TextFieldState(it[1] as String),
+                        // State saved before this flag existed has no third value.
+                        it.getOrNull(2) as? Boolean ?: true,
                     )
                 },
             ),
     ) {
-        SectionSearch(label, placeholder)
+        SectionSearch(label, placeholder, emptyTitle, emptyBody)
     }
 
-/** Close search and the field in place of the title row; entering focuses the field. */
+/**
+ * Close search and the field in place of the title row; entering focuses the field, except after a
+ * result opened a screen over the section.
+ */
 @Composable
 internal fun SearchHeader(search: SectionSearch, modifier: Modifier) {
-    LaunchedEffect(Unit) { search.focus.requestFocus() }
+    LaunchedEffect(Unit) { if (search.focusOnShow) search.focus.requestFocus() }
     val keyboard = LocalSoftwareKeyboardController.current
     Row(
         modifier
