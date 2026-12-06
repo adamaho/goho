@@ -98,7 +98,7 @@ Reference: `assets/compose/Skeleton.kt`; production: `ui/components/Skeleton.kt`
 
 ## SearchField
 
-- `SearchField(state, placeholder, clearLabel, onClear, focusRequester, modifier)`: a single-line `BasicTextField` over a `TextFieldState`, used by book and recipe search ([screens.md section 10](screens.md#10-book-search)).
+- `SearchField(state, placeholder, clearLabel, onClear, focusRequester, modifier)`: a single-line `BasicTextField` over a `TextFieldState`, used by book, recipe and receipt search ([screens.md section 10](screens.md#10-book-search)).
 - At least 44dp tall (grows with large text), shape `pill`, fill `surface`, a 1dp `outline` ring at rest and a 2dp `accent` ring while focused. 14dp start padding, an 18dp `ic_search` in `textTertiary`, a 10dp gap, then the query in `input` (16/22sp Regular) `textPrimary` with the placeholder in `textTertiary` and an `accent` cursor.
 - Once there is a query, a 28dp `surfaceMuted` clear face with a 14dp `ic_close` in `textSecondary` sits centred in a 44dp touch target at the end, 8dp from the edge, with the Goho press and the clear label as its description. This `ClearButton` is shared with the Add recipe link field. `onClear` empties the query; book search also refocuses the field and explicitly shows the keyboard, since the field can stay focused after Back hides it.
 - The IME action is Search, which clears focus: the keyboard hides and the ring returns to rest, keeping the query.

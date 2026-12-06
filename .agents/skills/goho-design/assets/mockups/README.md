@@ -1,5 +1,12 @@
 # Mockups
 
+## Receipt search (native implementation)
+
+December 2026: Receipts search filters the flat Receipts list in place by saved store name, exactly as Books and Recipes search do, keeping the day and week headings over the matches ([screens.md section 1](../../references/screens.md#1-receipts-list)). Goho Dev on a Pixel 9 API 36 emulator, 720×1600px, dark mode, using disposable sample receipts.
+
+- [Results](receipt-search-native/results-dark.png): “North Star” matches two saved store names under “2 receipts”, newest first under their Today and November headings, with the field focused, the keyboard open and the navigation pill and Add hidden.
+- [No matches](receipt-search-native/no-matches-dark.png): the magnifying-glass Bram with “No receipts match “Harborview””, “Search looks at store names.” and Clear search.
+
 ## Flat Receipts list (native implementation)
 
 December 2026, at the user's request: Receipts uses the same `FlatList`, `FlatListRow` and `FlatListDivider` as Books and Recipes, directly on the page background, with the saved-receipt count beside the title and no All / Needs attention tabs, pager or day cards. Failed scans lead, then queued and processing scans, both newest first with no heading; saved receipts follow newest first under the existing day and week headings ([screens.md section 1](../../references/screens.md#1-receipts-list)). It supersedes the receipt pager, card-row and Needs attention captures below, which remain historical.

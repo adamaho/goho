@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.core.view.WindowCompat
+import com.adamaho.goho.R
 import com.adamaho.goho.api.generated.model.*
 import com.adamaho.goho.api.generated.model.CategoryColor
 import com.adamaho.goho.api.generated.model.ReceiptUploadContentType
@@ -112,6 +113,13 @@ internal fun ReceiptsPreviewScreen(state: ReceiptOverviewState, previewTime: Ins
             remember {
                 ThumbnailCache(DpSize(GohoSpacing.thumbWidth, GohoSpacing.thumbHeight)) { null }
             },
+            search =
+                rememberSectionSearch(
+                    R.string.receipts_search,
+                    R.string.receipts_search_placeholder,
+                    R.string.receipts_search_empty_title,
+                    R.string.receipts_search_empty_body,
+                ),
             menuOpen = menuOpen,
             previewTime = previewTime,
         )
