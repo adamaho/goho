@@ -1,5 +1,16 @@
 # Mockups
 
+## Flat Receipts list (native implementation)
+
+December 2026, at the user's request: Receipts uses the same `FlatList`, `FlatListRow` and `FlatListDivider` as Books and Recipes, directly on the page background, with the saved-receipt count beside the title and no All / Needs attention tabs, pager or day cards. Failed scans lead, then queued and processing scans, both newest first with no heading; saved receipts follow newest first under the existing day and week headings ([screens.md section 1](../../references/screens.md#1-receipts-list)). It supersedes the receipt pager, card-row and Needs attention captures below, which remain historical.
+
+Goho Dev on a Pixel 9 API 36 emulator, 720×1600px at 280dpi, en-US (weeks start on Sunday), Saturday, December 5, 2026, using ten disposable sample receipts and fictional scans on a throwaway local server.
+
+- [Light](flat-receipts-native/light.png) and [dark](flat-receipts-native/dark.png): “Receipts 9” after one saved receipt was deleted, a failed scan and a processing scan with no heading, then Today, Yesterday, Earlier this week and Last week.
+- [Large text, dark](flat-receipts-native/large-text-dark.png): 1.5× font scale; amounts and tags stack on the right without squeezing the date.
+- [Initial loading](flat-receipts-native/loading-light.png): the masked heading and four skeleton rows with dividers; the title has no count yet.
+- [Upload reveal](flat-receipts-native/upload-reveal.png): with fourteen failed scans above it, the new “Just now” processing row shows just below the header instead of the very top. A temporary, uncommitted debug hook started the reveal, because the document scanner can't run on the emulator.
+
 ## Recipe step sections (native implementation)
 
 Pixel 9 API 36 emulator, light mode. Both captures show the Steps area of the same seeded recipe, _Chickpea Salad with Lemon Vinaigrette_.
@@ -219,7 +230,7 @@ Historical captures of the original display-only Books list (before generated co
 - `books-native-error-light.png`: initial connection failure with the Books copy and retry action.
 - `books-native-large-dark.png`: 2× font scale; tags move beneath the metadata and titles stay on one line.
 
-Canonical source snapshots: `SectionScreen.kt`, `FilterPager.kt`, `ReceiptOverview.kt`, `BookOverview.kt`, `BookRow.kt`, `GeneratedBookCover.kt`, `UploadTags.kt`, `CategoryIcon.kt`, `PullToRefresh.kt` and `Spacing.kt` in `assets/compose/`.
+Canonical source snapshots: `SectionScreen.kt`, `ReceiptOverview.kt`, `BookOverview.kt`, `BookRow.kt`, `GeneratedBookCover.kt`, `UploadTags.kt`, `CategoryIcon.kt`, `PullToRefresh.kt` and `Spacing.kt` in `assets/compose/`.
 
 ## Home and floating navigation (native implementation)
 
@@ -338,7 +349,7 @@ Unedited development-app screenshots from the Pixel 9 API 36 emulator (1080×242
 
 The purple face maintains at least 5.52:1 white-text contrast across the unpressed gradient; black reaches only 3.81:1. The frosting is a translucent surface treatment on the app's uniform backgrounds, without live backdrop blur. The API now selects numbered finish and colour independently. These existing flows map to 1/Purple, 2/Grey and 1/Red. The dark variant-2 border uses the reduced-lightness grey rim. Standard actions share the updated native surface; round navigation controls now follow the October 17 shared icon-button treatment. Build, lint, Kotlin formatting and the repository checks passed. No Android tests, harnesses or preview activities were added.
 
-## Current receipt pager (October 12, 2026)
+## Receipt pager (October 12, 2026, historical)
 
 Unedited manual development-app captures on the Pixel 9 API 36 emulator. All and Needs attention are adjacent horizontal pages sharing the existing receipt data and row components, with one fixed Scan button outside both pages.
 
@@ -374,16 +385,16 @@ These are unedited manual screenshots of the development app on the Pixel 9 API 
 
 Manual checks also covered successful loading, timeout/error recovery, back during detail loading, and accessibility hierarchy inspection. Loading regions expose one polite indeterminate-progress description without placeholder labels or actions. Two reduced-motion captures taken one second apart had identical content pixels. Compile, lint and formatting checks accompany these visual checks.
 
-## Current status states (October 8, 2026)
+## Receipt status states (October 8, 2026)
 
 These approved native Compose captures show the production ReceiptOverview and its components. They are app renders without system bars, not emulator screenshots or redrawn mock layouts. The current captures show Bram cradling a blank receipt in the no-receipts state, a calm thumbs-up with “All good” in the empty Needs attention state, and a gentle shrug with “A little hiccup” and the retry action in the load-error state. Content sits directly on the screen background, with a 4dp gap between each status illustration slot and title. The Receipts header is text-only in every state. None of the three status states has an enclosing card. Dedicated Bram artwork for other states is deferred until their feature is implemented.
 
-- `empty-needs-attention.png` and `empty-needs-attention-light.png`: Calm thumbs-up Bram with “All good” and “Nothing needs your attention right now.” directly on the screen background, text-only Receipts header, selected filter, and Scan.
+- `empty-needs-attention.png` and `empty-needs-attention-light.png` (historical: the Needs attention filter was removed in December 2026): Calm thumbs-up Bram with “All good” and “Nothing needs your attention right now.” directly on the screen background, text-only Receipts header, selected filter, and Scan.
 - `empty-no-receipts.png` and `empty-no-receipts-light.png`: No receipts yet, with Bram and copy directly on the screen background, no surrounding card, and Scan in its footer; no filters.
 - `load-error.png` and `load-error-light.png`: Gentle shrugging Bram with “A little hiccup”, “We couldn’t load your receipts. Let’s try again.” and the retry action directly on the screen background; title only in the header, no filters or Scan.
 - `retry-running.png`, `retry-failed.png`, `retry-succeeded.png`: Disabled retry with its centered loading icon after 200ms and stable bounds, failure in place, and the loaded list after success (light).
 - `large-font-retry-running.png`: Retry loading icon at 2× text size; button bounds still reserve both labels.
-- `deleted-last-failed-overall.png`: Calm thumbs-up Bram and All good copy on the screen background, with a text-only Receipts header; Needs attention stays selected with All 0 after deleting the last failed receipt (light).
+- `deleted-last-failed-overall.png` (historical): Calm thumbs-up Bram and All good copy on the screen background, with a text-only Receipts header; Needs attention stays selected with All 0 after deleting the last failed receipt (light).
 - `large-font-load-error-scrolled.png`, `large-font-no-attention-scrolled.png`, `large-font-no-receipts-scrolled.png`: 2× font, scrolled to expose the body/action; Scan has its own footer where present.
 - `small-360-no-receipts.png` and `tall-no-receipts.png`: Short and tall layout references.
 

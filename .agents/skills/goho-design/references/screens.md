@@ -8,26 +8,32 @@ List and details receipt options and deletion use the same supported server endp
 
 ## 1. Receipts (list)
 
+Flat Receipts list (December 2026, at the user's request, superseding the All / Needs attention filter tabs, horizontal pager and `ListCard` day cards, whose captures remain historical): the same `FlatList`, `FlatListRow` and `FlatListDivider` as Books and Recipes, keeping the day and week headings. Native captures: [Flat Receipts list](../assets/mockups/README.md#flat-receipts-list-native-implementation).
+
 **Header** (status bar inset + 4dp top, `screenMargin` sides)
 
 - Title “Receipts” (`screenTitle`, `textPrimary`) at the 20dp text inset (4dp inside the screen margin), in a row at least 44dp tall, rendered as the shared `SectionTitle` heading (section 7). The header is text-only in every state, with no Bram mark.
-- Keep compact filter tabs below the title: “All {count}” and “Needs attention {badge}”. Only the selected tab has a pill surface; there is no enclosing track. Keep the header fixed while the list scrolls, without moving or resizing the filters. Needs attention shows receipts in the Not processed state.
+- Once loaded, the live locale-formatted count of visible saved receipts follows the title in `textSecondary` on the same baseline, exactly as on Books and Recipes (`Receipts 42`, or `Receipts 0` when loaded empty). It's left out during initial load and after a load error; scans (failed, queued or processing) and receipts being deleted don't count. There are no filter tabs, horizontal pager, search, sort or view switch.
 
 **List**
 
-- Sections in reverse chronological order: "Today", "Yesterday", "Earlier this week", "Last week", then month names ("August", "July 2025" once the year differs). Each section is a label plus a ListCard, 24dp above each label.
+- One flat lazy list directly on the page `background` (the shared `FlatList`), inside `PullToRefresh` with `contentGap` top padding, the 12dp header fade and `listBottom` bottom padding clearing the navigation pill and Add. No card backgrounds or edges. In order:
+  1. **Failed scans** (Not processed), newest upload first, with no heading.
+  2. **Queued and processing scans**, newest upload first, with no heading.
+  3. **Saved receipts**, newest first, under the day and week headings: "Today", "Yesterday", "Earlier this week", "Last week", then month names ("August", "July 2025" once the year differs, locale-aware), with "Date unavailable" for a receipt whose date can't be read. Weeks start on the locale's first day of the week. Within a day, the newest upload comes first, then rows without an upload timestamp in stable server order.
+- Headings are `section` / `textTertiary` at the 20dp text inset, 24dp (`sectionTop`) above each and 8dp (`sectionLabelBottom`) below; the first item in the list has no top gap. A heading fades with its last row.
+- Each row is a `FlatListRow` around `ReceiptSummary`: `textInset` (20dp) horizontal and `flatRowVertical` (9dp) vertical padding, at least `rowMinHeight` (72dp), the 40×48dp receipt thumbnail, a 14dp (`flatRowGap`) gap, then the text. Quiet hairline dividers separate consecutive rows only (`FlatListDivider(thumbWidth)`: from 74dp to the 20dp text inset), never between a heading and its rows.
 - Row date labels: today → "Today, 8:14 AM"; processing and under a minute old → "Just now"; otherwise "Sun, Sep 27" (locale-aware skeleton `EEEMMMd`).
-- Processed rows show the top-spend category beneath the price as a labelled `Tag`, plus a Grey `TagCount` (“+N”) when the receipt has other categories (see components.md, Category tags). Processing and Not processed rows keep their upload tag and show no category. Large-text/narrow layouts stack the right-aligned amount and tags without squeezing the date. Mockups: `category-list-light.png`, `category-list-dark.png`.
-- A new scan is inserted at the top of Today immediately in the Processing state, then changes in place to Processed or Not processed. Use `ReceiptUploadTag` for the Purple scan-icon “Reading receipt…” and Orange warning-icon “Not processed” states.
-- Processed rows open Receipt details. Not processed rows open the receipt options sheet (see "Deleting from the list" below). Processing rows aren't tappable.
-- Processed and Not processed rows use the Books row press feedback: an inset, rounded `surfacePressed` fill while pressed and scale 0.98 during a hold, no ripple (see `ReceiptRow` in components.md).
-- Press and hold on any Processed or Not processed row also opens the receipt options sheet for that receipt. Processing rows ignore it.
-- Leave bottom padding in the list so the last row can scroll clear of the Add button.
+- Processed rows show the top-spend category beneath the price as a labelled `Tag`, plus a Grey `TagCount` (“+N”) when the receipt has other categories (see components.md, Category tags; approved, not yet implemented natively, where processed rows show the merchant, amount and date only). Mockups: `category-list-light.png`, `category-list-dark.png` (their card layout is historical). Processing and Not processed rows keep their upload tag (`ReceiptUploadTag`: Purple scan-icon “Reading receipt…”, Orange warning-icon “Not processed”) and show no category. Large-text/narrow layouts stack the right-aligned amount and tags without squeezing the date.
+- Processed rows open Receipt details on a tap. Not processed rows open the receipt options sheet on a tap (see "Deleting from the list" below). Processing rows take no tap, hold, press feedback or button semantics.
+- Processed and Not processed rows use the flat Books row feedback (`listRowPressFeedback`, `background` → `surfaceMutedPressed`, inset 6dp in the `heldRow` shape), the 150ms hold scale (`HOLD_SCALE`) and no ripple. Each row reads as one element.
+- Press and hold on any Processed or Not processed row also opens the receipt options sheet for that receipt, with one platform haptic; focus returns to the row when the sheet closes. Processing rows ignore it.
+- After a successful receipt upload, Receipts opens at the top, and keeps the top when that upload arrives in refreshed data. When the rows above it, such as many failed scans, push the new row out of view, the list shows that row (with its heading, if it has one) just below the header fade instead. The request is consumed once the row is listed, so polling and back navigation keep the scroll position.
 
 **Add button** bottom right, with no bottom gradient over the list. Opens the Add menu; Scan receipt opens the existing scan flow (section 7).
 
-**Deleting from the list** (mockups `list-hold-press*.png`, `list-tap-not-processed*.png`, `list-after-delete*.png`, plus the sheet mockups in section 5)
-Two ways in, one sheet: press and hold any Processed or Not processed row, or tap a Not processed row. Both open the shared options sheet described in section 5: Receipt options for saved receipts, or Scan options for failed uploads. Once confirmed, deletion is accepted immediately and the sheet drops away while its request runs in the background: the row fades out while the rows below slide up (280ms; fade and slide replaced the height fold November 19, 2026), dividers close up, the "All" count drops and the Needs attention badge updates (hidden at 0). If that leaves a section empty, the section label fades with it. If the Needs attention filter is active and nothing is left, show its empty state.
+**Deleting from the list** (mockups `list-hold-press*.png`, `list-tap-not-processed*.png`, `list-after-delete*.png`, historical card layout, plus the sheet mockups in section 5)
+Two ways in, one sheet: press and hold any Processed or Not processed row, or tap a Not processed row. Both open the shared options sheet described in section 5: Receipt options for saved receipts, or Scan options for failed uploads. Once confirmed, deletion is accepted immediately and the sheet drops away while its request runs in the background: the row fades out while the rows below slide up (280ms; fade and slide replaced the height fold November 19, 2026), dividers close up and, for a saved receipt, the header count drops. If that leaves a heading with no rows, it fades with the row. Deleting the last entry shows the no-receipts state once the row has faded.
 
 **Empty and error states**: see section 6.
 
@@ -168,7 +174,7 @@ One Sheet, opened from the details screen's overflow button, by pressing and hol
 **Behavior**
 
 - Cancel, the scrim, drag-down or back closes the sheet without deleting.
-- Confirming accepts the operation immediately. The Delete button may briefly show “Deleting…” while input is locked for handoff and the sheet’s exit; it does not wait for the network. The item and its related upload rows are hidden from the shared list data at once, so All, Needs attention and Books search results reflect the same removal. Other rows, current filters and scroll positions stay unchanged.
+- Confirming accepts the operation immediately. The Delete button may briefly show “Deleting…” while input is locked for handoff and the sheet’s exit; it does not wait for the network. The item and its related upload rows are hidden from the shared list data at once, so the lists, their header counts and Books search results reflect the same removal. Other rows and scroll positions stay unchanged.
 - Requests belong to the activity, so dismissing the sheet, leaving receipt details, closing a book overlay or changing sections does not cancel them. Pending IDs mask incoming refresh and polling results; do not restore the entire list from an old snapshot on failure. Repeated acceptance of the same pending item sends no duplicate request.
 - Keep the existing confirmation. There is no Undo and no success snackbar. The implementation uses native Kotlin and Compose state, with no new fetching library, persistent queue or guarantee across activity/process recreation.
 - DELETE 204, or a 404 with the item's own not-found problem (such as `BookNotFound`), confirms that the item is absent. For other responses, including any other 404, or a transport error, GET the resource before rolling back: that problem from GET also confirms absence. Otherwise refresh the shared data before releasing the pending mask. If it still exists, its row returns in the current list order; if reconciliation cannot complete, cached content can return and the next normal refresh settles it. Do not automatically retry a destructive request.
@@ -185,7 +191,7 @@ One Sheet, opened from the details screen's overflow button, by pressing and hol
 
 ## 6. Loading, empty and error states
 
-Mockups: `empty-needs-attention*.png`, `empty-no-receipts*.png`, `load-error*.png` (dark and `-light`). All three use the shared status content layout (components.md), directly on the screen background without an enclosing card fill, border or rounded clipping. No receipts, empty Needs attention and load error each share one transparent Bram asset across both themes. Render each unchanged in the shared 220×190dp slot, with a 4dp gap before the title. The Receipts header is text-only in every state. Load error includes the retry action. Book search with no matches uses the magnifying-glass Bram in the same slot (section 10); other dedicated character artwork is deferred until its feature is implemented. Older SVG illustrations are historical.
+Mockups: `empty-no-receipts*.png`, `load-error*.png` (dark and `-light`), and `empty-needs-attention*.png` (historical: the Needs attention filter was removed with the flat Receipts list, December 2026). Both current states use the shared status content layout (components.md), directly on the screen background without an enclosing card fill, border or rounded clipping. No receipts and load error each share one transparent Bram asset across both themes. Render each unchanged in the shared 220×190dp slot, with a 4dp gap before the title. The Receipts header is text-only in every state. Load error includes the retry action. Book search with no matches uses the magnifying-glass Bram in the same slot (section 10); other dedicated character artwork is deferred until its feature is implemented. Older SVG illustrations are historical.
 
 **Layout and transitions**
 
@@ -197,8 +203,8 @@ Mockups: `empty-needs-attention*.png`, `empty-no-receipts*.png`, `load-error*.pn
 
 **Initial receipts loading**
 
-- Reuse the existing section heading, ListCard, four ReceiptRows, thumbnails and text. Pass absent data while loading; do not create fake receipt models or duplicate the row layout.
-- Wrap the group in `SkeletonScope` and apply `Modifier.skeleton` to the existing text and image elements. After 200ms, render skeletonBase/skeletonShimmer masks; preserve measured typography, row padding and large-text stacking. Keep the Receipts header and Scan available.
+- Reuse the existing section heading and four flat receipt rows with their thumbnails and text, separated by `FlatListDivider`s, directly on the background (December 2026; formerly in a `ListCard`). Pass absent data while loading; do not create fake receipt models or duplicate the row layout. The dividers wait for the masks (`Modifier.skeletonContainer`), so quick loads show no bare rules. The header shows no count while loading.
+- Wrap the group in `SkeletonScope` and apply `Modifier.skeleton` to the existing text and image elements. After 200ms, render skeletonBase/skeletonShimmer masks; preserve measured typography, row padding and large-text stacking. Keep the Receipts header and Add available.
 - Expose one “Loading receipts…” polite live region with indeterminate progress. Placeholder descendants have no text or click semantics. Do not replace loaded content during background refreshes. Preserve the existing error/retry flow.
 
 **Receipt detail loading**
@@ -209,21 +215,17 @@ Mockups: `empty-needs-attention*.png`, `empty-no-receipts*.png`, `load-error*.pn
 - Use static masks when Remove animations is enabled. Both layouts must remain scrollable at 2× font size. Compose previews show masks immediately.
 - Current references: `initial-loading-light.png`, `initial-loading-dark.png`, `receipt-detail-loading-light.png`, `receipt-detail-loading-dark.png`, and the large-text captures listed in the mockup README.
 
-**Needs attention, nothing in it**
-
-- Header includes the “Receipts” title and filters ("Needs attention" selected, no badge). Preserve both filters after deleting the last failed receipt, even when the overall count is zero. The Add button stays.
-- Bram and the copy are centered vertically between the filter and the Add button, directly on the screen background. Illustration `status-needs-attention`: Bram gives a calm thumbs-up with a soft smile, using his familiar lilac and cream palette and rounded arms. Keep the approved pose without confetti, streamers or extra decorative colors. The single transparent PNG serves both themes, in the shared 220×190dp illustration slot.
-- Title "All good"; text "Nothing needs your attention right now." No button.
+**Needs attention, nothing in it** (historical): removed with the Needs attention filter in December 2026. Failed scans now lead the one flat list, so there is no separate empty state for them; its thumbs-up Bram stays in `assets/illustrations/` as a reference only.
 
 **No receipts yet** (the account has no receipts at all)
 
-- Header shows the “Receipts” title and both page tabs, including All 0. The shared Add button stays.
+- Header shows “Receipts 0” (the saved-receipt count, section 1). The shared Add button stays.
 - Bram and the copy are centered between the header and the Add button, directly on the plain screen background. Omit card fill, border and rounded clipping. Preserve the shared status content padding and illustration size, with a 4dp gap before the title. Illustration `status-no-receipts`: Bram gently cradles a small blank cream receipt in front of his lower belly, with a welcoming smile. Preserve his broad lilac body, long rounded arms, small ivory horns and tiny feet. The single transparent PNG serves both themes; there is no separate floating receipt, plus badge or typing indicator.
 - Title "No receipts yet"; text "Tap + to scan your first one." No button.
 
 **A little hiccup** (the list request failed)
 
-- Header shows only the “Receipts” title, with no filters. The shared Add button stays available because scanning does not require the server.
+- Header shows only the “Receipts” title, with no count. The shared Add button stays available because scanning does not require the server.
 - Bram, copy and retry action are centered in the available area below the header, directly on the screen background. Illustration `status-load-error`: Bram gives a gentle shrug with his original rounded arms, without thumbs. Preserve the approved lilac and cream artwork unchanged in both themes, using the shared 220×190dp slot and 4dp title gap.
 - Title "A little hiccup"; text "We couldn’t load your receipts. Let’s try again."; full-width ActionButton (`Primary`) "Try again" 22dp below the text. While retrying, the button is disabled with stable bounds: keep "Try again" during the 200ms grace period, then show the loading icon while the request remains pending, with "Trying again…" exposed to accessibility.
 - Announce the status content as a polite live region when it appears.
@@ -232,21 +234,17 @@ Mockups: `empty-needs-attention*.png`, `empty-no-receipts*.png`, `load-error*.pn
 
 Keep the loader rotating continuously through the 200ms minimum and the entire bounce-to-zero exit. Stop only when it is invisible or changes to the warning; honour Remove animations.
 
-- Use Compose nested-scroll pull-to-refresh around the content below the fixed header. The gesture works at the top of a populated list, the no-receipts state, and the empty Needs attention filter. A short pull cancels; releasing beyond 80dp triggers one refresh of both receipt and upload lists.
-- Preserve the selected filter and mounted rows while refreshing. Do not replace existing content with skeletons or move the header and the Add button. Loading an initial list continues to use skeletons, while automatic polling stays quiet.
+- Use Compose nested-scroll pull-to-refresh around the content below the fixed header. The gesture works at the top of a populated list and on the no-receipts state. A short pull cancels; releasing beyond 80dp triggers one refresh of both receipt and upload lists.
+- Preserve the mounted rows and header count while refreshing. Do not replace existing content with skeletons or move the header and the Add button. Loading an initial list continues to use skeletons, while automatic polling stays quiet.
 - Reserve space below the header as the user pulls, so the 44dp indicator never covers a receipt row. Updated November 28, 2026: the lavender `ic_loader` turns one revolution and fades from 40% to full opacity as the pull reaches the 80dp threshold, and gives one GestureThresholdActivate haptic per pull, even if the finger moves back and forth across the threshold. On release, keep the indicator in that space and spin the loader once per second for the whole request. Keep the spinning indicator visible for at least 200ms from refresh start, then give it a small 108% anticipation bounce and shrink it to zero in place over 220ms, fading as it shrinks. On appearance, scale from zero through 108% to 100% over 180ms. Keep the reserved space until the indicator is invisible, then settle the list; never slide a completed indicator upward. Cancelled, below-threshold pulls still retract with the finger. Requests longer than 200ms add no extra wait. Apply the same minimum before showing a failure; update receipt data immediately. On failure, cross-fade the loader to the attention-orange `ic_warning` over 240ms; hold it for three seconds before the same bounce-to-zero dismissal. Keep the Add button anchored as the content area changes height. Keep the loader still and snap the cross-fade and dismissal when animations are disabled. Use the existing surface, accent/attention, pill shape and soft 2dp shadow tokens.
 - Do not start another request while a refresh is running. An explicit refresh can join an in-flight request; retain the deletion-revision guard and apply the pending-deletion mask to every result so stale responses cannot restore deleted rows.
-- On failure after a successful load, keep cached receipts and filter state. The indicator's orange warning triangle is the only failure cue: no inline notice or Try again button (removed October 23, 2026 at the user's request). Pull again to retry. Initial load failures retain the existing full error state.
+- On failure after a successful load, keep cached receipts and the header count. The indicator's orange warning triangle is the only failure cue: no inline notice or Try again button (removed October 23, 2026 at the user's request). Pull again to retry. Initial load failures retain the existing full error state.
 - Expose a “Refresh receipts” accessibility action on the content region and a single “Refreshing receipts…” indeterminate progress announcement on the indicator. The gesture cue changes from “Pull to refresh” to “Release to refresh”. Failure replaces the progress semantics with a polite “Refresh failed” announcement.
 - Review captures: `pull-refresh-light.png`, `pull-refresh-empty-dark.png`, `pull-refresh-error-light.png`, and `pull-refresh-large-text.png` in `assets/mockups/`.
 
-## Horizontal receipt pages
+## Horizontal receipt pages (historical)
 
-All and Needs attention share one receipt data source and row layout, presented as two pages in a Compose HorizontalPager. Books uses the same pages through the shared `FilterPager`; everything below applies to both sections. Swipe left to reveal Needs attention and right to reveal All. Content tracks the finger throughout the drag, with both pages visible halfway; use the native distance/velocity settling behaviour and never wrap at the ends. Keep the adjacent page composed so its content is ready before the swipe finishes. Keep a separate vertical list and status scroll position on each page rather than resetting on tab changes.
-
-Keep the header, the navigation pill and one Add button mounted outside the pager. Anchor the Add button at the end of the bottom row (section 7), 16dp from the end and 12dp above the window’s bottom safe area in every state, including the first cold-start frame; ignore outgoing keyboard insets on this screen and respect system bars and display cutouts. Both tabs remain available when either or both pages are empty. Tab taps animate the pager (snap with Remove animations); the selected tab follows the nearest page. Retain tab selection haptics and give one SegmentTick when a swipe settles on a different page, without a second haptic for a tab tap. Hide inactive page content from accessibility while retaining the accessible tab controls.
-
-Wrap the pager in the shared pull-to-refresh container so both pages refresh the same data with one indicator. Vertical scrolling, refresh, and receipt taps/holds retain their gestures. Disable page swipes during initial loading, full load errors, manual refresh and open receipt options. Background polling keeps pages interactive. Keep the Add button available across loading, populated, empty and error states, with enough bottom space for list rows and status content to clear it. The Add button only disables while the scanner is opening.
+Removed December 2026 with the flat Receipts list (section 1); Books and Recipes had already dropped them. All and Needs attention were two pages of a `HorizontalPager` (`FilterPager`, with `ListFilter` tabs) sharing one data source; the `receipt-pager-*.png` captures are historical. Receipts keeps one scroll position, the pull-to-refresh container directly around its list, and Add available across loading, populated, empty and error states, with enough bottom space for rows and status content to clear it.
 
 ## 7. Section navigation and add button
 
@@ -284,7 +282,7 @@ Updated November 28, 2026: a floating bottom navigation pill (`SectionNavBar`) r
 
 - The plus rotates 45° into a close mark (content description “Close add menu”). A full `scrim` fades in over the section content, below the button and menu.
 - Actions stack right-aligned above the button: bottom action 16dp above it, 10dp between actions. Order is fixed on every section, top to bottom: **Add recipe** (utensils icon), **Scan book**, **Scan receipt**. Add recipe opens the paste-a-link sheet instead of the scanner (section 12); opening or cancelling it doesn't change the section. Each action is a 52dp pill (`pill`) on `sheet` with the sheet ring and shadow, 16dp start and 20dp end padding, a 20dp icon in `onAccentContainer`, 10dp gap and the label in `rowTitle` / `textPrimary`. Minimum width fits the label; large text grows the pill and wraps rather than truncates.
-- Choosing an action closes the menu immediately and opens the Add recipe sheet or the document scanner for that kind of scan. Both use the shared scan preview (section 4): Scan receipt with “New receipt” / “Upload receipt” to `POST /receipt-uploads`, Scan book with “New book” / “Upload” to `POST /book-uploads`. After a successful upload, switch to that section if needed and show All at the top. Cancel, in the scanner or the preview, returns to the section the scan started from. A scanner that fails to open only logs the error, with no notice.
+- Choosing an action closes the menu immediately and opens the Add recipe sheet or the document scanner for that kind of scan. Both use the shared scan preview (section 4): Scan receipt with “New receipt” / “Upload receipt” to `POST /receipt-uploads`, Scan book with “New book” / “Upload” to `POST /book-uploads`. After a successful upload, switch to that section if needed and show the new row at the top of its list (section 1 for Receipts). Cancel, in the scanner or the preview, returns to the section the scan started from. A scanner that fails to open only logs the error, with no notice.
 - Tap the scrim, the close mark or Back to dismiss. Semantics: `menu` with `menuitem` actions; focus moves to the first action on open and back to the Add button on close.
 
 **Motion**
@@ -494,6 +492,6 @@ Added November 28, 2026, at the user's request. Home is the first section and wh
 - Header: `SectionTitle` “Home”, with no filter tabs and no search button.
 - Body: the shared `StatusContent` centred in the content area above the navigation row, with no illustration: “Your overview is coming soon” and “Spending, books read and recipes added will show up here.” It scrolls at large text sizes and uses the shared status entrance.
 - Home loads nothing and has no pull-to-refresh, list or paging.
-- Add works as on every section. Add recipe switches to Recipes once the link is sent; a successful receipt or book upload switches to Receipts or Books with the new row at the top of All; cancelling a scan returns to Home.
+- Add works as on every section. Add recipe switches to Recipes once the link is sent; a successful receipt or book upload switches to Receipts or Books with the new row at the top of its list; cancelling a scan returns to Home.
 - Do not add charts, numbers or sample analytics until the overview is approved.
 - Native capture: [Home and floating navigation](../assets/mockups/README.md#home-and-floating-navigation-native-implementation).
