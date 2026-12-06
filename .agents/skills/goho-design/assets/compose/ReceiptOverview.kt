@@ -1,13 +1,18 @@
 package com.adamaho.goho.ui.main
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,18 +20,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
 import com.adamaho.goho.R
 import com.adamaho.goho.api.generated.model.Receipt
 import com.adamaho.goho.api.generated.model.ReceiptUploadsList200ResponseDataInner
 import com.adamaho.goho.theme.*
 import com.adamaho.goho.ui.components.*
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlinx.coroutines.delay
 
 data class ReceiptOverviewState(
     val uploads: List<ReceiptUploadsList200ResponseDataInner> = emptyList(),
@@ -39,8 +46,14 @@ data class ReceiptOverviewState(
 )
 
 /**
- * Receipts content below the section title. [thumbnails] outlives section switches so returning to
- * Receipts does not reload photos that already loaded.
+ * Receipts content below the section title: the shared [FlatList] directly on the page background,
+ * with no filters or cards. Failed scans lead, newest first, then queued and processing scans,
+ * newest first, both with no heading; saved receipts follow newest first under their day and week
+ * headings. Saved rows open details through [onReceiptClick] on a tap and their options sheet on a
+ * hold; failed scans open theirs on a tap or hold, and processing scans are display-only.
+ * [thumbnails] outlives section switches so returning to Receipts does not reload photos that
+ * already loaded. [uploadToReveal] scrolls to the top, or, when the rows above push it out of view,
+ * to that scan's row just below the header fade, until it's listed.
  */
 @Composable
 internal fun ReceiptOverview(
@@ -57,64 +70,91 @@ internal fun ReceiptOverview(
     onUploadRevealed: () -> Unit = {},
 ) {
     val clock by rememberClock(previewTime)
-    val config = LocalConfiguration.current
-    val locale = config.locales[0]
+    val locale = LocalConfiguration.current.locales[0]
     val zone = ZoneId.systemDefault()
+    val reduced = rememberReducedMotion()
+    val today = clock.atZone(zone).toLocalDate()
     val entries =
         remember(state.receipts, state.uploads, zone) {
             receiptListEntries(state.receipts, state.uploads, zone)
         }
-    val pages = rememberFilterPagerState()
-    val allListState = rememberLazyListState()
-    val attentionListState = rememberLazyListState()
-    val uploadedEntryVisible =
-        uploadToReveal != null && entries.any { it.key == "upload:$uploadToReveal" }
-    LaunchedEffect(uploadToReveal, uploadedEntryVisible) {
+    val items = remember(entries, today, locale) { receiptListItems(entries, today, locale) }
+    val listState = rememberLazyListState()
+    val revealIndex =
+        if (uploadToReveal == null) -1
+        else items.indexOfFirst { it.key == "upload:$uploadToReveal" }
+    val fadeHeight = with(LocalDensity.current) { GohoSpacing.headerFadeHeight.toPx() }
+    LaunchedEffect(uploadToReveal, revealIndex) {
         if (uploadToReveal == null) return@LaunchedEffect
-        // Reset on return, then again when the uploaded row arrives: stable item keys
-        // otherwise preserve the old first visible receipt as rows are inserted above it.
-        pages.select(0, animate = false)
-        allListState.scrollToItem(0)
-        if (uploadedEntryVisible) onUploadRevealed()
+        // Reset on return, then again when the uploaded row arrives: stable item keys otherwise
+        // preserve the old first visible row as rows are inserted above it. When the rows above
+        // push it out of view, such as many failed scans, show it, with its heading, just below
+        // the header fade instead.
+        listState.scrollToItem(0)
+        if (revealIndex < 0) return@LaunchedEffect
+        // After the list's top gap.
+        val index = 1 + revealIndex
+        val info = listState.layoutInfo
+        val row = info.visibleItemsInfo.find { it.index == index }
+        if (
+            row == null || row.offset + row.size > info.viewportEndOffset - info.afterContentPadding
+        ) {
+            val headed = revealIndex > 0 && items[revealIndex - 1] is ReceiptListItem.Heading
+            listState.scrollToItem(if (headed) index - 1 else index)
+            listState.scrollBy(-fadeHeight)
+        }
+        onUploadRevealed()
     }
+    // The held entry's snapshot, so refreshes and its own deletion never change the open sheet.
     var optionsEntry by remember { mutableStateOf<ReceiptListEntry?>(null) }
-    FilterPager(
-        state = pages,
-        total = entries.size,
-        attention = entries.count { it.status == ReceiptListStatus.NotProcessed },
-        showFilters = !state.error && state.hasLoaded,
-        swipeEnabled =
-            state.hasLoaded &&
-                !state.error &&
-                !state.refreshing &&
-                optionsEntry == null &&
-                !menuOpen,
-        error = state.error,
+    val config = LocalConfiguration.current
+    val expanded = config.fontScale >= 1.3f || config.screenWidthDp < GohoSpacing.compactWidth.value
+    val optionsKey = optionsEntry?.key
+    val rows =
+        remember(clock, zone, locale, expanded, thumbnails, onReceiptClick, optionsKey) {
+            ReceiptRowContext(
+                now = clock,
+                zone = zone,
+                locale = locale,
+                expanded = expanded,
+                thumbnails = thumbnails,
+                onReceiptClick = onReceiptClick,
+                onOptions = { optionsEntry = it },
+                optionsKey = optionsKey,
+            )
+        }
+    val recovery = updateTransition(state.error, label = "List recovery")
+    PullToRefresh(
         refreshing = state.refreshing,
-        refreshFailed = state.refreshError || state.error,
-        refreshEnabled = !menuOpen && !state.loading && (state.hasLoaded || state.error),
+        failed = state.refreshError || state.error,
+        enabled =
+            !menuOpen && optionsEntry == null && !state.loading && (state.hasLoaded || state.error),
         onRefresh = onRefresh,
         refreshLabel = stringResource(R.string.receipts_refresh),
-        refreshProgressLabel = stringResource(R.string.receipts_refreshing),
-        modifier = modifier,
-    ) { attentionOnly, error, animateEntrance, pageModifier ->
-        ReceiptListPage(
-            state = state,
-            entries = entries,
-            attentionOnly = attentionOnly,
-            error = error,
-            animateEntrance = animateEntrance,
-            clock = clock,
-            locale = locale,
-            zone = zone,
-            listState = if (attentionOnly) attentionListState else allListState,
-            onRetryClick = onRetryClick,
-            onRefresh = onRefresh,
-            onReceiptClick = onReceiptClick,
-            onOptions = { optionsEntry = it },
-            thumbnails = thumbnails,
-            modifier = pageModifier,
-        )
+        progressLabel = stringResource(R.string.receipts_refreshing),
+        modifier = modifier.fillMaxSize().padding(top = GohoSpacing.contentGap),
+    ) {
+        recovery.AnimatedContent(
+            transitionSpec = {
+                if (initialState && !targetState && !reduced)
+                    (fadeIn(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)) togetherWith
+                            fadeOut(tween(GohoMotion.STATUS_CROSSFADE_MILLIS)))
+                        .using(null)
+                else (EnterTransition.None togetherWith ExitTransition.None).using(null)
+            },
+        ) { shownError ->
+            ReceiptListPage(
+                state = state,
+                items = items,
+                error = shownError,
+                animateEntrance = !recovery.currentState,
+                rows = rows,
+                listState = listState,
+                onRetryClick = onRetryClick,
+                modifier =
+                    if (shownError != state.error) Modifier.clearAndSetSemantics {} else Modifier,
+            )
+        }
     }
     optionsEntry?.let { entry ->
         key(entry.key) {
@@ -131,48 +171,75 @@ internal fun ReceiptOverview(
     }
 }
 
+/** One lazy item of the Receipts list: a saved receipts' heading or a row. */
+private sealed interface ReceiptListItem {
+    val key: String
+
+    /** [first] when nothing comes above it, so it needs no gap from rows before it. */
+    data class Heading(val group: ReceiptDateGroup, val first: Boolean) : ReceiptListItem {
+        override val key = "section:$group"
+    }
+
+    /** [divider] when a row comes directly above it. */
+    data class Row(val entry: ReceiptListEntry, val divider: Boolean) : ReceiptListItem {
+        override val key = entry.key
+    }
+}
+
+/** Unfinished scans with no heading, then saved receipts under their day and week headings. */
+private fun receiptListItems(
+    entries: List<ReceiptListEntry>,
+    today: LocalDate,
+    locale: Locale,
+): List<ReceiptListItem> = buildList {
+    entries
+        .filter { it.status != ReceiptListStatus.Processed }
+        .forEachIndexed { index, entry -> add(ReceiptListItem.Row(entry, divider = index > 0)) }
+    receiptListSections(entries, today, locale).forEach { section ->
+        add(ReceiptListItem.Heading(section.group, first = isEmpty()))
+        section.entries.forEachIndexed { index, entry ->
+            add(ReceiptListItem.Row(entry, divider = index > 0))
+        }
+    }
+}
+
+/** What every Receipts row shares. */
+private data class ReceiptRowContext(
+    val now: Instant,
+    val zone: ZoneId,
+    val locale: Locale,
+    val expanded: Boolean,
+    val thumbnails: ThumbnailCache,
+    val onReceiptClick: (String) -> Unit,
+    val onOptions: (ReceiptListEntry) -> Unit,
+    val optionsKey: String?,
+)
+
 /**
- * One page of day groups, each a heading and its own card. Only the visible headings and rows
- * compose, each row its own lazy item drawn as a [ListCardSegment] of its group's card; a removed
- * row fades out and can't be opened while the rows below slide up, and a group's heading fades with
- * its last row.
+ * The flat Receipts list, or the empty or load-error state. Only the visible headings and rows
+ * compose, each its own lazy item, with quiet inset dividers between rows; a removed row fades out
+ * and can't be opened while the rows below slide up, and a heading fades with its last row.
  */
 @Composable
 private fun ReceiptListPage(
     state: ReceiptOverviewState,
-    entries: List<ReceiptListEntry>,
-    attentionOnly: Boolean,
+    items: List<ReceiptListItem>,
     error: Boolean,
     animateEntrance: Boolean,
-    clock: Instant,
-    locale: Locale,
-    zone: ZoneId,
+    rows: ReceiptRowContext,
     listState: LazyListState,
     onRetryClick: () -> Unit,
-    onRefresh: () -> Unit,
-    onReceiptClick: (String) -> Unit,
-    onOptions: (ReceiptListEntry) -> Unit,
-    thumbnails: ThumbnailCache,
     modifier: Modifier = Modifier,
 ) {
-    val config = LocalConfiguration.current
-    val expanded = config.fontScale >= 1.3f || config.screenWidthDp < GohoSpacing.compactWidth.value
-    val today = clock.atZone(zone).toLocalDate()
-    val filtered = remember(entries, attentionOnly) { filterReceiptEntries(entries, attentionOnly) }
-    val sections =
-        remember(filtered, today, locale) { receiptListSections(filtered, today, locale) }
-    val reduced = rememberReducedMotion()
-    // Rows check the current entries, so a row fading out can't be opened again.
-    val current by rememberUpdatedState(filtered)
-    val c = GohoTheme.colors
     val showLoading = rememberLoadingVisible(state.loading)
-    val showStatus = error || (state.hasLoaded && rememberEmptyShown(filtered.isEmpty()))
+    val reduced = rememberReducedMotion()
+    val empty = rememberEmptyShown(items.isEmpty())
+    // Rows check the current items, so a row fading out can't be opened again.
+    val current by rememberUpdatedState(items)
     val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding()
-    Column(modifier.fillMaxSize()) {
-        if (showStatus) {
-            BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomPadding),
-            ) {
+    Box(modifier.fillMaxSize()) {
+        if (error || (state.hasLoaded && empty)) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
                 Column(
                     Modifier.fillMaxWidth()
                         .verticalScroll(rememberScrollState())
@@ -183,96 +250,73 @@ private fun ReceiptListPage(
                         ),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    when {
-                        error ->
-                            LoadErrorState(
-                                description = stringResource(R.string.receipts_load_failed_body),
-                                onRetry = { if (state.error && !state.loading) onRetryClick() },
-                                isRetrying = state.loading || !state.error,
-                                showProgress = state.error && showLoading && !state.refreshing,
-                            )
-                        attentionOnly -> NoNeedsAttentionState(animateEntrance = animateEntrance)
-                        else -> NoReceiptsState(animateEntrance = animateEntrance)
-                    }
+                    if (error)
+                        LoadErrorState(
+                            description = stringResource(R.string.receipts_load_failed_body),
+                            onRetry = { if (state.error && !state.loading) onRetryClick() },
+                            isRetrying = state.loading || !state.error,
+                            showProgress = state.error && showLoading && !state.refreshing,
+                        )
+                    else NoReceiptsState(animateEntrance = animateEntrance)
                 }
             }
         } else
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().headerFade(c.background),
-                contentPadding =
-                    PaddingValues(
-                        start = GohoSpacing.screenMargin,
-                        end = GohoSpacing.screenMargin,
-                        bottom = bottomPadding,
-                    ),
-            ) {
+            FlatList(listState, bottomPadding) {
+                items(
+                    items,
+                    key = { it.key },
+                    contentType = {
+                        when (it) {
+                            is ReceiptListItem.Heading -> "heading"
+                            is ReceiptListItem.Row -> "receipt"
+                        }
+                    },
+                ) { item ->
+                    when (item) {
+                        is ReceiptListItem.Heading ->
+                            ReceiptSectionHeading(
+                                sectionTitle(item.group, rows.locale, rows.now, rows.zone),
+                                first = item.first,
+                                modifier = Modifier.listRowMotion(this, reduced),
+                            )
+                        is ReceiptListItem.Row ->
+                            Column(Modifier.listRowMotion(this, reduced)) {
+                                if (item.divider) FlatListDivider(GohoSpacing.thumbWidth)
+                                ReceiptRow(
+                                    item.entry,
+                                    rows,
+                                    leaving = { current.none { it.key == item.key } },
+                                )
+                            }
+                    }
+                }
                 if (!state.hasLoaded && state.loading)
                     item("loading", contentType = "loading") {
                         SkeletonScope(loading = true) {
+                            // The dividers wait for the masks, so quick loads show no bare rules.
                             Column(
-                                Modifier.loadingSemantics(
-                                    true,
-                                    stringResource(R.string.receipts_loading),
-                                ),
+                                Modifier.fillMaxWidth()
+                                    .skeletonContainer()
+                                    .loadingSemantics(
+                                        true,
+                                        stringResource(R.string.receipts_loading),
+                                    ),
                             ) {
-                                ReceiptSectionHeading("")
-                                ListCard {
-                                    repeat(4) { index ->
-                                        if (index > 0) ListDivider()
-                                        ReceiptRow(
-                                            null,
-                                            clock,
-                                            locale,
-                                            zone,
-                                            expanded,
-                                            onReceiptClick,
-                                            onOptions,
-                                            thumbnails,
-                                        )
-                                    }
+                                ReceiptSectionHeading("", first = items.isEmpty())
+                                repeat(4) { index ->
+                                    if (index > 0) FlatListDivider(GohoSpacing.thumbWidth)
+                                    ReceiptRow(null, rows)
                                 }
                             }
                         }
                     }
-                sections.forEach { section ->
-                    item("section:${section.group}", contentType = "heading") {
-                        ReceiptSectionHeading(
-                            sectionTitle(section.group, locale, today.year),
-                            Modifier.listRowMotion(this, reduced),
-                        )
-                    }
-                    itemsIndexed(
-                        section.entries,
-                        key = { _, entry -> entry.key },
-                        contentType = { _, _ -> "receipt" },
-                    ) { index, entry ->
-                        ListCardSegment(
-                            first = index == 0,
-                            last = index == section.entries.lastIndex,
-                            modifier = Modifier.listRowMotion(this, reduced),
-                        ) {
-                            if (index > 0) ListDivider()
-                            ReceiptRow(
-                                entry,
-                                clock,
-                                locale,
-                                zone,
-                                expanded,
-                                onReceiptClick,
-                                onOptions,
-                                thumbnails,
-                                leaving = { current.none { it.key == entry.key } },
-                            )
-                        }
-                    }
-                }
             }
     }
 }
 
+/** A saved receipts' day or week heading at the text inset; the first one needs no top gap. */
 @Composable
-private fun ReceiptSectionHeading(title: String, modifier: Modifier = Modifier) {
+private fun ReceiptSectionHeading(title: String, first: Boolean, modifier: Modifier = Modifier) {
     Text(
         title,
         style = GohoTheme.type.section,
@@ -280,8 +324,9 @@ private fun ReceiptSectionHeading(title: String, modifier: Modifier = Modifier) 
         modifier =
             modifier
                 .padding(
-                    start = GohoSpacing.textInsetFromMargin,
-                    top = GohoSpacing.sectionTop,
+                    start = GohoSpacing.textInset,
+                    end = GohoSpacing.textInset,
+                    top = if (first) 0.dp else GohoSpacing.sectionTop,
                     bottom = GohoSpacing.sectionLabelBottom,
                 )
                 .skeleton(GohoSpacing.skeletonWidth)
@@ -290,7 +335,12 @@ private fun ReceiptSectionHeading(title: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun sectionTitle(group: ReceiptDateGroup, locale: Locale, year: Int): String =
+private fun sectionTitle(
+    group: ReceiptDateGroup,
+    locale: Locale,
+    now: Instant,
+    zone: ZoneId,
+): String =
     when (group.period) {
         ReceiptDatePeriod.Today -> stringResource(R.string.date_today)
         ReceiptDatePeriod.Yesterday -> stringResource(R.string.date_yesterday)
@@ -302,75 +352,56 @@ private fun sectionTitle(group: ReceiptDateGroup, locale: Locale, year: Int): St
                 DateTimeFormatter.ofPattern(
                     DateFormat.getBestDateTimePattern(
                         locale,
-                        if (group.month!!.year == year) "MMMM" else "MMMMyyyy",
+                        if (group.month!!.year == now.atZone(zone).year) "MMMM" else "MMMMyyyy",
                     ),
                     locale,
                 ),
             )
     }
 
+/**
+ * A flat Receipts row ([FlatListRow]) around [ReceiptSummary]. Saved receipts open details on a tap
+ * and their options on a hold; failed scans open their options on a tap or hold; processing scans
+ * take no input. A null [entry] keeps the layout for skeleton loading.
+ */
 @Composable
 private fun ReceiptRow(
     entry: ReceiptListEntry?,
-    now: Instant,
-    locale: Locale,
-    zone: ZoneId,
-    expanded: Boolean,
-    onReceiptClick: (String) -> Unit,
-    onReceiptOptions: (ReceiptListEntry) -> Unit,
-    thumbnails: ThumbnailCache,
+    rows: ReceiptRowContext,
     leaving: () -> Boolean = { false },
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    var held by remember { mutableStateOf(false) }
-    LaunchedEffect(pressed) {
-        held = false
-        if (pressed) {
-            delay(GohoMotion.HOLD_DELAY_MILLIS)
-            held = true
-        }
-    }
-    val optionsLabel =
-        stringResource(
-            if (entry?.receiptId == null) R.string.scan_options else R.string.receipt_options,
+    val receiptId = entry?.receiptId
+    val options: (() -> Unit)? =
+        if (entry != null && entry.status != ReceiptListStatus.Processing) {
+            { rows.onOptions(entry) }
+        } else null
+    FlatListRow(
+        onClick =
+            if (receiptId != null) {
+                { rows.onReceiptClick(receiptId) }
+            } else options,
+        onLongClick = options,
+        longClickLabel =
+            stringResource(
+                if (receiptId == null) R.string.scan_options else R.string.receipt_options,
+            ),
+        selected = entry != null && entry.key == rows.optionsKey,
+        leaving = leaving,
+    ) { row ->
+        ReceiptSummary(
+            entry = entry,
+            now = rows.now,
+            locale = rows.locale,
+            zone = rows.zone,
+            expanded = rows.expanded,
+            thumbnail = {
+                ReceiptThumbnail(
+                    entry?.receiptId,
+                    entry?.status ?: ReceiptListStatus.Processed,
+                    rows.thumbnails,
+                )
+            },
+            modifier = row,
         )
-    val clickable =
-        if (entry != null && entry.status != ReceiptListStatus.Processing)
-            Modifier.combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClick = {
-                    if (!leaving()) entry.receiptId?.let(onReceiptClick) ?: onReceiptOptions(entry)
-                },
-                onLongClickLabel = optionsLabel,
-                // combinedClickable supplies exactly one platform long-press haptic.
-                onLongClick = {
-                    held = false
-                    if (!leaving()) onReceiptOptions(entry)
-                },
-            )
-        else Modifier
-    ReceiptSummary(
-        entry = entry,
-        now = now,
-        locale = locale,
-        zone = zone,
-        expanded = expanded,
-        thumbnail = {
-            ReceiptThumbnail(
-                entry?.receiptId,
-                entry?.status ?: ReceiptListStatus.Processed,
-                thumbnails,
-            )
-        },
-        modifier =
-            Modifier.fillMaxWidth()
-                .then(clickable)
-                .listRowPressFeedback(interaction, held)
-                .heightIn(min = GohoSpacing.rowMinHeight)
-                .semantics(mergeDescendants = true) {}
-                .padding(horizontal = GohoSpacing.cardPadding, vertical = GohoSpacing.rowVertical),
-    )
+    }
 }

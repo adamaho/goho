@@ -289,6 +289,12 @@ class MainActivity : ComponentActivity() {
                                                     },
                                                     titleCount =
                                                         when (section) {
+                                                            // Saved receipts only, without scans.
+                                                            Section.Receipts ->
+                                                                receiptState.receipts.size.takeIf {
+                                                                    receiptState.hasLoaded &&
+                                                                        !receiptState.error
+                                                                }
                                                             Section.Books ->
                                                                 bookState.books.size.takeIf {
                                                                     bookState.hasLoaded &&

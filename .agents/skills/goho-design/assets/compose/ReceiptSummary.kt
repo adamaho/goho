@@ -22,7 +22,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** Shared receipt presentation for list rows and the persistent options-sheet header. */
+/**
+ * Shared receipt presentation for flat list rows and the persistent options-sheet header: the
+ * thumbnail, then `flatRowGap`, then the text.
+ */
 @Composable
 internal fun ReceiptSummary(
     entry: ReceiptListEntry?,
@@ -79,7 +82,7 @@ internal fun ReceiptSummary(
     }
     Row(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(GohoSpacing.thumbToText),
+        horizontalArrangement = Arrangement.spacedBy(GohoSpacing.flatRowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         thumbnail()
