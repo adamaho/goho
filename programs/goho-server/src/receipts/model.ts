@@ -22,6 +22,8 @@ export const parsedReceiptWith = <Category extends Schema.Codec<string, string>>
       currency: CreateReceiptRequest.fields.currency,
       items: Schema.NonEmptyArray(
         Schema.Struct({
+          // Transcribed before `name`, so the model reads the line before expanding it.
+          originalName: NonEmptyText,
           name: NonEmptyText,
           price: Schema.Finite,
           category,
@@ -51,13 +53,31 @@ export interface ParsedReceipt extends Schema.Schema.Type<typeof ParsedReceipt> 
 
 /**
  * Version of the extraction contract recorded with each processed upload.
- * Version 2 moved the category from the transaction to each item; version 1
+ * Version 2 moved the category from the transaction to each item. Version 3
+ * added each item's printed `originalName` beside its readable `name`. Earlier
  * payloads stay as recorded.
  *
  * @category constants
  * @since 0.1.0
  */
-export const extractionVersion = 2;
+export const extractionVersion = 3;
+
+/**
+ * Receipt data to insert. An item's `originalName` defaults to its `name`, as
+ * for receipts created through the API.
+ *
+ * @category models
+ * @since 0.1.0
+ */
+export interface NewReceipt extends Omit<CreateReceiptRequest, "items"> {
+  readonly items: Array.NonEmptyReadonlyArray<
+    CreateReceiptRequest["items"][number] & { readonly originalName?: string }
+  >;
+}
+
+// Expanded quantity entries can still carry the purchase count, such as "Apples (2)".
+// Only the display name is cleaned; the original keeps the scanner's transcription.
+const withoutQuantity = (name: string) => name.replace(/\s+\(\d+\)$/, "");
 
 /**
  * Converts a validated extraction into receipt data without rounding amounts.
@@ -65,7 +85,7 @@ export const extractionVersion = 2;
  * @category models
  * @since 0.1.0
  */
-export const prepareReceipt = (parsed: ParsedReceipt): CreateReceiptRequest => ({
+export const prepareReceipt = (parsed: ParsedReceipt): NewReceipt => ({
   storeName: parsed.store.name,
   receiptDate: parsed.date,
   subtotal: DecimalString.make(String(parsed.transaction.subtotal)),
@@ -73,7 +93,8 @@ export const prepareReceipt = (parsed: ParsedReceipt): CreateReceiptRequest => (
   total: DecimalString.make(String(parsed.transaction.total)),
   currency: parsed.transaction.currency,
   items: Array.map(parsed.transaction.items, (item) => ({
-    name: item.name.replace(/\s+\(\d+\)$/, ""),
+    name: withoutQuantity(item.name),
+    originalName: item.originalName,
     amount: DecimalString.make(String(item.price)),
     category: item.category,
   })),

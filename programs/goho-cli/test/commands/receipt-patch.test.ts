@@ -27,6 +27,7 @@ const item = {
   id: "9007199254740993",
   position: 0,
   name: "Apples",
+  originalName: "Apples",
   amount: "11",
   category: groceries,
 };

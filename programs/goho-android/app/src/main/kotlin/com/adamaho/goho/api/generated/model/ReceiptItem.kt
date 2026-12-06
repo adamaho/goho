@@ -34,7 +34,8 @@ import kotlinx.serialization.Contextual
  *
  * @param id The item's roster number; use it to target this item.
  * @param position Zero-based spot in the receipt lineup.
- * @param name Item name on the receipt.
+ * @param name The item's display name; corrections change it. Show this one, bud.
+ * @param originalName The item's wording as first saved: the printed text, abbreviations and all, from a scan, or the submitted name otherwise. Read-only; corrections never touch it. Items saved before it suited up carry their name from then.
  * @param amount Item amount; negative adjustments can suit up too.
  * @param category The item's category.
  */
@@ -50,9 +51,13 @@ data class ReceiptItem (
     @SerialName(value = "position")
     val position: kotlin.Int,
 
-    /* Item name on the receipt. */
+    /* The item's display name; corrections change it. Show this one, bud. */
     @SerialName(value = "name")
     val name: kotlin.String,
+
+    /* The item's wording as first saved: the printed text, abbreviations and all, from a scan, or the submitted name otherwise. Read-only; corrections never touch it. Items saved before it suited up carry their name from then. */
+    @SerialName(value = "originalName")
+    val originalName: kotlin.String,
 
     /* Item amount; negative adjustments can suit up too. */
     @SerialName(value = "amount")

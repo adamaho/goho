@@ -5,10 +5,11 @@ import { parsedReceiptWith } from "./model.ts";
 
 const systemPrompt = `Extract the receipt into the required structured receipt object.
 - Return store.name as the merchant's name only, as a customer would say it (for example "Ayr Foodland"). Exclude addresses, phone numbers, websites, store or branch numbers, and location suffixes.
-- Expand recognizable abbreviations in store names and item names.
-- Keep each item name to what the receipt prints. Expand abbreviations only when the meaning is clear, and do not add brands, sizes, varieties, or other details the receipt does not show. Keep the printed text when an abbreviation is ambiguous.
-- Expand purchases with a quantity greater than one into one item entry per unit.
-- Exclude purchased quantities such as (2) from each expanded item name.
+- Expand recognizable abbreviations in store names.
+- Return each item's originalName as your best transcription of the item's description exactly as printed, keeping its abbreviations, spelling, capitalization, punctuation, and word order. Do not expand, correct, or translate it. Keep text printed as part of the description, including a parenthetical such as a pack size (12). Do not add anything that is not printed in the description, such as purchased quantities, counts, prices, or amounts, and leave out prices, quantities, item numbers, and tax or price codes printed apart from the description.
+- Return each item's name as a readable version of that printed description. Keep it to what the receipt prints. Expand recognizable item abbreviations only when the meaning is clear, and do not add brands, sizes, varieties, or other details the receipt does not show. Keep the printed text when an abbreviation is ambiguous.
+- Expand purchases with a quantity greater than one into one item entry per unit. Expanded entries share the same originalName and name.
+- Exclude purchased quantities such as (2) from each expanded item's name. Do not add them to originalName.
 - Associate item-specific sale, discount, coupon, and TPD/<item number> adjustment lines with the referenced item and subtract the adjustment from that item's price.
 - Do not return sale, discount, coupon, or adjustment lines as separate item entries. Ignore them when they cannot be associated with a specific item.
 - Apply item-specific adjustments before expanding quantities. When a quantity line shows a combined price, divide the adjusted total evenly across the expanded item entries so their prices sum to the adjusted line total.

@@ -21,7 +21,16 @@ export const receipt = {
   total: "23.22",
   currency: "USD",
   categories: [groceries],
-  items: [{ id: "7", position: 0, name: "Apples", amount: "4.5", category: groceries }],
+  items: [
+    {
+      id: "7",
+      position: 0,
+      name: "Apples",
+      originalName: "Apples",
+      amount: "4.5",
+      category: groceries,
+    },
+  ],
 };
 
 /**

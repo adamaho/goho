@@ -22,6 +22,7 @@ import recipes from "./migrations/0019-recipes.ts";
 import recipeUrlIdentity from "./migrations/0020-recipe-url-identity.ts";
 import bookCoverFile from "./migrations/0021-book-cover-file.ts";
 import recipeSections from "./migrations/0022-recipe-sections.ts";
+import receiptItemOriginalNames from "./migrations/0023-receipt-item-original-names.ts";
 
 /**
  * Every migration by ID. Upgrade tests run a prefix of it.
@@ -51,6 +52,7 @@ export const all = {
   "0020_recipe_url_identity": recipeUrlIdentity,
   "0021_book_cover_file": bookCoverFile,
   "0022_recipe_sections": recipeSections,
+  "0023_receipt_item_original_names": receiptItemOriginalNames,
 };
 
 /**

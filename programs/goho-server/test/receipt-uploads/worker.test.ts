@@ -1,7 +1,7 @@
 import { it } from "@effect/vitest";
 import { Ai } from "@goho/core";
 import { ReceiptUploadId } from "@goho/goho-api/receipt-uploads";
-import { type CreateReceiptRequest, ReceiptId } from "@goho/goho-api/receipts";
+import { ReceiptId } from "@goho/goho-api/receipts";
 import { Effect, Fiber, Layer, Queue, Ref, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vitest";
@@ -12,6 +12,7 @@ import type { ReceiptExtraction, ReceiptUpload } from "#src/receipt-uploads/mode
 import * as ReceiptUploadQueue from "#src/receipt-uploads/queue.ts";
 import * as ReceiptUploadRepository from "#src/receipt-uploads/repository.ts";
 import * as Worker from "#src/receipt-uploads/worker.ts";
+import type { NewReceipt } from "#src/receipts/model.ts";
 import * as ReceiptRepository from "#src/receipts/repository.ts";
 import * as FileStorage from "#src/services/file-storage.ts";
 import { FileId } from "#src/services/file-storage.ts";
@@ -94,7 +95,7 @@ const dependencies = (options: {
 it.effect("stores the resulting receipt ID after processing an upload", () =>
   Effect.gen(function* () {
     const succeeded = yield* Ref.make<ReadonlyArray<string>>([]);
-    const receipts = yield* Ref.make<ReadonlyArray<CreateReceiptRequest>>([]);
+    const receipts = yield* Ref.make<ReadonlyArray<NewReceipt>>([]);
     const extractions = yield* Ref.make<ReadonlyArray<ReceiptExtraction>>([]);
     yield* Worker.process({ uploadId: upload.id }, { id: upload.id, attempts: 1 }).pipe(
       Effect.provide(
@@ -114,9 +115,28 @@ it.effect("stores the resulting receipt ID after processing an upload", () =>
     );
     expect(yield* Ref.get(succeeded)).toEqual([`${upload.id}:42`]);
     expect((yield* Ref.get(receipts)).map((receipt) => receipt.currency)).toEqual(["USD"]);
+    // Each item keeps its printed wording, pack size included, beside its readable name,
+    // which drops the purchase quantity as before.
+    expect((yield* Ref.get(receipts)).map((receipt) => receipt.items)).toEqual([
+      [
+        {
+          name: "Large Eggs",
+          originalName: "EGGS LRG (12)",
+          amount: "0.3333333333333333",
+          category: "groceries",
+        },
+        {
+          name: "Large Eggs",
+          originalName: "EGGS LRG (12)",
+          amount: "0.3333333333333333",
+          category: "groceries",
+        },
+        { name: "Adjustment", originalName: "ADJUSTMENT", amount: "-1", category: "groceries" },
+      ],
+    ]);
     expect(yield* Ref.get(extractions)).toEqual([
       {
-        version: 2,
+        version: 3,
         payload: {
           ...parsedReceipt,
           transaction: { ...parsedReceipt.transaction, currency: "USD" },
@@ -202,6 +222,39 @@ it.effect("fails without calling AI when category names cannot be read or none e
       expect(Result.isFailure(result) && result.failure.failureCode).toBe("internal_error");
       expect(yield* Ref.get(failures)).toEqual(["internal_error"]);
     }
+  }),
+);
+
+it.effect("fails model output without each item's printed wording as a processing failure", () =>
+  Effect.gen(function* () {
+    const failures = yield* Ref.make<ReadonlyArray<string>>([]);
+    // Version 2 output: readable names only.
+    const items = parsedReceipt.transaction.items.map(({ name, price, category }) => ({
+      name,
+      price,
+      category,
+    }));
+    const result = yield* Worker.process(
+      { uploadId: upload.id },
+      { id: upload.id, attempts: 3 },
+    ).pipe(
+      Effect.provide(
+        dependencies({
+          generateObject: generateObject({
+            ...parsedReceipt,
+            transaction: { ...parsedReceipt.transaction, items },
+          }),
+          insertReceipt: () => Effect.die("Unexpected receipt creation"),
+          markFailed: (_, failureCode) =>
+            Ref.update(failures, (values) => [...values, failureCode]).pipe(
+              Effect.as({ ...upload, status: "failed", failureCode }),
+            ),
+        }),
+      ),
+      Effect.result,
+    );
+    expect(Result.isFailure(result) && result.failure.failureCode).toBe("processing_failed");
+    expect(yield* Ref.get(failures)).toEqual(["processing_failed"]);
   }),
 );
 

@@ -36,7 +36,16 @@ const receipt = {
   total: "11.00",
   currency: "USD",
   categories: [groceries],
-  items: [{ id: "7", position: 0, name: "Apples", amount: "10.25", category: groceries }],
+  items: [
+    {
+      id: "7",
+      position: 0,
+      name: "Apples",
+      originalName: "Apples",
+      amount: "10.25",
+      category: groceries,
+    },
+  ],
 };
 
 const flags = (overrides: Record<string, string> = {}) =>

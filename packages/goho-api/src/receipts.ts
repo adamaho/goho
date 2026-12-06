@@ -206,7 +206,7 @@ export const PatchReceiptItemRequest = Schema.Struct({
   .annotate({
     identifier: "PatchReceiptItemRequest",
     description:
-      "Line item details to correct. Send a name, a category, or both; left-out fields stay put, and values are trimmed and stay nonempty.",
+      "Line item details to correct. Send a name, a category, or both; left-out fields stay put, and values are trimmed and stay nonempty. A new name changes the display name only; `originalName` stays put and can't be sent.",
     examples: [{ name: "Granny Smith apples" }, { category: "Groceries" }],
   });
 
@@ -263,7 +263,19 @@ export const ReceiptItem = Schema.Struct({
     description: "Zero-based spot in the receipt lineup.",
     examples: [0],
   }),
-  name: ReceiptItemInput.fields.name,
+  name: Name.pipe(
+    Schema.annotateEncoded({
+      description: "The item's display name; corrections change it. Show this one, bud.",
+      examples: ["Granny Smith apples"],
+    }),
+  ),
+  originalName: Name.pipe(
+    Schema.annotateEncoded({
+      description:
+        "The item's wording as first saved: the printed text, abbreviations and all, from a scan, or the submitted name otherwise. Read-only; corrections never touch it. Items saved before it suited up carry their name from then.",
+      examples: ["GRNY SMTH APL"],
+    }),
+  ),
   amount: ReceiptItemInput.fields.amount,
   category: Category.annotateKey({ description: "The item's category." }),
 }).annotate({
@@ -273,7 +285,8 @@ export const ReceiptItem = Schema.Struct({
     {
       id: ReceiptItemId.make("7"),
       position: 0,
-      name: "Apples",
+      name: "Granny Smith apples",
+      originalName: "GRNY SMTH APL",
       amount: "10.25",
       category: groceries,
     },
@@ -324,6 +337,7 @@ export const Receipt = Schema.Struct({
           id: ReceiptItemId.make("7"),
           position: 0,
           name: "Apples",
+          originalName: "Apples",
           amount: "10.25",
           category: groceries,
         },

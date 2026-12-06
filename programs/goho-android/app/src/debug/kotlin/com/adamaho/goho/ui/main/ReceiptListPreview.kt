@@ -32,7 +32,7 @@ private fun receipt(id: String, merchant: String, date: String, total: String, c
         total,
         currency,
         listOf(shopping),
-        listOf(ReceiptItem(id, 0, "Purchase", total, shopping)),
+        listOf(ReceiptItem(id, 0, "Purchase", "Purchase", total, shopping)),
     )
 
 private fun upload(id: Int, status: ReceiptUploadStatus, time: String) =

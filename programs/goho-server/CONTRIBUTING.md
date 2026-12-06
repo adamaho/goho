@@ -75,8 +75,12 @@ operations.
 
 - `receipts` holds only receipt data: store, receipt date, subtotal, tax, total,
   and currency.
-- `receipt_items` stores each item's name, amount, and required category
-  reference, linked to its receipt.
+- `receipt_items` stores each item's name, original name, amount, and required
+  category reference, linked to its receipt.
+- `name` is the display name that item PATCH corrects. `original_name` is the
+  nonempty wording the item was saved with: a scan's printed text, or the
+  submitted name for API creates. Nothing in the API writes it after insert, and
+  direct SQL inserts must supply it.
 - Purchase dates use `date`. Amounts use `numeric` without two-decimal rounding.
   Decimal strings keep the finite values the parser supplies; they cannot recover
   precision already lost upstream.
@@ -88,6 +92,16 @@ operations.
   records this required field. See [receipt creation](./README.md#create-a-receipt).
 - Extraction version 2 moved the category from the transaction to each item.
   Uploads processed earlier keep their version 1 payloads as recorded.
+- Extraction version 3 asks for each item's `originalName`, its description as
+  printed with abbreviations kept, beside the readable `name`. Quantity
+  expansion and adjustment handling apply to both. Only `name` drops a trailing
+  `(n)`; `originalName` is saved as transcribed, so a printed `EGGS LRG (12)`
+  keeps its `(12)`.
+  Version 1 and 2 payloads stay as recorded.
+- Migration 0023 gave every existing item its current `name` as
+  `original_name`, including names already corrected; it read no history,
+  upload or image. With the item triggers off, items and receipts kept their
+  timestamps and no history was added.
 
 Each item has a database-generated `bigint` identity `id` as its primary key. It
 stays with the item through renames and position changes. `position` is the
