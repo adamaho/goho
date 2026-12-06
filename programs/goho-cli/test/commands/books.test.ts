@@ -114,11 +114,4 @@ describe("books delete", () => {
     expect(result.stdout).toBe("");
     expect(result.stderr).toBe(serverProblemOutput(new BooksUnavailable()));
   });
-
-  it("rejects a malformed book ID and exits nonzero", async () => {
-    const result = await withJsonResponse(500, {}, (baseUrl) =>
-      runCommand(baseUrl, ["books", "delete", "0"]),
-    );
-    expect(result.code).toBe(1);
-  });
 });

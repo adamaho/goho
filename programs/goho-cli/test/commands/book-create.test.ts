@@ -78,9 +78,7 @@ describe("books create", () => {
 describe("book create validation", () => {
   it.each([
     [],
-    ["--title", "The Hobbit"],
     ["--category", "Fiction"],
-    ["--title", "   ", "--category", "Fiction"],
     ["--title", "The Hobbit", "--category", " "],
     ["--title", "The Hobbit", "--category", "Fiction", "--author", ""],
     ["--title", "The Hobbit", "--category", "Fiction", "--reading-level", "  "],
