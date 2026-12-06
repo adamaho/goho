@@ -25,6 +25,13 @@ December 2026, approved from the revised “Recipe Index” mockup (no title wra
 
 - [Light](recipe-list-native/light.png) and [dark](recipe-list-native/dark.png): native Pixel 9 emulator captures with a failed import, a reading row, and seven sample recipes. The single-line names are centered beside the photos when no total time is available.
 
+## Recipe search (native implementation)
+
+December 2026: Recipes search filters the Recipe Index in place by saved-recipe title, exactly as Books search does ([screens.md section 12](../../references/screens.md#12-recipes-list-add-from-a-link-details)). Goho Dev on a Pixel 9 API 36 emulator, 720×1600px, dark mode, using sample recipes.
+
+- [Results](recipe-search-native/results-dark.png): “PANCAKE” matches two saved titles regardless of case, in A–Z order under “2 recipes”, with the field focused and the navigation pill and Add hidden.
+- [No matches](recipe-search-native/no-matches-dark.png): the magnifying-glass Bram with “No recipes match “saffron””, “Search looks at recipe titles.” and Clear search.
+
 ## Recipe gallery (native implementation, historical)
 
 Superseded by the [Recipe Index](#recipe-index-native-implementation) the same month. December 2026: Recipes was briefly one two-column gallery directly on the page background, with the saved-recipe count beside the title, compact failed-import rows first, reading tiles leading the gallery, then saved recipes A–Z.

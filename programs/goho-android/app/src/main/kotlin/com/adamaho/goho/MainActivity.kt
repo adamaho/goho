@@ -269,6 +269,15 @@ class MainActivity : ComponentActivity() {
                                                 rememberSectionSearch(
                                                     R.string.books_search,
                                                     R.string.books_search_placeholder,
+                                                    R.string.books_search_empty_title,
+                                                    R.string.books_search_empty_body,
+                                                )
+                                            val recipeSearch =
+                                                rememberSectionSearch(
+                                                    R.string.recipes_search,
+                                                    R.string.recipes_search_placeholder,
+                                                    R.string.recipes_search_empty_title,
+                                                    R.string.recipes_search_empty_body,
                                                 )
                                             BookOverlayHost(
                                                 covers = books.covers,
@@ -311,12 +320,21 @@ class MainActivity : ComponentActivity() {
                                                         },
                                                     addAlpha = actionAlpha,
                                                     search =
-                                                        bookSearch.takeIf {
-                                                            section == Section.Books
+                                                        when (section) {
+                                                            Section.Books -> bookSearch
+                                                            Section.Recipes -> recipeSearch
+                                                            else -> null
                                                         },
                                                     canSearch =
-                                                        bookState.hasLoaded &&
-                                                            bookState.books.isNotEmpty(),
+                                                        when (section) {
+                                                            Section.Books ->
+                                                                bookState.hasLoaded &&
+                                                                    bookState.books.isNotEmpty()
+                                                            Section.Recipes ->
+                                                                recipeState.hasLoaded &&
+                                                                    recipeState.recipes.isNotEmpty()
+                                                            else -> false
+                                                        },
                                                 ) { menuOpen ->
                                                     when (section) {
                                                         Section.Home -> HomeOverview()
@@ -389,6 +407,7 @@ class MainActivity : ComponentActivity() {
                                                                 copyRecipe = {
                                                                     copyRecipe(it, null)
                                                                 },
+                                                                search = recipeSearch,
                                                                 reveal = revealRecipes,
                                                                 onRevealed = {
                                                                     revealRecipes = false

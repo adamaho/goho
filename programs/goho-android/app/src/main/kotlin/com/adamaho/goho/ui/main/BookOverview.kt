@@ -104,8 +104,14 @@ internal fun BookOverview(
     val overlay = LocalBookOverlay.current
     // The open overlay and options sheet handle Back first, including while they delete.
     BackHandler(enabled = search.open && overlay?.open != true) { search.close() }
-    val searchKey = if (search.open) bookSearchKey(search.query.text.toString()) else ""
-    val matches = rememberBookMatches(entries, searchKey)
+    val searchKey = if (search.open) searchKey(search.query.text.toString()) else ""
+    // Saved books by title or author, in list order (A–Z).
+    val matches =
+        rememberSearchMatches(entries, searchKey) {
+            (it as? BookListEntry.Saved)?.book?.let { book ->
+                listOfNotNull(book.title, book.author)
+            } ?: emptyList()
+        }
     // A new key, including closing a filtered search, starts the list at the top in the same
     // remeasure that applies the new rows. The request resets item animations, so from further down
     // it cuts straight to the top; rows fade and slide only when the list is already at the top.
@@ -267,7 +273,7 @@ private fun BookListPage(
     val noMatches = filtering && empty && !error
     val bottomPadding = GohoSpacing.listBottom + sectionBottomPadding(excludeIme = search != null)
     Box(modifier.fillMaxSize().then(if (search != null) Modifier.imePadding() else Modifier)) {
-        if (noMatches && search != null) NoBookMatches(search)
+        if (noMatches && search != null) NoSearchMatches(search)
         else if (error || (state.hasLoaded && empty)) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
                 Column(
@@ -317,7 +323,7 @@ private fun BookListPage(
                     }
                 if (filtering)
                     item("count", contentType = "count") {
-                        BookSearchCount(count, Modifier.listRowMotion(this, reduced, fadeIn = true))
+                        SearchCount(count, Modifier.listRowMotion(this, reduced, fadeIn = true))
                     }
                 itemsIndexed(
                     entries,

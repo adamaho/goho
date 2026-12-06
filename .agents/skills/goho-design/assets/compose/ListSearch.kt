@@ -20,27 +20,32 @@ import com.adamaho.goho.ui.components.*
 import kotlinx.coroutines.delay
 
 /**
- * The saved books among [entries] whose title or author contains the search [key], in list order
- * (A–Z), or null for an empty key, which filters nothing. Filtering uses the loaded books, with no
- * request per keystroke.
+ * The [entries] with a [texts] value containing the search [key], in list order, or null for an
+ * empty key, which filters nothing. [texts] gives an entry's searchable text, such as a saved
+ * book's title and author, and nothing for rows search skips. Filtering uses the loaded list, with
+ * no request per keystroke.
  */
 @Composable
-internal fun rememberBookMatches(entries: List<BookListEntry>, key: String): List<BookListEntry>? {
+internal fun <T> rememberSearchMatches(
+    entries: List<T>,
+    key: String,
+    texts: (T) -> List<String>,
+): List<T>? {
     val keyed =
         remember(entries) {
-            entries.filterIsInstance<BookListEntry.Saved>().map {
-                Triple(it, bookSearchKey(it.book.title), bookSearchKey(it.book.author.orEmpty()))
+            entries.mapNotNull { entry ->
+                texts(entry).takeIf { it.isNotEmpty() }?.let { entry to it.map(::searchKey) }
             }
         }
     return remember(keyed, key) {
         if (key.isEmpty()) null
-        else keyed.filter { (_, title, author) -> key in title || key in author }.map { it.first }
+        else keyed.filter { (_, keys) -> keys.any { key in it } }.map { it.first }
     }
 }
 
 /** The visible match count above the filtered rows; [SearchAnnouncement] reads it out. */
 @Composable
-internal fun BookSearchCount(count: String, modifier: Modifier = Modifier) {
+internal fun SearchCount(count: String, modifier: Modifier = Modifier) {
     Text(
         count,
         style = GohoTheme.type.section,
@@ -59,16 +64,16 @@ internal fun BookSearchCount(count: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun noMatchesTitle(search: SectionSearch): String =
     stringResource(
-        R.string.books_search_empty_title,
+        search.emptyTitle,
         search.query.text.toString().trim { it.code.isSearchSpace() },
     )
 
 /**
- * No saved book matches the [search] query: the magnifying-glass Bram with Clear search, top
- * aligned so it clears the keyboard. It enters once, not on every keystroke.
+ * Nothing matches the [search] query: the magnifying-glass Bram with Clear search, top aligned so
+ * it clears the keyboard. It enters once, not on every keystroke.
  */
 @Composable
-internal fun NoBookMatches(search: SectionSearch) {
+internal fun NoSearchMatches(search: SectionSearch) {
     val keyboard = LocalSoftwareKeyboardController.current
     val scroll = rememberScrollState()
     DismissKeyboardOnDrag(scroll.interactionSource)
@@ -81,7 +86,7 @@ internal fun NoBookMatches(search: SectionSearch) {
         StatusContent(
             illustration = R.drawable.status_no_search_results,
             title = noMatchesTitle(search),
-            description = stringResource(R.string.books_search_empty_body),
+            description = stringResource(search.emptyBody),
         ) {
             ActionButton(
                 stringResource(R.string.search_clear),
@@ -140,12 +145,13 @@ internal fun DismissKeyboardOnDrag(interactions: InteractionSource) {
 }
 
 /**
- * The server's `GET /books?search=` key for [value]: runs of the whitespace its PostgreSQL locale
- * (`en_US.utf8`) matches as `[[:space:]]` collapse to one space, the ends are trimmed, and each
- * code point is lowercased on its own, as SQL `lower()` does. A query matches a title or author
- * whose key contains its key. No-break spaces stay distinct from spaces, as on the server.
+ * The server's `GET /books?search=` key for [value], used for every list search: runs of the
+ * whitespace its PostgreSQL locale (`en_US.utf8`) matches as `[[:space:]]` collapse to one space,
+ * the ends are trimmed, and each code point is lowercased on its own, as SQL `lower()` does. A
+ * query matches a text whose key contains its key. No-break spaces stay distinct from spaces, as on
+ * the server.
  */
-internal fun bookSearchKey(value: String): String = buildString {
+internal fun searchKey(value: String): String = buildString {
     var space = false
     var offset = 0
     while (offset < value.length) {
