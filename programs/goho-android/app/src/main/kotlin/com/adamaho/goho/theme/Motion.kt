@@ -39,16 +39,13 @@ object GohoMotion {
     const val REFRESH_FAILURE_MILLIS = 3000L
     const val STATUS_ENTER_MILLIS = 200
     // Search opens and closes along a shared horizontal axis: the outgoing header leaves toward
-    // one side as the incoming one arrives from the other, while the filter tabs fold away above
-    // the list and Add steps aside. The result count is announced once typing pauses.
+    // one side as the incoming one arrives from the other, while Add steps aside. The result count
+    // is announced once typing pauses.
     const val SEARCH_EXIT_MILLIS = 120
     const val SEARCH_HEADER_OPEN_DELAY_MILLIS = 100
     const val SEARCH_HEADER_OPEN_MILLIS = 240
     const val SEARCH_HEADER_CLOSE_DELAY_MILLIS = 120
     const val SEARCH_HEADER_CLOSE_MILLIS = 200
-    const val SEARCH_FILTERS_OUT_MILLIS = 140
-    const val SEARCH_FILTERS_IN_DELAY_MILLIS = 100
-    const val SEARCH_FILTERS_IN_MILLIS = 300
     const val SEARCH_ADD_OUT_MILLIS = 180
     const val SEARCH_ADD_IN_DELAY_MILLIS = 260
     const val SEARCH_ADD_IN_MILLIS = 200

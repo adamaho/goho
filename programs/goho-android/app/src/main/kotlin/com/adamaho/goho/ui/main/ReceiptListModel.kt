@@ -85,12 +85,16 @@ fun receiptListEntries(
                         else ReceiptListStatus.Processing,
                 )
             }
-    // Stable ties preserve the server's newest-created-first order for manual receipts.
-    return (saved + unfinished).sortedWith(
-        compareByDescending<ReceiptListEntry> { it.date }.thenByDescending { it.uploadedAt },
-    )
+    // Stable sorts keep the server's newest-created-first order on ties, such as manual receipts.
+    val newestScans = unfinished.sortedByDescending { it.uploadedAt }
+    return newestScans.filter { it.status == ReceiptListStatus.NotProcessed } +
+        newestScans.filter { it.status == ReceiptListStatus.Processing } +
+        saved.sortedWith(
+            compareByDescending<ReceiptListEntry> { it.date }.thenByDescending { it.uploadedAt },
+        )
 }
 
+/** Saved receipts' day and week groups, in [entries]' order; scans have no heading. */
 fun receiptListSections(
     entries: List<ReceiptListEntry>,
     today: LocalDate,
@@ -99,6 +103,7 @@ fun receiptListSections(
     val weekStart =
         today.with(TemporalAdjusters.previousOrSame(WeekFields.of(locale).firstDayOfWeek))
     return entries
+        .filter { it.status == ReceiptListStatus.Processed }
         .groupBy { entry ->
             val date = entry.date
             when {
@@ -135,9 +140,3 @@ internal fun uploadInstant(value: String): Instant? = runCatching {
     OffsetDateTime.parse(normalized).toInstant()
 }
     .getOrNull()
-
-fun filterReceiptEntries(
-    entries: List<ReceiptListEntry>,
-    attentionOnly: Boolean,
-): List<ReceiptListEntry> =
-    if (attentionOnly) entries.filter { it.status == ReceiptListStatus.NotProcessed } else entries

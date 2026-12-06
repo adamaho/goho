@@ -103,6 +103,7 @@ internal fun ReceiptsPreviewScreen(state: ReceiptOverviewState, previewTime: Ins
         onAddRecipe = {},
         onScanBook = {},
         onScanReceipt = {},
+        titleCount = state.receipts.size.takeIf { state.hasLoaded && !state.error },
     ) { menuOpen ->
         ReceiptOverview(
             state,

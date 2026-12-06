@@ -17,7 +17,7 @@ import com.adamaho.goho.theme.*
 import kotlinx.coroutines.delay
 
 /*
- * The flat list shared by Books and Recipes: one lazy column directly on the page background, no
+ * The flat list shared by Receipts, Books and Recipes: one lazy column directly on the page background, no
  * card, rows at the text inset with a leading picture slot, then the text `flatRowGap` after it,
  * and quiet dividers starting under the text. Each section supplies its own row content.
  */

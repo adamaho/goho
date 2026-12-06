@@ -45,13 +45,3 @@ fun ReceiptsRetryingPreview() = StatePreview {
         showProgress = true,
     )
 }
-
-@Preview(name = "All good – light", widthDp = 412)
-@Preview(
-    name = "All good – dark",
-    widthDp = 412,
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-)
-@Preview(name = "All good – large text", widthDp = 320, fontScale = 1.5f)
-@Composable
-fun NoNeedsAttentionPreview() = StatePreview { NoNeedsAttentionState() }

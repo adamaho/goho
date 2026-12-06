@@ -64,7 +64,6 @@
     <string name="upload_processing">Processing</string>
     <string name="receipts_processed_title">Processed receipts</string>
     <string name="receipts_processed_empty">No processed receipts yet.</string>
-    <string name="filter_needs_attention">Needs attention</string>
     <string name="receipts_failed_item">Processing failed</string>
     <string name="receipt_back">Back</string>
     <string name="receipt_detail_title">Receipt</string>
@@ -92,8 +91,6 @@
     <string name="date_last_week">Last week</string>
     <string name="date_unknown">Date unavailable</string>
     <string name="date_just_now">Just now</string>
-    <string name="filter_all">All</string>
-    <string name="attention_empty_title">All good</string>
     <string name="scan_cancel">Cancel</string>
     <string name="upload_busy">Uploading…</string>
     <string name="scan_preview_unavailable">Preview unavailable</string>
@@ -123,7 +120,6 @@
     <string name="receipts_load_failed_body">We couldn’t load your receipts. Let’s try again.</string>
     <string name="retry">Try again</string>
     <string name="retrying">Trying again…</string>
-    <string name="attention_empty_body">Nothing needs your attention right now.</string>
     <string name="receipts_refresh">Refresh receipts</string>
     <string name="receipts_refreshing">Refreshing receipts…</string>
     <string name="pull_to_refresh">Pull to refresh</string>
