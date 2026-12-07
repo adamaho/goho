@@ -113,6 +113,14 @@ describe("CLI problem output", () => {
       'Invalid value for argument <receipt-id>: "abc". Expected: Schema validation failed: Expected a string matching the RegExp ^[1-9]\\d{0,18}$',
     ],
     [
+      ["books", "delete", "0"],
+      'Invalid value for argument <book-id>: "0". Expected: Schema validation failed: Expected a string matching the RegExp ^[1-9]\\d{0,18}$',
+    ],
+    [
+      ["receipts", "delete", "0"],
+      'Invalid value for argument <receipt-id>: "0". Expected: Schema validation failed: Expected a string matching the RegExp ^[1-9]\\d{0,18}$',
+    ],
+    [
       ["--completions", "bogus"],
       'Invalid value for flag --completions: "bogus". Expected: "bash" | "zsh" | "fish" | "powershell" | "sh" | "pwsh"',
     ],

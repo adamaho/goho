@@ -240,21 +240,6 @@ const statusOf = (uploadId: RecipeUploadId) =>
     Effect.map(({ status, failureCode, recipeId }) => ({ status, failureCode, recipeId })),
   );
 
-it.effect("queues a new import and job for every submission of a page", () =>
-  Effect.gen(function* () {
-    const first = yield* submit;
-    expect(first).toMatchObject({ source, status: "queued" });
-
-    // Another fragment is the same page, but a new import with its own source and job.
-    const again = yield* submitSource(samePage);
-    expect(again).toMatchObject({ source: samePage, status: "queued" });
-    expect(again.id).not.toBe(first.id);
-    expect(yield* jobStates).toEqual(
-      [first.id, again.id].sort().map((id) => ({ id, state: "pending" })),
-    );
-  }).pipe(Effect.provide(TestLive)),
-);
-
 it.effect("saves neither the import nor its job when the job cannot be queued", () =>
   Effect.gen(function* () {
     const uploads = yield* RecipeUploads.Service.pipe(

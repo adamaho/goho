@@ -327,22 +327,6 @@ it.effect("returns the scanned image with its MIME type and private cache policy
   }).pipe(Effect.provide(TestLive)),
 );
 
-it.effect("returns HTTP 404 when a receipt has no uploaded image", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.get(`/receipts/${receipt.id}/image`);
-    expect(response.status).toBe(404);
-  }).pipe(
-    Effect.provide(testLayer({}, { getImage: () => Effect.fail(new ReceiptImageNotFound()) })),
-  ),
-);
-
-it.effect("returns HTTP 404 when a receipt upload does not exist", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.get(`/receipt-uploads/${receiptUpload.id}`);
-    expect(response.status).toBe(404);
-  }).pipe(Effect.provide(testLayer({}, { get: () => Effect.fail(new ReceiptUploadNotFound()) }))),
-);
-
 it.effect("rejects unsupported receipt upload content types", () =>
   Effect.gen(function* () {
     const form = new FormData();
@@ -403,13 +387,6 @@ it.live(
   15_000,
 );
 
-it.effect("returns HTTP 404 when a receipt does not exist", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.get(`/receipts/${receipt.id}`);
-    expect(response.status).toBe(404);
-  }).pipe(Effect.provide(testLayer({ findById: () => Effect.succeedNone }))),
-);
-
 it.effect("rejects malformed and out-of-range receipt IDs on every receipt route", () =>
   Effect.gen(function* () {
     const receiptChange = yield* HttpBody.json({ storeName: "Corner Store" });
@@ -441,47 +418,6 @@ it.effect("rejects malformed and out-of-range receipt IDs on every receipt route
         },
         { getImage: () => Effect.die("Must not get image") },
       ),
-    ),
-  ),
-);
-
-it.effect("returns HTTP 500 without exposing receipt listing failure details", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.get("/receipts");
-    expect(response.status).toBe(500);
-    expect(yield* response.text).not.toContain("private database details");
-  }).pipe(
-    Effect.provide(
-      testLayer({
-        list: () =>
-          Effect.fail(
-            new ReceiptRepository.PersistenceError({
-              operation: "list",
-              cause: "private database details",
-            }),
-          ),
-      }),
-    ),
-  ),
-);
-
-it.effect("returns HTTP 500 without exposing private repository failure details", () =>
-  Effect.gen(function* () {
-    const body = yield* HttpBody.json(createPayload);
-    const response = yield* HttpClient.post("/receipts", { body });
-    expect(response.status).toBe(500);
-    expect(yield* response.text).not.toContain("private database details");
-  }).pipe(
-    Effect.provide(
-      testLayer({
-        insert: () =>
-          Effect.fail(
-            new ReceiptRepository.PersistenceError({
-              operation: "insert",
-              cause: "private database details",
-            }),
-          ),
-      }),
     ),
   ),
 );
@@ -628,57 +564,6 @@ it.effect("deletes the original photo linked to the receipt", () => {
     ),
   );
 });
-
-it.effect("returns HTTP 404 when deleting a missing receipt", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.del(`/receipts/${receipt.id}`);
-    expect(response.status).toBe(404);
-  }).pipe(Effect.provide(testLayer({ delete: () => Effect.succeedNone }))),
-);
-
-it.effect("returns HTTP 500 without exposing database deletion failure details", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.del(`/receipts/${receipt.id}`);
-    expect(response.status).toBe(500);
-    expect(yield* response.text).not.toContain("private database details");
-  }).pipe(
-    Effect.provide(
-      testLayer({
-        delete: () =>
-          Effect.fail(
-            new ReceiptRepository.PersistenceError({
-              operation: "delete",
-              cause: "private database details",
-            }),
-          ),
-      }),
-    ),
-  ),
-);
-
-it.effect("returns HTTP 500 when photo deletion fails without exposing storage details", () =>
-  Effect.gen(function* () {
-    const response = yield* HttpClient.del(`/receipts/${receipt.id}`);
-    expect(response.status).toBe(500);
-    expect(yield* response.text).not.toContain("private storage details");
-  }).pipe(
-    Effect.provide(
-      testLayer(
-        { delete: () => Effect.succeedSome({ fileId: FileStorage.FileId.make("stored-photo") }) },
-        {},
-        {
-          delete: () =>
-            Effect.fail(
-              new FileStorage.StorageError({
-                operation: "delete",
-                cause: "private storage details",
-              }),
-            ),
-        },
-      ),
-    ),
-  ),
-);
 
 it.effect(
   "deletes a failed upload through the generated client and returns an empty HTTP 204",

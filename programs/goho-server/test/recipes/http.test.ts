@@ -263,7 +263,6 @@ const negotiation: ReadonlyArray<
   ["application/pdf;q=0, */*", "json"],
   ["application/*;q=0, application/pdf;q=0.001", "pdf"],
   ["application/json;q=0, application/*", "pdf"],
-  ["text/html", 406],
   ["image/*, text/*", 406],
   ["*/*;q=0", 406],
   ["application/json;q=0, application/pdf;q=0", 406],

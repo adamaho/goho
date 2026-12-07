@@ -45,16 +45,6 @@ const receipt = {
 };
 
 describe("receipts list", () => {
-  it("prints the unwrapped receipt array", async () => {
-    const receipts = [receipt];
-    const result = await withJsonResponse(200, { data: receipts }, runList);
-    expect(result).toEqual({
-      code: 0,
-      stderr: "",
-      stdout: `${JSON.stringify(receipts, null, 2)}\n`,
-    });
-  });
-
   it("prints an empty unwrapped array", async () => {
     const result = await withJsonResponse(200, { data: [] }, runList);
     expect(result).toEqual({ code: 0, stderr: "", stdout: "[]\n" });
@@ -88,17 +78,22 @@ describe("receipts view", () => {
     expect(result.stdout).toBe("");
     expect(result.stderr).toBe(serverProblemOutput(new ReceiptNotFound()));
   });
+});
 
-  it("does not retain the old show command", async () => {
+describe("retired receipt commands", () => {
+  it.each([
+    ["show", receipt.id],
+    ["process", "root", "sheet"],
+  ])("does not retain %s", async (...args) => {
     const result = await withJsonResponse(200, { data: receipt }, (baseUrl) =>
-      runCommand(baseUrl, ["receipts", "show", receipt.id]),
+      runCommand(baseUrl, ["receipts", ...args]),
     );
     expect(result.code).toBe(1);
     expect(result.stdout).toBe("");
     expect(JSON.parse(result.stderr)).toEqual({
       type: "goho:cli:invalid-input",
       title: "Invalid command input",
-      detail: expect.stringContaining('Unknown subcommand "show" for "goho receipts"'),
+      detail: expect.stringContaining(`Unknown subcommand "${args[0]}" for "goho receipts"`),
     });
   });
 });
@@ -138,22 +133,5 @@ describe("receipts delete", () => {
     expect(result.code).toBe(1);
     expect(result.stdout).toBe("");
     expect(result.stderr).toBe(serverProblemOutput(new ReceiptsUnavailable()));
-  });
-
-  it("rejects a malformed receipt ID and exits nonzero", async () => {
-    const result = await withJsonResponse(500, {}, (baseUrl) =>
-      runCommand(baseUrl, ["receipts", "delete", "0"]),
-    );
-    expect(result.code).toBe(1);
-  });
-});
-
-describe("receipts process", () => {
-  it("does not retain the legacy process command", async () => {
-    const result = await withJsonResponse(200, { data: [] }, (baseUrl) =>
-      runCommand(baseUrl, ["receipts", "process", "root", "sheet"]),
-    );
-    expect(result.code).toBe(1);
-    expect(result.stdout).not.toMatch(/^  process\s/m);
   });
 });

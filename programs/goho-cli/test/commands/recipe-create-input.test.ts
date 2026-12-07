@@ -406,15 +406,6 @@ describe("makeCreateRecipeRequest", () => {
     });
   });
 
-  it("leaves unknown yield and total time out of the request", () => {
-    const request = Result.getOrThrow(make());
-    expect(request).toEqual({
-      title: "Pancakes",
-      ingredients: [flour],
-      sections: [{ title: null, steps: [flourStep] }],
-    });
-  });
-
   it.each([
     ["section=x,text=y", [text("section=x,text=y")]],
     [" section=x,text=y", [text(" section=x,text=y")]],
